@@ -17,7 +17,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0d181c;--card:#15252b;--ink:#e6eff1;--soft:#9eb5bc;--line:#2b4048;--main:#74cbde;--on:#06252d;--tint:#1c3840;--sun:#f0b057;--hero:#17495a;--warn:#3a2c10;--warnink:#f6d08c;--bad:#ff9a90;--tl:21%;--ts:35%;--til:80%;--shade:rgba(0,0,0,.6)}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 "Readex Pro","Segoe UI",Tahoma,sans-serif;padding-bottom:88px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 "Readex Pro","Segoe UI",Tahoma,sans-serif;padding-bottom:160px}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:start}
 button:disabled{opacity:.55;cursor:default}
@@ -40,19 +40,19 @@ svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .top .in{max-width:1060px;margin:auto;display:flex;align-items:center;gap:8px}
 .top h1{font-size:22px;font-weight:600;flex:1}
 #view{max-width:1060px;margin:auto;padding:4px 16px 24px}
-.nav{position:fixed;inset:auto 0 0 0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 72px 1fr 1fr;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav{position:fixed;inset:auto 0 0 0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:12px;font-size:12px;color:var(--soft)}
 .nav button[aria-current]{color:var(--main);font-weight:600}
-.nav .add{background:var(--main);color:var(--on);width:58px;height:58px;border-radius:50%;margin:-22px auto 0;justify-content:center;box-shadow:0 4px 14px var(--shade)}
+.nav .add{background:var(--main);color:var(--on);width:58px;height:58px;border-radius:50%;position:absolute;bottom:calc(100% + 14px);inset-inline-end:16px;justify-content:center;box-shadow:0 4px 14px var(--shade)}
 .nav .add:hover{background:var(--main)}
 .nav .add svg{width:28px;height:28px}
 .nav .add span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (min-width:900px){
- body{padding:0 232px 0 0}
+ body,body.guest{padding:0 232px 0 0}
  .nav{inset:0 0 0 auto;width:232px;border:0;border-inline-end:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:22px 14px}
  .nav button{flex-direction:row;gap:12px;font-size:16px;padding:11px 14px}
  .nav button[aria-current]{background:var(--tint)}
- .nav .add{order:-1;width:100%;height:50px;border-radius:12px;margin:0 0 16px;box-shadow:none;font-weight:500}
+ .nav .add{position:relative;bottom:auto;inset-inline-end:auto;order:-1;width:100%;height:50px;border-radius:12px;margin:0 0 16px;box-shadow:none;font-weight:500}
  .nav .add span{position:static;width:auto;height:auto;clip-path:none}
  .nav .add svg{width:22px;height:22px}
  .top{padding:18px 28px 10px}#view{padding:4px 28px 40px}
@@ -83,10 +83,13 @@ svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .card h3{font-size:16px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
 .card p{font-size:14px;color:var(--soft);line-height:1.6;overflow-wrap:anywhere}
 .card.past{opacity:.7}
-.pic{width:60px;height:78px;border-radius:9px;flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) 60% var(--til))}
-.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) 60% var(--til))}
+.pic{width:60px;height:78px;border-radius:9px;flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) var(--hs,60%) var(--til))}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) var(--hs,60%) var(--til))}
 .clash{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:var(--warn);color:var(--warnink)}
-.clash svg{width:14px;height:14px}
+.mk{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:var(--tint);color:var(--main)}
+.mk.on{background:var(--main);color:var(--on)}.mk.off{background:var(--line);color:var(--ink)}.mk.live{background:none;box-shadow:inset 0 0 0 1px currentColor;color:var(--bad)}
+.clash svg,.mk svg{width:14px;height:14px}
+.chip svg{width:17px;height:17px;vertical-align:-3px;margin-inline-end:5px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:3px}
 .empty{text-align:center;padding:48px 16px;color:var(--soft)}
 .empty .btn{margin-top:16px}
@@ -103,18 +106,18 @@ svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .cell[aria-pressed=true]{background:var(--tint)}
 .cell[aria-pressed=true] .n{background:var(--main);color:var(--on)}
 .dots{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}
-.dots s{width:7px;height:7px;border-radius:50%;background:hsl(var(--h) 60% 48%)}
+.dots s{width:7px;height:7px;border-radius:50%;background:hsl(var(--h) var(--hs,60%) 48%)}
 .cell .ev{display:none}
 .sel{margin:20px 0 10px;font-size:18px;font-weight:600}
 @media (min-width:700px){
  .cell{min-height:104px;align-items:stretch;padding:6px}
  .cell .dots{display:none}
- .cell .ev{display:block;font-size:12px;line-height:1.5;padding:1px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) 60% var(--til))}
+ .cell .ev{display:block;font-size:12px;line-height:1.5;padding:1px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) var(--hs,60%) var(--til))}
 }
 
 /* الجدول */
 .tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
-table{border-collapse:collapse;width:100%;font-size:14px;min-width:980px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:1080px}td .tags{margin:5px 0 0}
 th{text-align:start;font-weight:500;color:var(--soft);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
@@ -123,12 +126,29 @@ td.nw{white-space:nowrap}td:nth-child(3){min-width:230px}
 tr.past td{color:var(--soft)}
 
 /* الصفحات */
-.list{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0}
-.list>div{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding-inline-end:6px}
-.list>div:last-child{border-bottom:0}
-.list a{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:12px 16px;color:var(--ink);text-decoration:none;min-height:52px}
-.list a svg{color:var(--soft);width:18px;height:18px}
-.list a.seen{color:var(--soft)}.list a.seen svg{color:var(--main)}
+.pgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:14px 0 22px}
+.pg{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding-inline-end:6px}
+.pg:hover{border-color:var(--main)}
+.pg a{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:12px;color:var(--ink);text-decoration:none;font-weight:500;line-height:1.5}
+.pg small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.pg .lg{width:56px;height:56px;border-radius:50%;flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) 60% var(--til))}
+
+/* متابعتي */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.5;font-size:13px;color:var(--soft)}
+.tile b{display:block;font-size:28px;font-weight:600;line-height:1.25;color:var(--ink)}
+.tile[aria-pressed=true]{background:var(--tint);border-color:var(--main);color:var(--ink)}
+.todo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.todo .grow{flex:1 1 220px}.todo .grow button{font-weight:500}.todo .btn{min-height:42px;padding:6px 14px;font-size:14px}
+.box h2,.box h3{font-size:16px;font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center;font-size:14px;margin:12px 0 0}
+.bars i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--main);min-width:4px}
+[dir=rtl] .bars i{border-radius:4px 0 0 4px}
+.bars dt,.bars dd{margin:0}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 4px}.meter i{display:block;height:100%;background:var(--main);border-radius:6px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick .chip{min-height:42px}
+@media (min-width:700px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 .sw{display:flex;align-items:center;gap:14px;width:100%}
 .sw u{flex:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .15s}
@@ -137,9 +157,6 @@ tr.past td{color:var(--soft)}
 
 /* المنشورات داخل التطبيق */
 .feed{display:block;width:100%;max-width:500px;margin:0 auto;border:0;border-radius:14px;background:#fff;color-scheme:light}
-.tour{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.tour h2{flex:1;min-width:0;text-align:center;font-size:17px;font-weight:600;line-height:1.4}
-.tour small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 .embed{margin-bottom:14px}.embed .feed{max-width:none;border:1px solid var(--line)}
 
 /* عدة صور */
@@ -157,7 +174,7 @@ tr.past td{color:var(--soft)}
 .who .row{flex-wrap:wrap;margin-top:8px}.who .btn{min-height:42px;padding:6px 14px;font-size:14px}
 .brand{display:flex;align-items:center;gap:10px}.brand svg{width:36px;height:36px;stroke:none}
 [hidden]{display:none!important}
-.guest .nav{grid-template-columns:repeat(4,1fr)}.open .nav{grid-template-columns:repeat(3,1fr)}
+body.guest{padding-bottom:88px}.open .nav{grid-template-columns:repeat(3,1fr)}
 #nav:empty{display:none}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.tools .btn{min-height:42px;font-size:14px}
 .sheets{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}
@@ -220,7 +237,7 @@ summary{cursor:pointer;color:var(--main);font-weight:500;font-size:14px;padding:
 </style>
 </head>
 <body>
-<header class="top"><div class="in"><h1 id="ttl"></h1><button class="ico" id="share" aria-label="مشاركة" hidden></button><button class="ico" id="find" aria-label="بحث"></button><button class="ico" id="reload" aria-label="تحديث"></button></div></header>
+<header class="top"><div class="in"><h1 id="ttl"></h1><button class="ico" id="share" aria-label="مشاركة" hidden></button><button class="ico" id="find" aria-label="بحث وترشيح"></button><button class="ico" id="reload" aria-label="تحديث"></button></div></header>
 <main id="view"></main>
 <nav class="nav" id="nav" aria-label="الأقسام"></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -237,7 +254,8 @@ const CFG = {
 const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const MONTHS = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const PRAYERS = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
-const TYPES = ['محاضرة', 'ندوة', 'ندوة عرس', 'دورة', 'معرض', 'حفل', 'مسابقة', 'لقاء', 'ملتقى', 'ورشة', 'أخرى'];
+const TYPES = ['محاضرة', 'ندوة', 'ندوة عرس', 'دورة', 'معرض', 'حفل', 'مسابقة', 'لقاء', 'ملتقى', 'ورشة', 'درس', 'أمسية', 'رحلة', 'حملة تطوعية', 'اجتماع', 'دعوة', 'جنازة', 'أخرى'];
+const AUDIENCE = ['ذكور', 'إناث', 'أطفال', 'تلاميذ', 'طلبة', 'شباب', 'أولياء', 'عائلات'];
 
 // ───────── فهم نص الإعلان ─────────
 
@@ -250,8 +268,9 @@ const HIJRI_WORDS = {
   'رجب': 7, 'شعبان': 8, 'رمضان': 9, 'شوال': 10, 'ذو القعده': 11, 'ذي القعده': 11, 'ذو الحجه': 12, 'ذي الحجه': 12,
 };
 const PRAYER_WORDS = { 'الفجر': 'fajr', 'الصبح': 'fajr', 'الظهر': 'dhuhr', 'العصر': 'asr', 'المغرب': 'maghrib', 'العشاء': 'isha' };
-const TYPE_WORDS = [['ندوه عرس', 'ندوة عرس'], ['منتدي', 'ملتقى'], ['ملتقي', 'ملتقى'], ['مؤتمر', 'ملتقى'], ['يوم دراسي', 'ملتقى'], ['محاضره', 'محاضرة'], ['محاضرات', 'محاضرة'], ['ندوه', 'ندوة'], ['دوره', 'دورة'], ['معرض', 'معرض'],
-  ['حفل', 'حفل'], ['مسابقه', 'مسابقة'], ['امسيه', 'لقاء'], ['امسيات', 'لقاء'], ['لقاء', 'لقاء'], ['ورشه', 'ورشة'], ['ورشات', 'ورشة']];
+const TYPE_WORDS = [['جنازه', 'جنازة'], ['تشييع', 'جنازة'], ['انتقل الي رحمه', 'جنازة'], ['انتقلت الي رحمه', 'جنازة'], ['ندوه عرس', 'ندوة عرس'], ['منتدي', 'ملتقى'], ['ملتقي', 'ملتقى'], ['مؤتمر', 'ملتقى'], ['يوم دراسي', 'ملتقى'], ['محاضره', 'محاضرة'], ['محاضرات', 'محاضرة'], ['ندوه', 'ندوة'], ['دوره', 'دورة'], ['معرض', 'معرض'],
+  ['حفل', 'حفل'], ['مسابقه', 'مسابقة'], ['امسيه', 'أمسية'], ['امسيات', 'أمسية'], ['لقاء', 'لقاء'], ['ورشه', 'ورشة'], ['ورشات', 'ورشة'],
+  ['درس', 'درس'], ['دروس', 'درس'], ['حمله (?:ال)?(?:تطوع|تطوعيه|تبرع|نظافه|تنظيف|تشجير)', 'حملة تطوعية'], ['رحله', 'رحلة'], ['اجتماع', 'اجتماع'], ['دعوه', 'دعوة']]; // «دعوة» آخرا لأنها ترد في كل إعلان تقريبا
 const NB = '(?<![\\u0621-\\u064A])', NA = '(?![\\u0621-\\u064A])'; // حدود الكلمة العربية
 
 /** يوحّد الأرقام والحروف مع إبقاء علامات التاريخ والوقت. */
@@ -357,7 +376,7 @@ function parsePlace_(text) {
   const src = String(text).replace(/\u0640/g, '');
   const stop = s => s.split(/\s(?:(?:يوم|بتاريخ|على الساعة|الساعة|ابتداء|وذلك|من الساعة|بعد صلاة|بعد ال|غدا)(?=\s|$)|من (?:الساعة )?\d)|[.،,؛]\s*(?:يوم|\d)/)[0].replace(/\s*\((?:رجال|نساء|ذكور|إناث)\)\s*$/, '').replace(/[\s.،,؛:]+$/, '').trim().slice(0, 90);
   const a = src.match(/(?:المك[اـ]*ن|📍)\s*[:：]?[ \t]*\n?\s*([^\n]{3,})/);
-  if (a) return stop(a[1]);
+  if (a && !/^(?:و?(?:ال)?(?:توقيت|وقت|تاريخ|زمان|ساعة|يوم)|تفاصيل)(?![\u0621-\u064A])/.test(a[1])) return stop(a[1]); // عنوان خانة أخرى لا مكان
   const b = src.match(/(?:^|[\s،,.:])(?:في |ب)?((?:ال)?(?:قاعة|مسجد|دار|معهد|عشيرة|ساحة|مكتبة|متحف|نادي|فندق|مدرسة|جامعة|ملعب|مركز ثقافي)\s[^\n]{2,})/);
   return b ? stop(b[1]) : '';
 }
@@ -388,10 +407,20 @@ function parseSpeaker_(text) {
     src.match(/(?:^|[\s:،(])((?:أ\s*\.\s*د|د|أ|الدكتور|الأستاذ|الشيخ)(?:\s*\.\s*|\s+(?=[\u0621-\u064A]))[\u0621-\u064A][^\n،,.:؛()\d]{4,60})/m);
   return m ? m[1].split(/\s(?:يوم|بتاريخ|على الساعة|الساعة|ابتداء|وذلك|بعد صلاة|بقاعة|بمسجد|بدار|في قاعة|في مسجد|في دار)(?=\s|$)|[،,؛]/)[0].replace(/[\s.:،]+$/, '').trim().slice(0, 100) : '';
 }
+const AUD_WORDS = { 'رجال': 'ذكور', 'ذكور': 'ذكور', 'نساء': 'إناث', 'اناث': 'إناث', 'بنات': 'إناث', 'اطفال': 'أطفال', 'تلاميذ': 'تلاميذ', 'طلبه': 'طلبة', 'شباب': 'شباب', 'اولياء': 'أولياء', 'عائلات': 'عائلات' };
+/** الفئات المكتوبة في الخانة، بكلمة واحدة لكل معنى (رجال = ذكور). */
+function audList_(s) { return String(s || '').split(/\s*[،,]\s*/).map(x => x.trim()).filter(Boolean).map(x => AUD_WORDS[fold_(x)] || x).filter((x, i, a) => a.indexOf(x) === i); }
+/** الجنس يُقبل أينما ورد. باقي الفئات بعد «لـ» أو «خاص بـ» فقط، لأن «الشباب» و«الأطفال» ترد كثيرا في العناوين. */
 function parseAudience_(text) {
-  const m = fold_(text).match(/(?:^| )(?:خاص[ه]? )?(?:ب|لل|ال)?(رجال|نساء|ذكور|اناث|بنات|عائلات|اطفال|تلاميذ|طلبه)(?= |$)/);
-  return m ? { 'اناث': 'إناث', 'اطفال': 'أطفال', 'طلبه': 'طلبة' }[m[1]] || m[1] : '';
+  const f = fold_(text), W = '(?:' + Object.keys(AUD_WORDS).join('|') + ')', got = [];
+  const add = m => { (m || []).forEach(x => (x.match(new RegExp(W + NA, 'g')) || []).forEach(w => got.push(AUD_WORDS[w]))); };
+  add(f.match(/(?:^| )(?:ب|لل|ال|بال|وال|ولل|و)?(?:رجال|نساء|ذكور|اناث|بنات)(?= |$)/g));
+  add(f.match(new RegExp('(?:^| )(?:لل|خاصه? (?:ب|بال|لل)|لفائده (?:ال)?|لفئه (?:ال)?|موجهه? (?:لل|ل))' + W + '(?: و(?:ال|لل)?' + W + ')*(?= |$)', 'g')));
+  return AUDIENCE.filter(x => got.indexOf(x) >= 0).join('، ');
 }
+/** هل يطلب الإعلان التسجيل؟ وهل فيه بث مباشر؟ */
+function parseForm_(text) { return /(?:^| )(?:استماره|الاستماره|للتسجيل|رابط التسجيل|باب التسجيل|يرجي التسجيل|سجلوا|سجل الان|التسجيل (?:ال)?(?:مسبق|اجباري|الزامي|ضروري|مفتوح|عبر|من خلال)|forms gle|docs google com forms)(?= |$)/i.test(fold_(text)); }
+function parseLive_(text) { return /(?:^| )(?:ال)?(?:بث|نقل|ينقل|يبث|تنقل|تبث)(?: \S+)? (?:ال)?مباشر[اه]?(?= |$)|(?:^| )مباشر[اه]? (?:عبر|علي (?:ال)?(?:صفحه|صفحتنا|قناه|قناتنا|فيسبوك|يوتيوب|زوم))|(?:^| )(?:لايف|live)(?= |$)/i.test(fold_(text)); }
 function parseOrganizer_(text) {
   const cut = /\s(?:تنظم|تدعوكم|تقدم|تعلن|ندوة|محاضرة|دورة|معرض|حفل|لقاء|مسابقة|أمسية|بعنوان|بمناسبة|يوم)(?=\s|$).*$/;
   const l = String(text).replace(/\u0640/g, '').split('\n').map(s => s.trim().replace(/^(?:تنظم|تدعوكم|يسر)\s+/, '').replace(cut, '').replace(/[\s.:،]+$/, '')).filter(Boolean).slice(0, 6);
@@ -406,7 +435,7 @@ function parseText_(text, today) {
   const s = Object.assign({ title: null, speaker: parseSpeaker_(text) || null, place: parsePlace_(text) }, parseTimes_(clean) || {});
   const d = parseDates_(clean, today);
   return {
-    is_announcement: true, title: parseTitle_(text), type: type ? type[1] : 'أخرى', organizer: parseOrganizer_(text), audience: parseAudience_(text), city: parseCity_(text, parsePlace_(text)),
+    is_announcement: true, title: parseTitle_(text), type: type ? type[1] : 'أخرى', organizer: parseOrganizer_(text), audience: parseAudience_(text), city: parseCity_(text, parsePlace_(text)), form: parseForm_(text), live: parseLive_(text),
     registration: phones.length ? 'الهاتف ' + phones.join('، ') : '', notes: '', doubts: [], sessions: withDates_([s], d),
   };
 }
@@ -573,9 +602,12 @@ window.SHELL = (() => {
 "use strict";
 let D = SHELL.first;
 let KEY = SHELL.key;
-const S = { tab: 'list', type: '', q: '', find: false, month: '', day: '', all: false, thumbs: {}, page: 0 };
-const HUE = { 'محاضرة': 195, 'ندوة': 262, 'ندوة عرس': 335, 'دورة': 150, 'معرض': 38, 'حفل': 12, 'مسابقة': 80, 'لقاء': 222, 'ملتقى': 285, 'ورشة': 172, 'أخرى': 200 };
+const S = { tab: 'list', type: '', aud: '', q: '', find: false, month: '', day: '', all: false, thumbs: {}, mine: 'going', logos: {}, seen: {} };
+try { S.seen = JSON.parse(localStorage.getItem('rz.seen')) || {}; } catch (e) { /* الذاكرة ممنوعة */ }
+const HUE = { 'محاضرة': 195, 'ندوة': 262, 'ندوة عرس': 335, 'دورة': 150, 'معرض': 38, 'حفل': 12, 'مسابقة': 80, 'لقاء': 222, 'ملتقى': 285, 'ورشة': 172, 'درس': 205, 'أمسية': 245, 'رحلة': 100, 'حملة تطوعية': 130, 'اجتماع': 215, 'دعوة': 320, 'جنازة': 200, 'أخرى': 200 };
 const ICON = {
+  mine: '<path d="M6 3.500h12V21l-6-4-6 4z"/><path d="m9 10 2.200 2.200L15.200 8"/>', star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>', more: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>',
+  live: '<circle cx="12" cy="12" r="2.500"/><path d="M7.500 7.500a6.400 6.400 0 0 0 0 9M16.500 7.500a6.400 6.400 0 0 1 0 9M4.600 4.600a10.500 10.500 0 0 0 0 14.800M19.400 4.600a10.500 10.500 0 0 1 0 14.800"/>',
   share: '<circle cx="18" cy="5" r="2.800"/><circle cx="6" cy="12" r="2.800"/><circle cx="18" cy="19" r="2.800"/><path d="m8.500 10.600 7-4.200M8.500 13.400l7 4.200"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   table: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 10v10"/>', web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3z"/>',
@@ -597,7 +629,7 @@ function h(tag, props, ...kids) {
     if (v == null || v === false) continue;
     if (k.startsWith('on')) el[k] = v;
     else if (k === 'value') el.value = v;
-    else if (k === 'hue') el.style.setProperty('--h', HUE[v] == null ? 200 : HUE[v]);
+    else if (k === 'hue') { el.style.setProperty('--h', HUE[v] == null ? 200 : HUE[v]); if (v === 'جنازة') { el.style.setProperty('--ts', '0%'); el.style.setProperty('--hs', '0%'); } }
     else el.setAttribute(k, v === true ? '' : v);
   }
   el.append(...kids.flat(3).filter(x => x != null && x !== false && x !== ''));
@@ -637,7 +669,30 @@ function until(r) {
   return d === 1 ? 'غدا' : 'بعد ' + some(d, '', 'يومين', 'أيام', 'يوما');
 }
 function overlap(a, b) { const x = span_(a), y = span_(b); return a.date === b.date && !x.allDay && !y.allDay && x.start < y.end && y.start < x.end; }
-function match(r) { const q = fold_(S.q); return (!S.type || r.type === S.type) && (!q || fold_([r.title, r.program, r.speaker, r.place, r.city, r.organizer, r.notes, dayAr(r.date)].join(' ')).includes(q)); }
+function match(r) { const q = fold_(S.q); return (!S.type || r.type === S.type) && audOk(r) && (!q || fold_([r.title, r.program, r.speaker, r.place, r.city, r.organizer, r.audience, r.notes, dayAr(r.date)].join(' ')).includes(q)); }
+
+/* إعلان بلا فئة محددة يناسب الجنسين معا */
+function audOk(r) { if (!S.aud) return true; const l = audList_(r.audience), other = { 'ذكور': 'إناث', 'إناث': 'ذكور' }[S.aud]; return l.includes(S.aud) || (!!other && !l.includes(other)); }
+/* فراغات رقم الهاتف تقلب ترتيبه داخل النص العربي، فنجعلها غير قابلة للكسر */
+const tel = s => String(s || '').replace(/\+?\d(?:[ .-]?\d){7,}/g, m => m.replace(/ /g, '\u00a0'));
+const isUrl = v => /^https?:\/\//i.test(v || '');
+
+/* ───── المتابعة: علامة كل شخص على مواعيده ───── */
+const begun = r => span_(r).start <= Date.now();
+const MY = { interested: ['star', 'مهتم'], going: ['cal', 'سأحضره'], went: ['ok', 'حضرته'], missed: ['x', 'لم أحضره'] };
+const myName = (k, r) => k === 'missed' && !begun(r) ? 'لن أحضره' : MY[k][1];
+let markLine = Promise.resolve();
+function mark(ids, patch) {
+  const hit = D.events.filter(r => ids.includes(r.id)), was = hit.map(r => [r, r.my, r.reg]), show = () => { if (window.SHELL) SHELL.keep(D); render(); };
+  hit.forEach(r => Object.assign(r, patch)); show();
+  markLine = markLine.then(() => call('track', Object.assign({ ids }, patch))).catch(e => { was.forEach(([r, my, reg]) => Object.assign(r, { my, reg })); show(); toast('لم تُحفظ العلامة. ' + e.message); });
+  return markLine;
+}
+const group = r => D.events.filter(x => x.id === r.id || (r.group && x.group === r.group));
+function badges(r) {
+  const b = (cls, icon, t) => h('span', { class: cls }, ic(icon), t);
+  return [r.audience && b('mk', 'people', r.audience), r.form && (r.reg ? b('mk', 'ok', 'تم التسجيل') : isUp(r) && b('clash', 'form', 'يحتاج تسجيلا')), r.live && b('mk live', 'live', 'بث مباشر'), r.my && b('mk ' + (r.my === 'missed' ? 'off' : 'on'), MY[r.my][0], myName(r.my, r))];
+}
 
 /* ───── الصور المصغرة ───── */
 function pic(r) {
@@ -647,28 +702,32 @@ function pic(r) {
   return ids.length > 1 ? h('span', { class: 'many' }, el, h('b', {}, String(ids.length), h('span', { class: 'sr' }, ' صور'))) : el;
 }
 let thumbBusy = false;
+async function needThumbs(ids) {
+  ids = [...new Set(ids)].filter(id => id && !(id in S.thumbs));
+  if (!ids.length) return;
+  const got = await call('thumbs', { ids });
+  ids.forEach(id => { S.thumbs[id] = got[id] || ''; });
+}
 async function loadThumbs() {
-  const ids = [...new Set([...document.querySelectorAll('[data-photo]')].map(e => e.dataset.photo))].filter(id => !(id in S.thumbs));
-  if (!ids.length || thumbBusy) return;
+  if (thumbBusy) return;
   thumbBusy = true;
   try {
-    const got = await call('thumbs', { ids });
-    ids.forEach(id => { S.thumbs[id] = got[id] || ''; });
+    await needThumbs([...document.querySelectorAll('[data-photo]')].map(e => e.dataset.photo));
     document.querySelectorAll('span.pic[data-photo]').forEach(e => { const src = S.thumbs[e.dataset.photo]; if (src) e.replaceWith(h('img', { class: 'pic', src, alt: '', 'data-photo': e.dataset.photo })); });
   } catch (e) { /* الصور المصغرة ليست ضرورية */ }
   thumbBusy = false;
 }
 
 /* ───── الهيكل ───── */
-const TABS = [['list', 'القادمة', APP], ['cal', 'الشهرية', 'الشهرية'], ['table', 'الجدول', 'الجدول'], ['web', 'الصفحات', 'آخر المنشورات']];
+const TABS = [['list', 'القادمة', APP], ['cal', 'الشهرية', 'الشهرية'], ['mine', 'متابعتي', 'متابعتي'], ['table', 'الجدول', 'الجدول'], ['web', 'الصفحات', 'الصفحات']], PRIVATE = ['mine', 'web'];
 function frame() {
   const b = ([id, name]) => h('button', { type: 'button', 'data-tab': id, onclick: () => go(id) }, ic(id), h('span', {}, name));
   document.body.classList.toggle('guest', !canEdit()); document.body.classList.toggle('open', isOpen());
-  if (isOpen() && S.tab === 'web') S.tab = 'list';
-  $('nav').replaceChildren(...[b(TABS[0]), b(TABS[1]), canEdit() && h('button', { type: 'button', class: 'add', onclick: () => openForm() }, ic('plus'), h('span', {}, 'أضف إعلانا')), b(TABS[2]), !isOpen() && b(TABS[3])].filter(Boolean));
+  if (isOpen() && PRIVATE.includes(S.tab)) S.tab = 'list';
+  $('nav').replaceChildren(...(canEdit() ? [h('button', { type: 'button', class: 'add', onclick: () => openForm() }, ic('plus'), h('span', {}, 'أضف إعلانا'))] : []), ...TABS.filter(t => !isOpen() || !PRIVATE.includes(t[0])).map(b));
   $('share').replaceChildren(ic('share')); $('share').hidden = !isOwner(); $('share').onclick = openShare;
   $('find').replaceChildren(ic('find')); $('reload').replaceChildren(ic('reload'));
-  $('find').onclick = () => { S.find = !S.find; if (!S.find) S.q = ''; if (S.tab === 'cal' || S.tab === 'web') S.tab = 'list'; render(); if (S.find) document.querySelector('.search').focus(); };
+  $('find').onclick = () => { S.find = !S.find; if (!S.find) S.q = S.aud = ''; if (S.tab !== 'table') S.tab = 'list'; render(); if (S.find) document.querySelector('.search').focus(); };
   $('reload').onclick = () => refresh(true);
 }
 function go(id) { S.tab = id; if (id === 'cal') { S.month = today().slice(0, 7); S.day = today(); } render(); scrollTo(0, 0); }
@@ -684,7 +743,7 @@ function render() {
   $('find').setAttribute('aria-expanded', S.find);
   const v = $('view');
   if (D.error) { v.replaceChildren(h('div', { class: 'empty' }, h('p', {}, 'تعذر فتح بياناتك: ' + D.error), h('button', { class: 'btn', onclick: () => refresh(true) }, 'إعادة المحاولة'))); return; }
-  v.replaceChildren(...{ list: listView, cal: calView, table: tableView, web: webView }[S.tab]());
+  v.replaceChildren(...{ list: listView, cal: calView, mine: mineView, table: tableView, web: webView }[S.tab]());
   loadThumbs();
 }
 function filters() {
@@ -694,6 +753,9 @@ function filters() {
   const out = [];
   if (S.find) out.push(h('input', { class: 'search', type: 'search', placeholder: 'ابحث عن عنوان أو متحدث أو مكان', 'aria-label': 'بحث', value: S.q, oninput: e => { S.q = e.target.value; render(); const i = document.querySelector('.search'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }));
   if (types.length > 1) out.push(h('div', { class: 'chips' }, chip('', 'الكل'), types.map(t => chip(t, t))));
+  const auds = AUDIENCE.filter(a => D.events.some(r => audList_(r.audience).includes(a) && (isUp(r) || S.tab === 'table')));
+  if (S.aud && !auds.includes(S.aud)) S.aud = '';
+  if (S.find && auds.length) out.push(h('div', { class: 'chips', role: 'group', 'aria-label': 'الفئة' }, ['', ...auds].map(a => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.aud === a), onclick: () => { S.aud = a; render(); } }, a || 'كل الفئات'))));
   return out;
 }
 
@@ -701,7 +763,7 @@ function filters() {
 function card(r, pool) {
   const clash = isUp(r) && pool.some(o => o.id !== r.id && overlap(o, r));
   return h('button', { type: 'button', class: 'card' + (isUp(r) ? '' : ' past'), onclick: () => openEvent(r.id) }, r.photo && pic(r), h('div', { class: 'grow' },
-    h('div', { class: 'tags' }, h('span', { class: 'tag', hue: r.type }, r.type), clash && h('span', { class: 'clash' }, ic('warn'), 'تعارض')),
+    h('div', { class: 'tags' }, h('span', { class: 'tag', hue: r.type }, r.type), clash && h('span', { class: 'clash' }, ic('warn'), 'تعارض'), badges(r)),
     h('h3', {}, r.title), h('p', {}, hours(r)), r.speaker && h('p', {}, r.speaker), r.place && h('p', {}, r.place), r.by && r.by !== D.name && h('p', { class: 'sm' }, 'أضافه: ' + r.by)));
 }
 function listView() {
@@ -756,18 +818,37 @@ function tableView() {
   return [
     h('div', { class: 'row', style: 'margin-bottom:10px;flex-wrap:wrap' }, chip(false, 'القادمة'), chip(true, 'كل المواعيد'), h('span', { class: 'soft sm grow', style: 'white-space:nowrap' }, list.length ? countAr_(list.length) : ''), D.sheet && h('a', { class: 'sm', href: D.sheet, rel: 'noopener' }, 'فتح جدول Google')),
     ...filters(),
-    list.length ? h('div', { class: 'tw', tabindex: 0, role: 'region', 'aria-label': 'جدول النشاطات' }, h('table', {}, h('thead', {}, h('tr', {}, ['اليوم', 'الوقت', 'النشاط', 'النوع', 'المتحدث', 'المكان', 'المنظّم', !isOpen() && 'أضافه'].filter(Boolean).map(x => h('th', { scope: 'col' }, x)))),
-      h('tbody', {}, list.map(r => h('tr', { class: isUp(r) ? null : 'past' }, h('td', { class: 'nw' }, dayAr(r.date)), h('td', { class: 'nw' }, hours(r)), h('td', {}, h('button', { onclick: () => openEvent(r.id) }, r.title)), h('td', { class: 'nw' }, h('span', { class: 'tag', hue: r.type }, r.type)), h('td', {}, r.speaker), h('td', {}, r.place), h('td', {}, r.organizer), !isOpen() && h('td', { class: 'nw' }, r.by))))))
+    list.length ? h('div', { class: 'tw', tabindex: 0, role: 'region', 'aria-label': 'جدول النشاطات' }, h('table', {}, h('thead', {}, h('tr', {}, ['اليوم', 'الوقت', 'النشاط', 'النوع', 'المتحدث', 'المكان', 'الفئة', 'المنظّم', !isOpen() && 'أضافه'].filter(Boolean).map(x => h('th', { scope: 'col' }, x)))),
+      h('tbody', {}, list.map(r => h('tr', { class: isUp(r) ? null : 'past' }, h('td', { class: 'nw' }, dayAr(r.date)), h('td', { class: 'nw' }, hours(r)), h('td', {}, h('button', { onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'tags' }, badges(r).slice(1))), h('td', { class: 'nw' }, h('span', { class: 'tag', hue: r.type }, r.type)), h('td', {}, r.speaker), h('td', {}, r.place), h('td', {}, r.audience), h('td', {}, r.organizer), !isOpen() && h('td', { class: 'nw' }, r.by))))))
       : h('p', { class: 'empty' }, 'لا توجد مواعيد هنا.'),
   ];
 }
 
-/* ───── الصفحات: العرض الرسمي من فيسبوك وإنستغرام ───── */
-function feedUrl(u, w, hh) {
-  if (/^https?:\/\/(?:[\w-]+\.)?facebook\.com\//i.test(u)) return 'https://www.facebook.com/plugins/page.php?tabs=timeline&small_header=true&hide_cover=true&width=' + w + '&height=' + hh + '&href=' + encodeURIComponent(u);
-  const m = u.match(/^https?:\/\/(?:www\.)?instagram\.com\/([\w.]+)\/?(?:\?.*)?$/i);
-  return m ? 'https://www.instagram.com/' + m[1] + '/embed' : '';
+/* ───── متابعتي ───── */
+function mineView() {
+  const all = D.events.slice().sort(byTime), up = all.filter(isUp), past = all.filter(r => !isUp(r)).reverse(), once = l => l.filter((r, i, a) => !r.group || a.findIndex(x => x.group === r.group) === i);
+  const sets = {
+    going: ['سأحضرها', up.filter(r => r.my === 'going')], interested: ['مهتم بها', up.filter(r => r.my === 'interested')], reg: ['تنتظر تسجيلي', once(up.filter(r => r.form && !r.reg && r.my !== 'missed'))],
+    went: ['حضرتها', all.filter(r => r.my === 'went').reverse()], missed: ['لم أحضرها', all.filter(r => begun(r) && r.my === 'missed').reverse()], open: ['انتهت بلا علامة', past.filter(r => !r.my)],
+  };
+  const out = [h('div', { class: 'tiles' }, Object.keys(sets).map(k => h('button', { type: 'button', class: 'tile', 'aria-pressed': String(S.mine === k), onclick: () => { S.mine = k; render(); } }, h('b', {}, String(sets[k][1].length)), sets[k][0])))];
+  const title = r => h('div', { class: 'grow' }, h('button', { type: 'button', onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'soft sm' }, dayAr(r.date) + '، ' + hours(r)));
+  const reg = sets.reg[1].filter(r => group(r).some(x => x.my === 'going' || x.my === 'interested')), sure = past.filter(r => r.my === 'going' || r.my === 'interested');
+  if (reg.length || sure.length) out.push(h('section', { class: 'box', style: 'margin-top:0' }, h('h2', { style: 'margin-bottom:8px' }, 'ينتظر جوابك'),
+    reg.slice(0, 5).map(r => h('div', { class: 'todo' }, title(r), h('div', { class: 'row' }, isUrl(r.form) && h('a', { class: 'btn', rel: 'noopener', href: r.form }, 'فتح الاستمارة'), h('button', { type: 'button', class: 'btn go', onclick: () => mark(group(r).map(x => x.id), { reg: '1' }) }, 'سجّلت فيه')))),
+    sure.slice(0, 5).map(r => h('div', { class: 'todo' }, title(r), h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn go', onclick: () => mark([r.id], { my: 'went' }) }, 'حضرته'), h('button', { type: 'button', class: 'btn', onclick: () => mark([r.id], { my: 'missed' }) }, 'لم أحضره'))))));
+  const [name, list] = sets[S.mine], went = sets.went[1], n = went.length + sets.missed[1].length;
+  out.push(h('h2', { class: 'sel' }, name), list.length ? h('div', { class: 'cards' }, list.map(r => h('div', {}, h('p', { class: 'soft sm', style: 'margin:0 4px 3px' }, dayAr(r.date) + (r.date.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + r.date.slice(0, 4))), card(r, up))))
+    : h('p', { class: 'soft' }, { reg: 'لا يوجد نشاط ينتظر تسجيلك.', open: 'علّمت كل ما انتهى.', went: 'بعد انتهاء أي نشاط افتحه وعلّم «حضرته».', missed: 'لا شيء هنا.' }[S.mine] || 'افتح أي نشاط قادم وعلّمه، فيظهر هنا.'));
+  if (n) {
+    const by = TYPES.map(t => [t, went.filter(r => r.type === t).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), top = by.length ? by[0][1] : 1, pct = Math.round(went.length / n * 100);
+    out.push(h('section', { class: 'box', style: 'margin-top:26px' }, h('h2', {}, 'حضرت ' + went.length + ' من ' + n), h('div', { class: 'meter' }, h('i', { style: 'width:' + pct + '%' })), h('p', { class: 'soft sm' }, pct + '% من النشاطات التي علّمتها.'),
+      by.length ? [h('h3', { style: 'margin-top:20px' }, 'ما حضرته حسب النوع'), h('dl', { class: 'bars' }, by.map(([t, c]) => [h('dt', {}, t), h('dd', { title: t + ': ' + c }, h('i', { style: 'width:' + c / top * 100 + '%' })), h('dd', {}, String(c))]))] : ''));
+  }
+  return out;
 }
+
+/* ───── الصفحات: الاسم والشعار، وتُفتح في تطبيقها ───── */
 function postUrl(u, w) {
   if (/^https?:\/\/(?:[\w-]+\.)?facebook\.com(?:\/.*)?(?:\/posts\/|\/photos?\/|\/photo\.php|\/permalink|story_fbid|\/videos?\/|\/reel\/|\/share\/)/i.test(u) || /^https?:\/\/(?:[\w-]+\.)?facebook\.com\/photo\/?\?/i.test(u))
     return 'https://www.facebook.com/plugins/post.php?show_text=true&width=' + w + '&href=' + encodeURIComponent(u);
@@ -776,21 +857,36 @@ function postUrl(u, w) {
 }
 const frameOf = (src, hh, title) => h('iframe', { class: 'feed', src, title, style: 'height:' + hh + 'px', scrolling: 'yes', loading: 'lazy', allow: 'encrypted-media; picture-in-picture', referrerpolicy: 'strict-origin-when-cross-origin' });
 
+/* الشعار: ما اختاره صاحب الصفحة، ثم صورة الصفحة العامة من واجهة فيسبوك الرسمية، ثم أول حرف */
+function avatar(p) {
+  const word = p.name.split(/\s+/).find(w => !/^(?:مؤسسة|جمعية|لجنة|نادي|مركز|معهد|عشيرة|لعشيرة|الشيخ|الحاج)$/.test(w)) || p.name, hue = [...p.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+  const letter = () => h('span', { class: 'lg', style: '--h:' + hue, 'aria-hidden': 'true' }, word.replace(/^ال(?=..)/, '')[0]), img = src => { const i = h('img', { class: 'lg', src, alt: '', referrerpolicy: 'no-referrer' }); i.onerror = () => i.replaceWith(letter()); return i; };
+  if (p.logo || S.logos[p.url]) return img(p.logo || S.logos[p.url]);
+  const el = letter(), m = p.url.match(/^https?:\/\/(?:[\w-]+\.)?facebook\.com\/([\w.]+)\/?(?:\?.*)?$/i);
+  if (m && m[1] !== 'profile.php' && !(p.url in S.logos)) {
+    S.logos[p.url] = '';
+    fetch('https://graph.facebook.com/' + m[1] + '/picture?type=large&redirect=0', { credentials: 'omit' }).then(r => r.json()).then(j => { if (j.data && !j.data.is_silhouette && /^https:/.test(j.data.url)) { S.logos[p.url] = j.data.url; if (S.tab === 'web' && !stack.length) render(); } }).catch(() => {});
+  }
+  return el;
+}
+function pickLogo(p) {
+  const i = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => {
+    const f = i.files[0]; i.remove(); if (!f) return;
+    toast('جارٍ حفظ الشعار…');
+    try { take(await call('pageLogo', { url: p.url, logo: (await shrink(f, 160)).thumb })); toast('حُفظ الشعار.'); } catch (e) { toast(e.message); }
+  } });
+  document.body.append(i); i.click();
+}
 function webView() {
-  const out = [], n = D.pages.length;
-  if (S.page >= n) S.page = 0;
-  if (n) {
-    const p = D.pages[S.page], w = Math.max(280, Math.min(500, $('view').clientWidth - 32)), hh = Math.max(460, innerHeight - (innerWidth < 900 ? 270 : 190)), src = feedUrl(p.url, w, hh);
-    const move = k => { S.page = (S.page + k + n) % n; render(); scrollTo(0, 0); };
-    out.push(h('div', { class: 'tour' }, h('button', { class: 'ico', 'aria-label': 'الصفحة السابقة', onclick: () => move(-1) }, ic('prev')), h('h2', {}, p.name, h('small', {}, (S.page + 1) + ' من ' + n)), h('button', { class: 'ico', 'aria-label': 'الصفحة التالية', onclick: () => move(1) }, ic('next'))),
-      src ? frameOf(src, hh, 'منشورات ' + p.name) : h('p', { class: 'empty' }, 'هذا الموقع لا يُعرض هنا. افتحه من الرابط.'),
-      h('p', { class: 'soft sm', style: 'text-align:center;margin:10px 0 18px' }, canEdit() && 'وجدت إعلانا؟ خذ لقطة شاشة له ثم أضفها. ', h('a', { href: p.url, rel: 'noopener' }, 'فتح الصفحة في ' + (/instagram/i.test(p.url) ? 'إنستغرام' : /facebook/i.test(p.url) ? 'فيسبوك' : 'المتصفح'))));
-  } else out.push(h('p', { class: 'empty' }, 'لا توجد صفحات بعد.'));
-  out.push(h('h2', { class: 'sel' }, 'كل الصفحات'), h('div', { class: 'list' }, D.pages.map((p, i) => h('div', {}, h('button', { type: 'button', class: 'grow', style: 'padding:12px 16px;min-height:52px' + (i === S.page ? ';color:var(--main);font-weight:600' : ''), onclick: () => { S.page = i; render(); scrollTo(0, 0); } }, p.name),
-    isOwner() && h('button', { class: 'ico soft', 'aria-label': 'إزالة ' + p.name, onclick: () => ask('إزالة «' + p.name + '» من القائمة؟', [['إزالة', 'bad', async () => { take(await call('pageDel', { url: p.url })); toast('أزيلت الصفحة.'); }]]) }, ic('x'))))));
+  const site = u => /instagram/i.test(u) ? 'إنستغرام' : /facebook/i.test(u) ? 'فيسبوك' : 'المتصفح';
+  const seen = u => { const d = S.seen[u] && diffDays_(today(), S.seen[u]); return S.seen[u] ? (d <= 0 ? 'فتحتها اليوم' : d === 1 ? 'فتحتها أمس' : 'فتحتها قبل ' + some(d, '', 'يومين', 'أيام', 'يوما')) : 'فتح في ' + site(u); };
+  const visit = u => { S.seen[u] = today(); try { localStorage.setItem('rz.seen', JSON.stringify(S.seen)); } catch (e) { /* الذاكرة ممنوعة */ } setTimeout(() => { if (S.tab === 'web' && !stack.length) render(); }, 300); };
+  const out = [D.pages.length ? h('p', { class: 'soft' }, 'افتح الصفحة لترى آخر منشوراتها.' + (canEdit() ? ' إن وجدت إعلانا فخذ لقطة شاشة له ثم أضفها.' : '')) : h('p', { class: 'empty' }, 'لا توجد صفحات بعد.'),
+    h('div', { class: 'pgs' }, D.pages.map(p => h('div', { class: 'pg' }, h('a', { href: p.url, rel: 'noopener', onclick: () => visit(p.url) }, avatar(p), h('span', { class: 'grow' }, p.name, h('small', {}, seen(p.url)))),
+      isOwner() && h('button', { type: 'button', class: 'ico soft', 'aria-label': 'خيارات ' + p.name, onclick: () => ask(p.name, [[p.logo ? 'تغيير الشعار' : 'وضع شعار من صورة', 'go', async () => pickLogo(p)], ['إزالة الصفحة من القائمة', 'bad', async () => { take(await call('pageDel', { url: p.url })); toast('أزيلت الصفحة.'); }]]) }, ic('more')))))];
   if (!isOwner()) return out;
   const err = h('p', { class: 'err', role: 'alert' }), name = h('input', { id: 'pn', placeholder: 'مثلا: دار الثقافة غرداية' }), url = h('input', { id: 'pu', type: 'url', dir: 'ltr', placeholder: 'https://www.facebook.com/…' });
-  const add = h('button', { class: 'btn go', onclick: async () => { add.disabled = true; err.textContent = ''; try { const d = await call('pageAdd', { name: name.value, url: url.value }); S.page = d.pages.length - 1; take(d); toast('أضيفت الصفحة.'); } catch (e) { err.textContent = e.message; add.disabled = false; } } }, 'إضافة');
+  const add = h('button', { class: 'btn go', onclick: async () => { add.disabled = true; err.textContent = ''; try { const d = await call('pageAdd', { name: name.value, url: url.value }); take(d); toast('أضيفت الصفحة.'); } catch (e) { err.textContent = e.message; add.disabled = false; } } }, 'إضافة');
   const sw = h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(D.weekly), onclick: async () => { const on = !D.weekly; sw.disabled = true; sw.setAttribute('aria-checked', String(on)); try { take(await call('weekly', { on })); toast(on ? 'سيذكّرك التقويم كل جمعة على 9:00.' : 'أُوقف التذكير الأسبوعي.'); } catch (e) { toast(e.message); render(); } } }, h('span', { class: 'grow' }, 'ذكّرني بتصفحها كل جمعة صباحا'), h('u', {}));
   out.push(h('div', { class: 'box' }, h('label', { class: 'f' }, h('span', {}, 'اسم الصفحة'), name), h('label', { class: 'f' }, h('span', {}, 'رابطها في فيسبوك أو إنستغرام'), url), err, add), h('div', { class: 'box' }, sw));
   return out;
@@ -851,15 +947,20 @@ function cutText(x, t, width) { if (x.measureText(t).width <= width) return t; t
 const rangeAr = (a, b) => 'من ' + Number(a.slice(8)) + (a.slice(0, 7) === b.slice(0, 7) ? '' : ' ' + MONTHS[+a.slice(5, 7) - 1]) + ' إلى ' + Number(b.slice(8)) + ' ' + MONTHS[+b.slice(5, 7) - 1] + ' ' + b.slice(0, 4);
 
 async function weekSheets(list, from, to) {
+  const PW = 150, PH = 190, tone = (t, s, l) => 'hsl(' + (HUE[t] == null ? 200 : HUE[t]) + ' ' + (t === 'جنازة' ? 0 : s) + '% ' + l + '%)';
+  try { await needThumbs(list.map(r => photos(r)[0])); } catch (e) { console.warn(e); /* نرسم دون صور */ }
+  const pics = {};
+  await Promise.all([...new Set(list.map(r => photos(r)[0]))].filter(id => S.thumbs[id]).map(id => new Promise(ok => { const i = new Image(); i.onload = () => { pics[id] = i; ok(); }; i.onerror = ok; i.src = S.thumbs[id]; })));
   const W = 1080, MAX = 1350, M = 56, TOP = 250, FOOT = 76, DAY = 170, font = (w, n) => w + ' ' + n + 'px "Readex Pro","Segoe UI",Tahoma,sans-serif';
   try { await Promise.all([400, 500, 600].map(w => document.fonts.load(font(w, 30), 'رزنامة 1'))); } catch (e) { /* خط الجهاز يكفي */ }
   const mark = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'data:image/svg+xml,' + encodeURIComponent(LOGO.replace('<svg ', '<svg width="256" height="256" ')); });
   const m = document.createElement('canvas').getContext('2d'), inner = W - 2 * M - DAY - 60;
   /* نقيس كل بطاقة أولا، ثم نوزع البطاقات على الصور */
   const cards = list.map(r => {
-    m.direction = 'rtl'; m.font = font(600, 35); const title = wrapText(m, r.title, inner, 2);
-    m.font = font(400, 27); const lines = [r.speaker, [r.place, r.city].filter(Boolean).join('، ')].filter(Boolean).map(t => cutText(m, t, inner));
-    return { r, title, lines, h: 28 + 46 + title.length * 50 + lines.length * 40 + 24 };
+    const pic = pics[photos(r)[0]], room = inner - (pic ? PW + 24 : 0);
+    m.direction = 'rtl'; m.font = font(600, 35); const title = wrapText(m, r.title, room, 2);
+    m.font = font(400, 27); const lines = [r.speaker, [r.place, r.city].filter(Boolean).join('، '), [r.audience, r.form && 'يحتاج تسجيلا', r.live && 'بث مباشر'].filter(Boolean).join('، ')].filter(Boolean).map(t => cutText(m, t, room)), th = 28 + 46 + title.length * 50 + lines.length * 40 + 24;
+    return { r, title, lines, pic, th, h: Math.max(th, pic ? PH + 36 : 0) };
   });
   const sheets = [[]]; let y = TOP;
   cards.forEach(c => { const cur = sheets[sheets.length - 1]; if (cur.length && y + c.h > MAX - FOOT) { sheets.push([c]); y = TOP + c.h + 18; } else { cur.push(c); y += c.h + 18; } });
@@ -872,10 +973,14 @@ async function weekSheets(list, from, to) {
     if (mark) { box(M - 4, 42, 128, 128, 32, '#fff'); x.drawImage(mark, M + 4, 50, 112, 112); }
     let t = TOP, last = '';
     set.forEach(c => {
-      const { r } = c, hue = HUE[r.type] == null ? 200 : HUE[r.type], cx = W - M - DAY / 2 + 14, R = W - M - DAY - 30;
+      const { r } = c, cx = W - M - DAY / 2 + 14, R = W - M - DAY - 30;
       if (r.date !== last) { say(DAYS[dow_(r.date)], cx, t + 34, font(500, 28), '#4f6871', 'center'); say(String(+r.date.slice(8)), cx, t + 100, font(600, 66), '#0f5c6e', 'center'); say(MONTHS[+r.date.slice(5, 7) - 1], cx, t + 138, font(400, 26), '#4f6871', 'center'); last = r.date; }
-      box(M, t, W - 2 * M - DAY, c.h, 24, '#fff'); box(W - M - DAY - 10, t + 24, 10, c.h - 48, 5, 'hsl(' + hue + ' 50% 42%)');
-      let b = t + 28 + 30; x.font = font(500, 27); say(r.type + '، ' + hours(r), R, b, font(500, 27), 'hsl(' + hue + ' 55% 30%)'); b += 52;
+      box(M, t, W - 2 * M - DAY, c.h, 24, '#fff'); box(W - M - DAY - 10, t + 24, 10, c.h - 48, 5, tone(r.type, 50, 42));
+      if (c.pic) { /* تملأ الصورة إطارها، وما زاد يُقص بالتساوي */
+        const k = Math.max(PW / c.pic.width, PH / c.pic.height), sw = PW / k, sh = PH / k, pt = t + (c.h - PH) / 2;
+        x.save(); x.beginPath(); x.roundRect(M + 18, pt, PW, PH, 14); x.clip(); x.drawImage(c.pic, (c.pic.width - sw) / 2, (c.pic.height - sh) / 2, sw, sh, M + 18, pt, PW, PH); x.restore();
+      }
+      let b = t + (c.h - c.th) / 2 + 28 + 30; x.font = font(500, 27); say(r.type + '، ' + hours(r), R, b, font(500, 27), tone(r.type, 55, 30)); b += 52;
       c.title.forEach(l => { say(l, R, b, font(600, 35), '#12262c'); b += 50; }); b -= 6;
       c.lines.forEach(l => { say(l, R, b, font(400, 27), '#4f6871'); b += 40; });
       t += c.h + 18;
@@ -955,16 +1060,68 @@ function openEvent(id) {
   body.append(h('div', { class: 'tags' }, h('span', { class: 'tag', hue: r.type }, r.type)), h('h2', { style: 'font-size:21px;font-weight:600;line-height:1.5' }, r.title));
   busy.forEach(x => body.append(h('p', { class: 'note', style: 'margin-top:10px' }, 'يتعارض مع: ' + x.title + ' (' + hours(x) + ')')));
   body.append(h('div', { class: 'info' }, line('cal', dayAr(r.date) + ' ' + r.date.slice(0, 4) + (up ? '، ' + until(r) : '، انتهى')), line('clock', hours(r)), line('mic', r.speaker), line('pin', [r.place, r.city].filter(Boolean).join('، ')),
-    line('book', r.program), line('org', r.organizer), line('people', r.audience), line('form', r.registration), line('info', r.notes), line('user', r.by && 'أضافه: ' + r.by), r.priv && line('people', 'مخفي عن الصفحة العامة وصورة الأسبوع'), /^https?:/i.test(r.link) && line('link', h('a', { href: r.link, rel: 'noopener' }, 'فتح الإعلان الأصلي')),
+    line('book', r.program), line('org', r.organizer), line('people', r.audience), r.form && line('form', ['يحتاج تسجيلا مسبقا', isUrl(r.form) && ['، ', h('a', { href: r.form, rel: 'noopener' }, 'فتح الاستمارة')]].filter(Boolean)), line(r.form ? 'info' : 'form', tel(r.registration)), r.live && line('live', ['فيه بث مباشر', isUrl(r.live) && ['، ', h('a', { href: r.live, rel: 'noopener' }, 'فتح البث')]].filter(Boolean)), line('info', tel(r.notes)), line('user', r.by && 'أضافه: ' + r.by), r.priv && line('people', 'مخفي عن الصفحة العامة وصورة الأسبوع'), /^https?:/i.test(r.link) && line('link', h('a', { href: r.link, rel: 'noopener' }, 'فتح الإعلان الأصلي')),
     up && !isOwner() && line('plus', h('a', { href: gcal(r), rel: 'noopener' }, 'أضفه إلى تقويمي'))));
+  if (!isOpen()) body.append(follow(r, sib));
   if (sib.length) body.append(h('div', { class: 'sib' }, h('h3', {}, 'باقي أيام هذا الإعلان'), sib.map(x => h('button', { type: 'button', onclick: () => { close(dlg, true); openEvent(x.id); } }, h('span', { class: 'soft', style: 'flex:none;width:130px' }, dayAr(x.date)), h('span', { class: 'grow' }, x.title)))));
   const del = ids => async () => { take(await call('remove', { ids })); close(dlg, true); toast('حُذف من الجدول والتقويم.'); };
   const live = sib.concat(r).filter(isUp).sort(byTime);
-  const wa = h('a', { class: 'btn wa', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(waText(live.length ? live : [r])) }, ic('chat'), 'واتساب');
+  const wa = waButton(live.length ? live : [r], ids);
   dlg.append(head(dlg, up ? 'تفاصيل النشاط' : 'نشاط انتهى'), body, !canEdit() ? h('div', { class: 'df' }, wa) : h('div', { class: 'df' },
     up && h('button', { type: 'button', class: 'btn go grow', onclick: () => { close(dlg, true); openForm({ edit: live }); } }, 'تعديل'), wa,
     h('button', { type: 'button', class: 'btn bad', onclick: () => ask(sib.length ? 'ماذا تريد أن تحذف؟' : 'حذف «' + r.title + '» من الجدول والتقويم؟', sib.length ? [['يوم ' + dayAr(r.date) + ' فقط', 'bad', del([r.id])], ['كل أيام الإعلان (' + (sib.length + 1) + ')', 'bad', del(sib.concat(r).map(x => x.id))]] : [['حذف', 'bad', del([r.id])]]) }, 'حذف')));
   open(dlg);
+}
+/* علامة الشخص على الموعد. التسجيل يشمل كل أيام الإعلان، والحضور لكل يوم وحده. */
+function follow(r, sib) {
+  const box = h('div', { class: 'box' });
+  const draw = () => {
+    const now = begun(r), rest = sib.filter(x => begun(x) === now && x.my !== r.my), set = (ids, p) => { mark(ids, p).then(() => { if (box.isConnected) draw(); }); draw(); };
+    const sw = r.form && h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!r.reg), style: 'margin-top:14px', onclick: () => set(sib.concat(r).map(x => x.id), { reg: r.reg ? '' : '1' }) }, h('span', { class: 'grow' }, r.reg ? 'تم التسجيل' : 'لم أسجّل بعد'), h('u', {}));
+    box.replaceChildren(h('h3', { style: 'margin-bottom:10px' }, now ? 'هل حضرته؟' : 'هل ستحضره؟'),
+      h('div', { class: 'pick' }, (now ? ['went', 'missed'] : ['interested', 'going', 'missed']).map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(r.my === k), onclick: () => set([r.id], { my: r.my === k ? '' : k }) }, ic(MY[k][0]), myName(k, r)))),
+      ...[r.my && rest.length > 0 && h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => set(rest.map(x => x.id), { my: r.my }) }, 'طبّقه على باقي الأيام (' + rest.length + ')'), sw].filter(Boolean));
+  };
+  draw(); return box;
+}
+/* إرسال الإعلان إلى واتساب مع صوره. رابط wa.me لا يحمل صورا، فنستعمل مشاركة الهاتف، وفي الحاسوب ننسخ الصورة. */
+function waButton(list, ids) {
+  const text = waText(list), href = 'https://wa.me/?text=' + encodeURIComponent(text), label = h('span', {}, 'واتساب');
+  if (!ids.length) return h('a', { class: 'btn wa', rel: 'noopener', href }, ic('chat'), label);
+  const btn = h('button', { type: 'button', class: 'btn wa', onclick: async () => {
+    btn.disabled = true; label.textContent = 'جارٍ تجهيز الصورة…';
+    let files = []; try { files = (await Promise.all(ids.map(big))).filter(Boolean).map((d, i) => fileOf(d, 'roznama-' + (i + 1))); } catch (e) { console.warn(e); }
+    btn.disabled = false; label.textContent = 'واتساب';
+    if (!btn.isConnected) return;
+    let phone = false; try { phone = !!window.SHELL && matchMedia('(pointer:coarse)').matches && files.length && navigator.canShare({ files, text }); } catch (e) { /* متصفح لا يدعم المشاركة */ }
+    if (!phone) return waDesk(files, href);
+    const send = async () => { navigator.clipboard.writeText(text).catch(() => {}); try { await navigator.share({ files, text }); } catch (e) { if (e.name !== 'AbortError') throw e; } };
+    try { await send(); } catch (e) {
+      /* المتصفح يطلب ضغطة جديدة إن طال تحميل الصورة */
+      if (e.name === 'NotAllowedError') ask('الصورة جاهزة للإرسال.', [['إرسال', 'go', send]]); else waDesk(files, href);
+    }
+  } }, ic('chat'), label);
+  return btn;
+}
+function waDesk(files, href) {
+  const dlg = h('dialog', { class: 'small', 'aria-label': 'إرسال إلى واتساب' }), msg = h('p', { role: 'status' }), go = h('a', { class: 'btn wa wide', rel: 'noopener', href, style: 'margin-top:14px' }, ic('chat'), 'فتح واتساب بالنص');
+  const urls = files.map(f => URL.createObjectURL(f));
+  const save = () => files.forEach((f, i) => setTimeout(() => { const a = h('a', { href: urls[i], download: f.name, target: '_self' }); dlg.append(a); a.click(); a.remove(); }, i * 400));
+  const cp = async () => {
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngOf(urls[0]) })]); msg.textContent = 'نُسخت الصورة. افتح واتساب واختر المحادثة، ثم ألصقها بـ Ctrl + V.'; }
+    catch (e) { msg.textContent = 'لم أستطع نسخ الصورة. نزّلها، ثم أضفها إلى المحادثة في واتساب.'; }
+  };
+  dlg.append(head(dlg, 'إرسال إلى واتساب'), h('div', { class: 'db' }, files.length ? h('img', { src: urls[0], alt: 'صورة الإعلان', style: 'display:block;width:100%;height:30vh;object-fit:contain;margin-bottom:14px' }) : '', msg, go,
+    files.length ? h('button', { type: 'button', class: 'btn wide', style: 'margin-top:10px', onclick: save }, ic('down'), files.length > 1 ? 'تنزيل الصور (' + files.length + ')' : 'تنزيل الصورة') : ''));
+  open(dlg);
+  if (files.length) cp(); else msg.textContent = 'تعذر جلب الصورة. يمكنك إرسال النص وحده.';
+}
+function fileOf(data, name) {
+  const [a, b] = data.split(','), type = a.match(/^data:([^;]+)/)[1];
+  return new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], name + '.' + ({ 'image/png': 'png', 'image/webp': 'webp' }[type] || 'jpg'), { type });
+}
+function pngOf(url) {
+  return new Promise((ok, no) => { const i = new Image(); i.onerror = no; i.onload = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); c.toBlob(b => b ? ok(b) : no(new Error('png')), 'image/png'); }; i.src = url; });
 }
 /* نص مرتب لواتساب. النجمتان تجعلان ما بينهما عريضا. الملاحظات تبقى لك ولا تُرسل. */
 function waText(list) {
@@ -975,30 +1132,31 @@ function waText(list) {
   else out.push(...list.map(r => '📅 ' + [dayAr(r.date), time(r), r.program && r.title, !eq('speaker') && r.speaker, !eq('place') && r.place].filter(Boolean).join('، ')));
   if (eq('speaker') && a.speaker) out.push('🎤 ' + a.speaker);
   if (eq('place') && (a.place || a.city)) out.push('📍 ' + [a.place, a.city].filter(Boolean).join('، '));
-  out.push(a.organizer && '🏛️ ' + a.organizer, a.audience && '👥 ' + a.audience, a.registration && '📝 التسجيل: ' + a.registration, /^https?:/i.test(a.link) && '🔗 ' + a.link);
+  out.push(a.organizer && '🏛️ ' + a.organizer, a.audience && '👥 ' + a.audience, a.form && '📝 يحتاج تسجيلا مسبقا' + (isUrl(a.form) ? ': ' + a.form : ''), a.registration && (a.form ? '☎️ ' : '📝 التسجيل: ') + tel(a.registration), a.live && '🔴 بث مباشر' + (isUrl(a.live) ? ': ' + a.live : ''), /^https?:/i.test(a.link) && '🔗 ' + a.link);
   return out.filter((x, i) => x || i === 2).join('\n');
 }
 /* رابط يضيف الموعد إلى تقويم من شاركته، لأن تذكيرات التقويم الأصلي تصل إلى صاحبه فقط */
 function gcal(r) {
   const s = span_(r), z = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''), d = iso => iso.replace(/-/g, '');
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(r.title) + '&dates=' + (s.allDay ? d(r.date) + '/' + d(addDays_(r.date, 1)) : z(s.start) + '/' + z(s.end)) +
-    '&location=' + encodeURIComponent([r.place, r.city].filter(Boolean).join('، ')) + '&details=' + encodeURIComponent([r.program, r.speaker, r.organizer, r.registration, r.notes, r.link].filter(Boolean).join('\n'));
+    '&location=' + encodeURIComponent([r.place, r.city].filter(Boolean).join('، ')) + '&details=' + encodeURIComponent([r.program, r.speaker, r.organizer, r.form && 'يحتاج تسجيلا مسبقا' + (isUrl(r.form) ? ': ' + r.form : ''), r.registration, r.live && 'بث مباشر' + (isUrl(r.live) ? ': ' + r.live : ''), r.notes, r.link].filter(Boolean).join('\n'));
 }
-const full = {}; /* الصور الكبيرة التي جُلبت */
-function gallery(ids, at, big) {
+const full = {}, asked = {}; /* الصور الكبيرة التي جُلبت، والتي في الطريق */
+function big(id) { return full[id] ? Promise.resolve(full[id]) : asked[id] = asked[id] || call('photo', { id }).then(p => full[id] = p.data || '').finally(() => { delete asked[id]; }); }
+function gallery(ids, at, zoomed) {
   const strip = h('div', { class: 'strip' }), label = h('span', {}), n = ids.length;
   let i = at || 0;
   const step = k => { i = Math.max(0, Math.min(n - 1, i + k)); show(); strip.scrollLeft = strip.children[i].offsetLeft - strip.children[0].offsetLeft; };
   ids.forEach((id, k) => {
     const img = h('img', { alt: n > 1 ? 'صورة ' + (k + 1) + ' من ' + n : 'صورة الإعلان', src: full[id] || S.thumbs[id] || null });
-    strip.append(h('button', { type: 'button', 'aria-label': big ? 'صورة ' + (k + 1) : 'تكبير الصورة ' + (k + 1), onclick: () => { if (!big) zoom(ids, k); } }, img));
-    if (!full[id]) call('photo', { id }).then(p => { if (p.data) img.src = full[id] = p.data; else if (!S.thumbs[id]) img.alt = 'الصورة غير متاحة'; }).catch(() => {});
+    strip.append(h('button', { type: 'button', 'aria-label': zoomed ? 'صورة ' + (k + 1) : 'تكبير الصورة ' + (k + 1), onclick: () => { if (!zoomed) zoom(ids, k); } }, img));
+    if (!full[id]) big(id).then(d => { if (d) img.src = d; else if (!S.thumbs[id]) img.alt = 'الصورة غير متاحة'; }).catch(() => {});
   });
   const show = () => { label.textContent = (i + 1) + ' من ' + n; };
   strip.onscroll = () => { const k = Math.round(Math.abs(strip.scrollLeft) / strip.clientWidth); if (k < n) { i = k; show(); } };
   show();
   if (at) requestAnimationFrame(() => { strip.children[at].scrollIntoView({ inline: 'center', block: 'nearest' }); });
-  return h('div', { style: big ? 'height:100%' : 'margin-bottom:12px' }, strip, n > 1 && !big && h('div', { class: 'pos' }, h('button', { type: 'button', class: 'ico', 'aria-label': 'الصورة السابقة', onclick: () => step(-1) }, ic('prev')), label, h('button', { type: 'button', class: 'ico', 'aria-label': 'الصورة التالية', onclick: () => step(1) }, ic('next'))));
+  return h('div', { style: zoomed ? 'height:100%' : 'margin-bottom:12px' }, strip, n > 1 && !zoomed && h('div', { class: 'pos' }, h('button', { type: 'button', class: 'ico', 'aria-label': 'الصورة السابقة', onclick: () => step(-1) }, ic('prev')), label, h('button', { type: 'button', class: 'ico', 'aria-label': 'الصورة التالية', onclick: () => step(1) }, ic('next'))));
 }
 function zoom(ids, at) { const d = h('dialog', { class: 'zoom', 'aria-label': 'صور الإعلان' }); d.append(gallery(ids, at, true), h('button', { class: 'ico', 'aria-label': 'إغلاق', onclick: () => close(d) }, ic('x'))); open(d); }
 
@@ -1007,22 +1165,22 @@ let form = null; /* الاستمارة المفتوحة، حتى يصل إليه
 
 function openForm(o) {
   o = o || {};
-  const ed = o.edit, F = { title: '', type: 'محاضرة', place: '', speaker: '', city: 'القرارة', organizer: '', audience: '', registration: '', notes: '', link: '', priv: '' };
+  const ed = o.edit, F = { title: '', type: 'محاضرة', place: '', speaker: '', city: 'القرارة', organizer: '', audience: '', registration: '', notes: '', link: '', priv: '', form: '', live: '' };
   const T = { start: '', end: '', sp: null, ep: null };   /* الوقت المشترك لكل الأيام */
   let ses = [{ date: o.date || '' }], same = true, pics = [], dirty = false, busy = false;
   const touched = o.date ? { date: 1 } : {};
   if (ed) {
     const a = ed[0], eq = k => ed.every(x => x[k] === a[k]);
-    ['type', 'city', 'organizer', 'audience', 'registration', 'notes', 'link', 'priv'].forEach(k => { F[k] = a[k] || ''; });
+    ['type', 'city', 'organizer', 'audience', 'registration', 'notes', 'link', 'priv', 'form', 'live'].forEach(k => { F[k] = a[k] || ''; });
     F.title = a.program || a.title;
     ['place', 'speaker'].forEach(k => { F[k] = eq(k) ? a[k] : ''; });
     same = eq('start') && eq('end'); T.start = a.start; T.end = a.end;
-    ses = ed.map(x => ({ date: x.date, start: x.start, end: x.end, title: x.program ? x.title : '', place: eq('place') ? '' : x.place, speaker: eq('speaker') ? '' : x.speaker }));
+    ses = ed.map(x => ({ id: x.id, date: x.date, start: x.start, end: x.end, title: x.program ? x.title : '', place: eq('place') ? '' : x.place, speaker: eq('speaker') ? '' : x.speaker }));
     pics = photos(a).map(id => ({ id }));
   }
   /* الوقت المرتبط بالصلاة يُحسب لكل يوم على حدة */
   const st = (t, d) => t.sp ? prayerClock_(d || today(), t.sp) : t.start || '', en = (t, d) => t.ep ? prayerClock_(d || today(), t.ep) : t.end || '';
-  const solved = () => ses.map(s => { const t = same ? T : s; return { date: s.date, start: st(t, s.date), end: en(t, s.date), title: s.title || '', speaker: s.speaker || '', place: s.place || '' }; });
+  const solved = () => ses.map(s => { const t = same ? T : s; return { id: s.id || '', date: s.date, start: st(t, s.date), end: en(t, s.date), title: s.title || '', speaker: s.speaker || '', place: s.place || '' }; });
 
   const dlg = h('dialog', { 'aria-label': ed ? 'تعديل إعلان' : 'إعلان جديد' }), I = {};
   const input = (k, label, props, tag) => {
@@ -1073,12 +1231,16 @@ function openForm(o) {
     hint.textContent = (got ? 'قُرئ نص ' + (got > 1 ? 'الصور' : 'الصورة') + '. راجع الخانات قبل الحفظ، فقد تخطئ القراءة.' : fail ? 'تعذرت قراءة النص. انسخه بعدسة Google وألصقه هنا.' : 'لم أجد نصا واضحا. اكتب التفاصيل بيدك.') + tail;
   }
   function read() {
-    const v = text.value, u = v.match(/https?:\/\/\S+/), clean = v.replace(/https?:\/\/\S+/g, ' ').trim();
-    if (u && !touched.link && F.link !== u[0]) { put('link', u[0]); more.open = true; if (!clean) fetchLink(); }
+    const v = text.value, urls = v.match(/https?:\/\/\S+/g) || [], isForm = x => /forms\.gle\/|docs\.google\.com\/forms\//i.test(x), u = urls.find(x => !isForm(x)), clean = v.replace(/https?:\/\/\S+/g, ' ').trim();
+    if (urls.some(isForm)) form1.fill(urls.find(isForm));
+    if (u && !touched.link && F.link !== u) { put('link', u); more.open = true; if (!clean) fetchLink(); }
     if (clean) {
       const p = parseText_(clean, today()), s = p.sessions[0];
       put('title', p.title); put('place', s.place); put('speaker', s.speaker); put('organizer', p.organizer); put('registration', p.registration); put('city', p.city);
       if (p.type !== 'أخرى') put('type', p.type);
+      if (p.audience && !touched.audience && F.audience !== p.audience) { F.audience = p.audience; drawAud(); }
+      if (p.form) form1.fill('1');
+      if (p.live) live1.fill('1');
       if (p.organizer || p.registration) more.open = true;
       if (!touched.time && (s.start || s.start_prayer || s.end || s.end_prayer)) { Object.assign(T, { start: s.start || '', sp: s.start_prayer, end: s.end || '', ep: s.end_prayer }); same = true; }
       const ds = p.sessions.map(x => x.date || hijriToIso_(x.hijri)).filter(Boolean);
@@ -1118,6 +1280,25 @@ function openForm(o) {
     } catch (e) { hint.textContent = e.message; }
     get.disabled = false;
   }
+
+  /* الفئة: أزرار جاهزة وخانة لما ليس بينها */
+  const aud = h('div', { class: 'f' });
+  function drawAud() {
+    const l = audList_(F.audience), own = l.filter(x => !AUDIENCE.includes(x)).join('، ');
+    const set = (picked, other) => { F.audience = AUDIENCE.filter(x => picked.includes(x)).concat(other.trim() || []).join('، '); touched.audience = 1; dirty = true; };
+    const chip = (t, on, fn) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(on), onclick: () => { fn(); drawAud(); } }, t);
+    const other = h('input', { value: own, placeholder: 'فئة أخرى (اختياري)', 'aria-label': 'فئة أخرى', style: 'margin-top:10px', oninput: () => set(l, other.value) });
+    aud.replaceChildren(h('span', { class: 'lab' }, 'موجّه إلى'), h('div', { class: 'pick' }, chip('الجميع', !l.length, () => set([], '')), AUDIENCE.map(x => chip(x, l.includes(x), () => set(l.includes(x) ? l.filter(y => y !== x) : l.concat(x), other.value)))), other);
+  }
+  /* مفتاح مع رابط اختياري: القيمة '' أو '1' أو الرابط */
+  function flag(k, name, ph) {
+    const url = h('input', { type: 'url', dir: 'ltr', placeholder: 'https://', 'aria-label': ph, value: isUrl(F[k]) ? F[k] : '', oninput: () => { F[k] = url.value.trim() || '1'; touched[k] = 1; dirty = true; } }), wrap = h('label', { style: 'display:block;margin-top:10px' }, h('span', { class: 'lab' }, ph), url);
+    const sw = h('button', { type: 'button', class: 'sw', role: 'switch', onclick: () => { F[k] = F[k] ? '' : url.value.trim() || '1'; touched[k] = 1; dirty = true; show(); } }, h('span', { class: 'grow' }, name), h('u', {}));
+    const show = () => { sw.setAttribute('aria-checked', String(!!F[k])); wrap.hidden = !F[k]; };
+    show();
+    return { el: h('div', { class: 'box', style: 'margin:0 0 10px' }, sw, wrap), url, fill: v => { if (touched[k] || isUrl(F[k]) || F[k] === v) return; F[k] = v; if (isUrl(v)) { url.value = v; url.classList.add('auto'); } show(); } };
+  }
+  const form1 = flag('form', 'يحتاج تسجيلا أو ملء استمارة', 'رابط الاستمارة (اختياري)'), live1 = flag('live', 'فيه بث مباشر', 'رابط البث (اختياري)');
 
   /* التواريخ والأوقات */
   const when = h('div', {});
@@ -1164,7 +1345,7 @@ function openForm(o) {
     if (!busy) save.textContent = list.length > 1 ? 'حفظ ' + countGen_(list.length) : 'حفظ';
   }
   async function submit() {
-    const list = solved(), bad = !F.title.trim() ? ['اكتب عنوان النشاط.', I.title] : list.some(s => !s.date) ? ['اختر التاريخ.', when.querySelector('input[type=date]')]
+    const list = solved(), bad = !F.title.trim() ? ['اكتب عنوان النشاط.', I.title] : F.form && F.form !== '1' && !isUrl(F.form) ? ['رابط الاستمارة يبدأ بـ https', form1.url] : F.live && F.live !== '1' && !isUrl(F.live) ? ['رابط البث يبدأ بـ https', live1.url] : list.some(s => !s.date) ? ['اختر التاريخ.', when.querySelector('input[type=date]')]
       : list.some(s => s.end && !s.start) ? ['اختر وقت البداية أيضا.', when.querySelector('input[type=time]')] : list.some(s => s.end && s.end <= s.start) ? ['وقت النهاية قبل وقت البداية.', when.querySelector('input[type=time]')] : null;
     if (bad) { err.textContent = bad[0]; bad[1].focus(); return; }
     busy = true; save.disabled = true; save.textContent = 'جارٍ الحفظ في الجدول والتقويم…'; err.textContent = '';
@@ -1179,13 +1360,13 @@ function openForm(o) {
   const linkF = input('link', 'رابط الإعلان', { type: 'url', dir: 'ltr', placeholder: 'https://' });
   linkF.append(h('span', { class: 'row', style: 'margin-top:0' }, I.link, get));
   const more = h('details', { class: 'f', open: !!ed }, h('summary', {}, 'تفاصيل أكثر: المنظّم، التسجيل، الرابط'), h('div', { style: 'height:8px' }),
-    input('city', 'المدينة', { list: 'cities' }), h('datalist', { id: 'cities' }, CITIES.map(c => h('option', { value: c }))), input('organizer', 'المنظّم'), input('audience', 'الفئة المستهدفة', { placeholder: 'مثلا: ذكور، نساء، تلاميذ' }), input('registration', 'التسجيل', { placeholder: 'هاتف أو بريد أو آخر أجل' }), input('notes', 'ملاحظات', { rows: 3 }, 'textarea'), linkF,
+    input('city', 'المدينة', { list: 'cities' }), h('datalist', { id: 'cities' }, CITIES.map(c => h('option', { value: c }))), input('organizer', 'المنظّم'), input('registration', 'معلومات التسجيل والاتصال', { placeholder: 'هاتف أو بريد أو آخر أجل' }), input('notes', 'ملاحظات', { rows: 3 }, 'textarea'), linkF,
     h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!F.priv), onclick: e => { F.priv = F.priv ? '' : '1'; dirty = true; e.currentTarget.setAttribute('aria-checked', String(!!F.priv)); } }, h('span', { class: 'grow' }, 'إخفاؤه عن الصفحة العامة وصورة الأسبوع'), h('u', {})));
   const typeF = h('label', { class: 'f' }, h('span', {}, 'النوع'), I.type = h('select', { onchange: e => { F.type = e.target.value; touched.type = 1; dirty = true; e.target.classList.remove('auto'); } }, TYPES.map(t => h('option', { value: t }, t))));
   I.type.value = F.type;
-  dlg.append(head(dlg, ed ? 'تعديل الإعلان' : 'إعلان جديد'), h('div', { class: 'db' }, src, embed, input('title', 'العنوان', { maxlength: 200 }), typeF, when, warns, input('place', 'المكان'), input('speaker', 'المتحدث (اختياري)'), more), h('div', { class: 'df' }, see, err, save));
-  draw(); drawShot(); info();
-  if (ed) Object.assign(touched, { title: 1, type: 1, place: 1, speaker: 1, date: 1, time: 1, organizer: 1, registration: 1, link: F.link ? 1 : 0 });
+  dlg.append(head(dlg, ed ? 'تعديل الإعلان' : 'إعلان جديد'), h('div', { class: 'db' }, src, embed, input('title', 'العنوان', { maxlength: 200 }), typeF, when, warns, input('place', 'المكان'), input('speaker', 'المتحدث (اختياري)'), aud, form1.el, live1.el, more), h('div', { class: 'df' }, see, err, save));
+  draw(); drawAud(); drawShot(); info();
+  if (ed) Object.assign(touched, { title: 1, type: 1, place: 1, speaker: 1, date: 1, time: 1, organizer: 1, registration: 1, audience: 1, form: 1, live: 1, link: F.link ? 1 : 0 });
   dlg.onclose = () => { if (form && form.dlg === dlg) form = null; };
   form = { dlg, addImages, addLink: (u, quiet) => { F.link = u; I.link.value = u; touched.link = 1; dirty = true; more.open = true; return quiet ? null : fetchLink(); }, addText: t => { text.value = t; dirty = true; read(); } };
   if (ed) loadThumbs().then(drawShot);
@@ -1199,15 +1380,15 @@ function openForm(o) {
 }
 
 /* يصغّر الصورة في الهاتف قبل إرسالها */
-function shrink(f) {
+function shrink(f, small) {
   return new Promise((ok, no) => {
     const url = URL.createObjectURL(f), img = new Image();
     img.onerror = () => { URL.revokeObjectURL(url); no(new Error('تعذر فتح هذه الصورة. جرّب لقطة شاشة لها.')); };
     img.onload = () => {
       const make = (max, q) => { const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k)); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
-      let thumb = '', size = 320;
-      do { thumb = make(size, .65); size -= 60; } while (thumb.length > 45000 && size > 60);
-      const full = make(1600, .84);
+      let thumb = '', size = small || 320;
+      do { thumb = make(size, small ? .8 : .65); size -= small ? 20 : 60; } while (thumb.length > (small ? 28000 : 45000) && size > 60);
+      const full = small ? '' : make(1600, .84);
       URL.revokeObjectURL(url); ok({ full, thumb });
     };
     img.src = url;
