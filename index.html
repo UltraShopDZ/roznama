@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base target="_blank">
+<title>رزنامة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="تنظيم النشاطات والإعلانات ومواعيدها">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#edf2f3" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0d181c" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#edf2f3;--card:#fff;--ink:#12262c;--soft:#4f6871;--line:#d3dfe2;--main:#0f5c6e;--on:#fff;--tint:#dcebee;--sun:#b8660a;--hero:#0f5c6e;--warn:#fff0d6;--warnink:#774700;--bad:#b3261e;--tl:92%;--ts:55%;--til:27%;--shade:rgba(10,30,36,.45)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d181c;--card:#15252b;--ink:#e6eff1;--soft:#9eb5bc;--line:#2b4048;--main:#74cbde;--on:#06252d;--tint:#1c3840;--sun:#f0b057;--hero:#17495a;--warn:#3a2c10;--warnink:#f6d08c;--bad:#ff9a90;--tl:21%;--ts:35%;--til:80%;--shade:rgba(0,0,0,.6)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 "Readex Pro","Segoe UI",Tahoma,sans-serif;padding-bottom:88px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:start}
+button:disabled{opacity:.55;cursor:default}
+a{color:var(--main)}
+h1,h2,h3,p{margin:0}
+svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.soft{color:var(--soft)}.sm{font-size:14px}.grow{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 18px;border-radius:12px;font-weight:500;background:var(--tint);color:var(--main);text-decoration:none}
+.btn.go{background:var(--main);color:var(--on)}
+.btn.bad{background:none;color:var(--bad);border:1px solid currentColor}
+.btn.wide{width:100%}
+.ico{width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;flex:none}
+.ico:hover,.nav button:hover{background:var(--tint)}
+
+/* الهيكل */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 16px}
+.top .in{max-width:1060px;margin:auto;display:flex;align-items:center;gap:8px}
+.top h1{font-size:22px;font-weight:600;flex:1}
+#view{max-width:1060px;margin:auto;padding:4px 16px 24px}
+.nav{position:fixed;inset:auto 0 0 0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 72px 1fr 1fr;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:12px;font-size:12px;color:var(--soft)}
+.nav button[aria-current]{color:var(--main);font-weight:600}
+.nav .add{background:var(--main);color:var(--on);width:58px;height:58px;border-radius:50%;margin:-22px auto 0;justify-content:center;box-shadow:0 4px 14px var(--shade)}
+.nav .add:hover{background:var(--main)}
+.nav .add svg{width:28px;height:28px}
+.nav .add span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (min-width:900px){
+ body{padding:0 232px 0 0}
+ .nav{inset:0 0 0 auto;width:232px;border:0;border-inline-end:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:22px 14px}
+ .nav button{flex-direction:row;gap:12px;font-size:16px;padding:11px 14px}
+ .nav button[aria-current]{background:var(--tint)}
+ .nav .add{order:-1;width:100%;height:50px;border-radius:12px;margin:0 0 16px;box-shadow:none;font-weight:500}
+ .nav .add span{position:static;width:auto;height:auto;clip-path:none}
+ .nav .add svg{width:22px;height:22px}
+ .top{padding:18px 28px 10px}#view{padding:4px 28px 40px}
+}
+
+/* الترشيح والبحث */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:5px 15px;border-radius:19px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.chip[aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--on)}
+.search{width:100%;margin-bottom:12px}
+
+/* الموعد القادم */
+.next{display:flex;gap:16px;width:100%;background:var(--hero);color:#fff;border-radius:18px;padding:18px;margin-bottom:22px;align-items:center}
+.next .in{font-size:14px;font-weight:500;opacity:.9}
+.next h2{font-size:19px;font-weight:600;line-height:1.5;margin:2px 0 4px}
+.next p{font-size:14px;opacity:.9}
+.next .pic{width:84px;height:108px}
+
+/* القائمة: عمود الأيام ثم البطاقات */
+.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;margin-bottom:20px}
+.date{text-align:center;position:sticky;top:76px;align-self:start;line-height:1.25}
+.date b{display:block;font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.date span{display:block;font-size:13px;color:var(--soft)}
+.date.now b,.date.now span{color:var(--sun)}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));align-items:start}
+.card{display:flex;gap:12px;width:100%;background:var(--card);border-radius:14px;padding:12px;align-items:flex-start;border:1px solid var(--line)}
+.card:hover{border-color:var(--main)}
+.card h3{font-size:16px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
+.card p{font-size:14px;color:var(--soft);line-height:1.6;overflow-wrap:anywhere}
+.card.past{opacity:.7}
+.pic{width:60px;height:78px;border-radius:9px;flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) 60% var(--til))}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) 60% var(--til))}
+.clash{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:var(--warn);color:var(--warnink)}
+.clash svg{width:14px;height:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:3px}
+.empty{text-align:center;padding:48px 16px;color:var(--soft)}
+.empty .btn{margin-top:16px}
+
+/* الشهرية */
+.mh{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.mh h2{flex:1;text-align:center;font-size:20px;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cal i{font-style:normal;text-align:center;font-size:12px;color:var(--soft);background:var(--bg);padding:6px 0}
+.cell{background:var(--card);min-height:56px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;outline-offset:-3px!important}
+.cell.off{background:var(--bg)}
+.cell .n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px}
+.cell.now .n{color:var(--sun);font-weight:700}
+.cell[aria-pressed=true]{background:var(--tint)}
+.cell[aria-pressed=true] .n{background:var(--main);color:var(--on)}
+.dots{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}
+.dots s{width:7px;height:7px;border-radius:50%;background:hsl(var(--h) 60% 48%)}
+.cell .ev{display:none}
+.sel{margin:20px 0 10px;font-size:18px;font-weight:600}
+@media (min-width:700px){
+ .cell{min-height:104px;align-items:stretch;padding:6px}
+ .cell .dots{display:none}
+ .cell .ev{display:block;font-size:12px;line-height:1.5;padding:1px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) 60% var(--til))}
+}
+
+/* الجدول */
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:980px}
+th{text-align:start;font-weight:500;color:var(--soft);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td button{font-weight:500;color:var(--main);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+td.nw{white-space:nowrap}td:nth-child(3){min-width:230px}
+tr.past td{color:var(--soft)}
+
+/* الصفحات */
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0}
+.list>div{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding-inline-end:6px}
+.list>div:last-child{border-bottom:0}
+.list a{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:12px 16px;color:var(--ink);text-decoration:none;min-height:52px}
+.list a svg{color:var(--soft);width:18px;height:18px}
+.list a.seen{color:var(--soft)}.list a.seen svg{color:var(--main)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.sw{display:flex;align-items:center;gap:14px;width:100%}
+.sw u{flex:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .15s}
+.sw u:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.sw[aria-checked=true] u{background:var(--main)}.sw[aria-checked=true] u:after{inset-inline-start:23px}
+
+/* المنشورات داخل التطبيق */
+.feed{display:block;width:100%;max-width:500px;margin:0 auto;border:0;border-radius:14px;background:#fff;color-scheme:light}
+.tour{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.tour h2{flex:1;min-width:0;text-align:center;font-size:17px;font-weight:600;line-height:1.4}
+.tour small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.embed{margin-bottom:14px}.embed .feed{max-width:none;border:1px solid var(--line)}
+
+/* عدة صور */
+.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px;background:var(--tint);scrollbar-width:none}
+.strip>button{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;min-height:200px;outline-offset:-3px}
+.strip img{display:block;width:100%;max-height:52vh;object-fit:contain}
+.pos{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--soft);margin-bottom:8px}
+.many{position:relative;flex:none;line-height:0}
+.many b{position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;line-height:1.6;font-weight:500;padding:0 7px;border-radius:6px}
+.shots{display:flex;gap:16px;overflow-x:auto;padding:12px 12px 6px 4px}
+.shots:empty{display:none}
+
+/* المشاركة */
+.who{padding:12px 0;border-bottom:1px solid var(--line)}
+.who .row{flex-wrap:wrap;margin-top:8px}.who .btn{min-height:42px;padding:6px 14px;font-size:14px}
+.brand{display:flex;align-items:center;gap:10px}.brand svg{width:36px;height:36px;stroke:none}
+[hidden]{display:none!important}
+.guest .nav{grid-template-columns:repeat(4,1fr)}.open .nav{grid-template-columns:repeat(3,1fr)}
+#nav:empty{display:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.tools .btn{min-height:42px;font-size:14px}
+.sheets{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}
+.sheets img{display:block;width:min(300px,78vw);height:auto;flex:none;border-radius:12px;border:1px solid var(--line)}
+.wa{background:#1b7f4b;color:#fff}
+
+/* النوافذ */
+dialog{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:var(--shade)}
+.dh{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 16px;padding-inline:16px 8px;border-bottom:1px solid var(--line)}
+.dh h2{flex:1;font-size:18px;font-weight:600}
+.db{flex:1;overflow-y:auto;padding:16px;overscroll-behavior:contain}
+.df{border-top:1px solid var(--line);background:var(--card);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media (min-width:700px){dialog{width:660px;height:auto;max-height:92vh;margin:auto;border-radius:18px}.db{padding:20px 24px}.df{padding-inline:24px}.dh{padding-inline:24px 12px}
+ dialog.small{width:420px}}
+dialog.small{height:auto;margin:auto;border-radius:18px;width:min(420px,calc(100% - 32px))}
+dialog.zoom{width:100%;height:100%;max-height:none;border-radius:0;background:#000}
+.zoom .strip{height:100%;border-radius:0;background:#000}.zoom .strip>button{height:100%}.zoom .strip img{width:100%;height:100%;max-height:none}
+.zoom .ico{position:absolute;top:10px;inset-inline-end:10px;background:rgba(0,0,0,.6);color:#fff}
+.info{display:grid;gap:12px;margin-top:14px}
+.info div{display:flex;gap:12px;align-items:flex-start;overflow-wrap:anywhere;white-space:pre-line}
+.info svg{color:var(--main);margin-top:2px}
+.sib{margin-top:20px}
+.sib h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.sib button{display:flex;gap:10px;width:100%;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+
+/* الاستمارة */
+label.f,.f{display:block;margin-bottom:14px}
+.f>span,.lab{display:block;font-size:14px;font-weight:500;margin-bottom:5px}
+input,textarea,select{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:16px}
+textarea{resize:vertical;line-height:1.7}
+input[type=date],input[type=time]{text-align:start}
+input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
+.auto{border-color:var(--main);background:var(--tint)}
+.src{border:2px dashed var(--line);border-radius:16px;padding:14px;margin-bottom:20px;background:var(--card)}
+.src.over{border-color:var(--main)}
+.src textarea{border:0;padding:6px 2px;min-height:84px;background:none}
+.src .btn{min-height:42px}
+.shot{position:relative;width:74px;flex:none}
+.shot img{width:74px;height:96px;object-fit:cover;border-radius:10px;display:block}
+.shot .rm{position:absolute;top:-10px;inset-inline-start:-10px;width:32px;height:32px;border-radius:50%;background:var(--bad);color:var(--card);display:flex;align-items:center;justify-content:center}
+.shot .rm svg{width:16px;height:16px}
+.shot em{position:absolute;bottom:0;inset-inline:0;background:rgba(0,0,0,.68);color:#fff;font-style:normal;font-size:12px;text-align:center;border-radius:0 0 10px 10px;pointer-events:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ses{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:12px;margin-bottom:10px}
+.ses .wd{font-size:14px;color:var(--soft);flex:1;line-height:1.4}.ses input[type=date]{flex:0 1 178px;min-width:0}
+.ses .ico{width:40px;height:40px;color:var(--soft)}
+.ses details{margin-top:8px}.ses details input{margin-top:8px}
+.ses .two{margin-top:10px}
+summary{cursor:pointer;color:var(--main);font-weight:500;font-size:14px;padding:6px 0}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.quick .chip{min-height:36px;padding:4px 12px;font-size:13px}
+.note{background:var(--warn);color:var(--warnink);border-radius:11px;padding:10px 14px;margin-bottom:10px;font-size:14px}
+.err:empty,.see:empty{display:none}.see{width:100%;color:var(--warnink);background:var(--warn);border-radius:9px;padding:6px 12px;font-size:14px;font-weight:500}
+.err{color:var(--bad);font-size:14px;font-weight:500;width:100%}
+.toast{position:fixed;z-index:20;inset:auto 16px 104px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 18px;font-size:15px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><h1 id="ttl"></h1><button class="ico" id="share" aria-label="مشاركة" hidden></button><button class="ico" id="find" aria-label="بحث"></button><button class="ico" id="reload" aria-label="تحديث"></button></div></header>
+<main id="view"></main>
+<nav class="nav" id="nav" aria-label="الأقسام"></nav>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* الجزء المشترك: يعمل في خادم Google وفي الصفحة معا. دوال حسابية فقط، لا تتصل بشيء. */
+const APP = 'رزنامة'; // اسم التطبيق في كل مكان
+const CFG = {
+  TZ_OFFSET: '+01:00',              // توقيت الجزائر، لا يتغير صيفا ولا شتاء
+  TZ: 'Africa/Algiers',
+  LAT: 32.79, LNG: 4.49,            // القرارة
+  AFTER_PRAYER_MIN: 20,             // «بعد صلاة كذا» = الأذان + 20 دقيقة تقريبا
+  DEFAULT_DURATION_MIN: 90,         // عندما لا يذكر الإعلان وقت النهاية
+};
+const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const MONTHS = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const PRAYERS = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+const TYPES = ['محاضرة', 'ندوة', 'ندوة عرس', 'دورة', 'معرض', 'حفل', 'مسابقة', 'لقاء', 'ملتقى', 'ورشة', 'أخرى'];
+
+// ───────── فهم نص الإعلان ─────────
+
+const MONTH_WORDS = {
+  'جانفي': 1, 'يناير': 1, 'فيفري': 2, 'فبراير': 2, 'مارس': 3, 'افريل': 4, 'ابريل': 4, 'ماي': 5, 'مايو': 5, 'جوان': 6, 'يونيو': 6,
+  'جويليه': 7, 'يوليو': 7, 'اوت': 8, 'اغسطس': 8, 'سبتمبر': 9, 'اكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12,
+};
+const HIJRI_WORDS = {
+  'محرم': 1, 'صفر': 2, 'ربيع الاول': 3, 'ربيع الثاني': 4, 'ربيع الاخر': 4, 'جمادي الاولي': 5, 'جمادي الثانيه': 6, 'جمادي الاخره': 6,
+  'رجب': 7, 'شعبان': 8, 'رمضان': 9, 'شوال': 10, 'ذو القعده': 11, 'ذي القعده': 11, 'ذو الحجه': 12, 'ذي الحجه': 12,
+};
+const PRAYER_WORDS = { 'الفجر': 'fajr', 'الصبح': 'fajr', 'الظهر': 'dhuhr', 'العصر': 'asr', 'المغرب': 'maghrib', 'العشاء': 'isha' };
+const TYPE_WORDS = [['ندوه عرس', 'ندوة عرس'], ['منتدي', 'ملتقى'], ['ملتقي', 'ملتقى'], ['مؤتمر', 'ملتقى'], ['يوم دراسي', 'ملتقى'], ['محاضره', 'محاضرة'], ['محاضرات', 'محاضرة'], ['ندوه', 'ندوة'], ['دوره', 'دورة'], ['معرض', 'معرض'],
+  ['حفل', 'حفل'], ['مسابقه', 'مسابقة'], ['امسيه', 'لقاء'], ['امسيات', 'لقاء'], ['لقاء', 'لقاء'], ['ورشه', 'ورشة'], ['ورشات', 'ورشة']];
+const NB = '(?<![\\u0621-\\u064A])', NA = '(?![\\u0621-\\u064A])'; // حدود الكلمة العربية
+
+/** يوحّد الأرقام والحروف مع إبقاء علامات التاريخ والوقت. */
+function lite_(s) {
+  return String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064B-\u0652\u0640\u200e\u200f]/g, '')
+    .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[–—]/g, '-').replace(/[ \t\u00a0]+/g, ' ');
+}
+
+/** يعيد {dates:[...]} أو {hijri, weekday} أو null. */
+function parseDates_(text, today) {
+  const t = lite_(text), out = [];
+  const M = '(' + Object.keys(MONTH_WORDS).join('|') + ')' + NA, D = '(?<!\\d)(\\d{1,2})', Y = '(?:\\s*(20\\d\\d))?';
+  const W = '(?:(?:يوم )?(?:' + DAYS.map(lite_).join('|') + ')\\s*:?\\s*)?';
+  const mk = (d, m, y) => {
+    d = +d; m = +m;
+    const at = yy => { const s = yy + '-' + two_(m) + '-' + two_(d); return isDate_(s) ? s : null; };
+    if (y) return at(y);
+    const s = at(+today.slice(0, 4));
+    return s && diffDays_(today, s) > 30 ? at(+today.slice(0, 4) + 1) : s; // بلا سنة: أقرب موعد قادم
+  };
+  const add = s => { if (s && out.indexOf(s) < 0) out.push(s); };
+  const range = (a, b) => { if (!a || !b || a > b || diffDays_(b, a) > 31) { add(a); add(b); } else for (let x = a; x <= b; x = addDays_(x, 1)) add(x); };
+  // بداية المدة بلا سنة تأخذ سنة نهايتها، أو السنة التي قبلها (30 ديسمبر إلى 2 جانفي)
+  const before = (d, mo, y, end) => {
+    if (!end) return null;
+    mo = mo || +end.slice(5, 7);
+    const s = mk(d, mo, y || end.slice(0, 4));
+    return s && s > end && !y ? mk(d, mo, +end.slice(0, 4) - 1) : s;
+  };
+  let rest = t, m;
+  const eat = (re, fn) => { rest = rest.replace(new RegExp(re, 'g'), (...a) => { fn(a); return ' '; }); };
+
+  const HM = '(' + Object.keys(HIJRI_WORDS).join('|') + ')' + NA;
+  eat('(?:(?<!\\d)\\d{1,2}\\s*(?:/|,|،|و|-)?\\s*)+' + HM + '(?:\\s*14\\d\\d)?(?:\\s*ه' + NA + ')?', () => {}); // الهجري يُستعمل فقط إن غاب الميلادي
+  const TO = '\\s*م?\\s*(?:الي|حتي|-)\\s*';
+  eat('(?<!\\d)(20\\d\\d)-(\\d{1,2})-(\\d{1,2})(?!\\d)', a => add(mk(a[3], a[2], a[1])));
+  eat(D + '\\s*(?:' + M + ')?' + Y + TO + W + D + '\\s*' + M + Y, a => {
+    const end = mk(a[4], MONTH_WORDS[a[5]], a[6] || a[3]);
+    range(before(a[1], a[2] ? MONTH_WORDS[a[2]] : 0, a[3], end), end);
+  });
+  eat('((?:(?<!\\d)\\d{1,2}\\s*(?:/|,|،|و)\\s*)+)(\\d{1,2})\\s*' + M + Y, a => {
+    (a[1] + ' ' + a[2]).match(/\d{1,2}/g).forEach(d => add(mk(d, MONTH_WORDS[a[3]], a[4])));
+  });
+  eat(D + '\\s*' + M + Y, a => add(mk(a[1], MONTH_WORDS[a[2]], a[3])));
+  const N = '(\\d{1,2})/(\\d{1,2})(?:/(20\\d\\d))?(?![\\d/])';
+  eat('(?<![\\d/])' + N + TO + W + N, a => { const e = mk(a[4], a[5], a[6]); range(before(a[1], a[2], a[3], e), e); });
+  eat('(?<![\\d/])' + N, a => add(mk(a[1], a[2], a[3])));
+  if (out.length) return { dates: out.sort() };
+
+  const wd = t.match(new RegExp(NB + '(' + DAYS.map(lite_).join('|') + ')' + NA));
+  m = t.match(new RegExp(D + '\\s*(' + Object.keys(HIJRI_WORDS).join('|') + ')' + NA + '(?:\\s*(14\\d\\d))?'));
+  if (m) {
+    const at = y => y + '-' + two_(HIJRI_WORDS[m[2]]) + '-' + two_(+m[1]);
+    let y = m[3];
+    if (!y) for (y = 1440; y < 1500 && diffDays_(today, hijriToIso_(at(y)) || '1900-01-01') > 30; y++);
+    return { hijri: at(y), weekday: wd ? wd[1] : null };
+  }
+  if (new RegExp(NB + 'بعد (?:غد|غدا|غدوه)' + NA).test(t)) return { dates: [addDays_(today, 2)] };
+  if (new RegExp(NB + '(?:غدا|غدوه)' + NA).test(t)) return { dates: [addDays_(today, 1)] };
+  if (new RegExp(NB + '(?:اليوم|الليله)' + NA).test(t)) return { dates: [today] };
+  if (wd) return { dates: [addDays_(today, (dayIndex_(wd[1]) - dow_(today) + 7) % 7)] };
+  return null;
+}
+
+/** يعيد {start,start_prayer,end,end_prayer} أو null. loose: جواب مباشر عن سؤال الوقت، فيُقبل «17» وحدها. */
+function parseTimes_(text, loose) {
+  const t = lite_(text).toLowerCase(), hits = [];
+  const P = '(' + Object.keys(PRAYER_WORDS).join('|') + ')' + NA, SALAH = '(?:صلاه |صلاتي |اذان )?';
+  const clock = (h, m, tail, clear) => {
+    h = +h; m = m ? +m : 0;
+    if (h > 23 || m > 59) return null;
+    if (/^\s*(?:مساء|زوالا|ليلا|م(?![\u0621-\u064A]))/.test(tail)) { if (h < 12) h += 12; }
+    else if (!/^\s*(?:صباحا|فجرا|ص(?![\u0621-\u064A]))/.test(tail) && !clear && h >= 1 && h <= 6) h += 12; // «الساعة 4» تعني 16:00
+    return two_(h) + ':' + two_(m);
+  };
+  const scan = (re, fn) => { let m; const r = new RegExp(re, 'g'); while ((m = r.exec(t))) fn(m, m.index, m.index + m[0].length); };
+  const free = i => !hits.some(h => i >= h.i && i < h.e);
+  const push = (i, e, v) => { if (v && free(i)) hits.push({ i: i, e: e, v: v }); };
+
+  const pair = t.match(new RegExp(NB + 'بين ' + SALAH + P + ' ?و ?' + SALAH + P));
+  if (pair) return { start: null, start_prayer: { name: PRAYER_WORDS[pair[1]], when: 'after' }, end: null, end_prayer: { name: PRAYER_WORDS[pair[2]], when: 'at' } };
+
+  scan('(?<![\\d./:])(\\d{1,2}) ?(?::|h|سا|\\.) ?([0-5]\\d)(?![\\d/:]|\\.\\d)', (m, i, e) => push(i, e, clock(m[1], m[2], t.slice(e), m[1][0] === '0')));
+  scan('(?<![\\d./:])(\\d{1,2}) ?(?:h|سا)(?![\\da-z\\u0621-\\u064A])', (m, i, e) => push(i, e, clock(m[1], 0, t.slice(e))));
+  scan('الساعه ?:? ?(\\d{1,2})(?![\\d:.h/])', (m, i, e) => push(i, e, clock(m[1], 0, t.slice(e))));
+  const pre = loose ? '(?:(قبل|بعد|عند|الي|حتي|مع|من) )?' : '(?:(قبل|بعد|عند|الي|حتي|مع|من) |(?=صلاه |اذان ))';
+  scan(NB + pre + SALAH + P, (m, i, e) => push(i, e, { name: PRAYER_WORDS[m[2]], when: m[1] === 'بعد' || (!m[1] && /صلاه/.test(m[0])) ? 'after' : m[1] === 'قبل' ? 'before' : 'at', to: /^(?:الي|حتي)$/.test(m[1] || '') }));
+  if (loose) scan('(?<![\\d./:])(\\d{1,2})(?![\\d:./h])', (m, i, e) => push(i, e, clock(m[1], 0, t.slice(e))));
+  if (!hits.length) return null;
+
+  hits.sort((a, b) => a.i - b.i);
+  const isTo = (h, prev) => h.v.to || /(?:الي|حتي|-|و)\s*(?:غايه|حدود)?\s*(?:الساعه)?\s*$/.test(t.slice(prev ? prev.e : Math.max(0, h.i - 15), h.i));
+  let a = hits[0], b = hits[1];
+  if (a.v.to && !b) { b = a; a = null; }
+  else if (b && !isTo(b, a)) b = null;
+  const put = (o, k, h) => { o[k] = h && typeof h.v === 'string' ? h.v : null; o[k + '_prayer'] = h && typeof h.v === 'object' ? { name: h.v.name, when: h.v.when } : null; };
+  const out = {};
+  put(out, 'start', a); put(out, 'end', b);
+  return out;
+}
+
+function parsePlace_(text) {
+  const src = String(text).replace(/\u0640/g, '');
+  const stop = s => s.split(/\s(?:(?:يوم|بتاريخ|على الساعة|الساعة|ابتداء|وذلك|من الساعة|بعد صلاة|بعد ال|غدا)(?=\s|$)|من (?:الساعة )?\d)|[.،,؛]\s*(?:يوم|\d)/)[0].replace(/\s*\((?:رجال|نساء|ذكور|إناث)\)\s*$/, '').replace(/[\s.،,؛:]+$/, '').trim().slice(0, 90);
+  const a = src.match(/(?:المك[اـ]*ن|📍)\s*[:：]?[ \t]*\n?\s*([^\n]{3,})/);
+  if (a) return stop(a[1]);
+  const b = src.match(/(?:^|[\s،,.:])(?:في |ب)?((?:ال)?(?:قاعة|مسجد|دار|معهد|عشيرة|ساحة|مكتبة|متحف|نادي|فندق|مدرسة|جامعة|ملعب|مركز ثقافي)\s[^\n]{2,})/);
+  return b ? stop(b[1]) : '';
+}
+
+const CITIES = ['القرارة', 'غرداية', 'بريان', 'بنورة', 'العطف', 'مليكة', 'بني يزقن', 'ضاية بن ضحوة', 'متليلي', 'المنيعة', 'ورقلة', 'الجزائر'];
+/** المدينة من المكان أولا، ثم من باقي النص. */
+function parseCity_(text, place) {
+  const has = (t, c) => new RegExp('(?:^| )[بل]?' + fold_(c) + '(?: |$)').test(fold_(t));
+  return CITIES.find(c => has(place, c)) || CITIES.find(c => c !== 'الجزائر' && has(text, c)) || '';
+}
+
+function parseTitle_(text) {
+  const lines = String(text).replace(/\u0640/g, '').replace(/https?:\/\/\S+/g, ' ').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F#*]/gu, ' ').split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const i = lines.findIndex(s => /(?:بعنوان|تحت عنوان|الموسومة? ب)\s*:?/.test(s));
+  let t = '';
+  if (i >= 0) t = lines[i].split(/(?:بعنوان|تحت عنوان|الموسومة? ب)\s*:?/)[1].trim() || lines[i + 1] || '';
+  if (!t) {
+    const skip = /^(?:بسم الله|الجمهورية|وزارة|ولاية|مؤسسة|جمعية|تأسست|المكان|التاريخ|التوقيت|الزمان|يوم |على الساعة|الساعة|تحت شعار|السلام عليكم|إعلان$|\d)/;
+    t = lines.find(s => s.length > 3 && !skip.test(s.replace(/\u0640/g, ''))) || '';
+  }
+  t = t.split(/[\s،,.]+(?:يوم|بتاريخ|على الساعة|الساعة|غدا|بعد غد|بعد صلاة|من \d|\d{1,2}\s*[\/:h])|[،,]\s*(?:ال(?:أحد|[اإ]ثنين|ثلاثاء|أربعاء|خميس|جمعة|سبت)|\d)/)[0];
+  return t.replace(/^[«"“”\s:،-]+|[»"“”\s:،,-]+$/g, '').slice(0, 150);
+}
+
+function parseSpeaker_(text) {
+  const src = String(text).replace(/\u0640/g, '');
+  const m = src.match(/(?:يلقيها|يقدمها|من تقديم|تقديم|المحاضر|المتحدث|المؤطر|ضيف (?:اللقاء|الندوة|الأمسية))(?![\u0621-\u064A])\s*[:：]?[ \t]*\n?\s*([^\n]{4,})/) ||
+    src.match(/(?:^|[\s:،(])((?:أ\s*\.\s*د|د|أ|الدكتور|الأستاذ|الشيخ)(?:\s*\.\s*|\s+(?=[\u0621-\u064A]))[\u0621-\u064A][^\n،,.:؛()\d]{4,60})/m);
+  return m ? m[1].split(/\s(?:يوم|بتاريخ|على الساعة|الساعة|ابتداء|وذلك|بعد صلاة|بقاعة|بمسجد|بدار|في قاعة|في مسجد|في دار)(?=\s|$)|[،,؛]/)[0].replace(/[\s.:،]+$/, '').trim().slice(0, 100) : '';
+}
+function parseAudience_(text) {
+  const m = fold_(text).match(/(?:^| )(?:خاص[ه]? )?(?:ب|لل|ال)?(رجال|نساء|ذكور|اناث|بنات|عائلات|اطفال|تلاميذ|طلبه)(?= |$)/);
+  return m ? { 'اناث': 'إناث', 'اطفال': 'أطفال', 'طلبه': 'طلبة' }[m[1]] || m[1] : '';
+}
+function parseOrganizer_(text) {
+  const cut = /\s(?:تنظم|تدعوكم|تقدم|تعلن|ندوة|محاضرة|دورة|معرض|حفل|لقاء|مسابقة|أمسية|بعنوان|بمناسبة|يوم)(?=\s|$).*$/;
+  const l = String(text).replace(/\u0640/g, '').split('\n').map(s => s.trim().replace(/^(?:تنظم|تدعوكم|يسر)\s+/, '').replace(cut, '').replace(/[\s.:،]+$/, '')).filter(Boolean).slice(0, 6);
+  return l.find(s => /^(?:مؤسسة|جمعية|لجنة|نادي|مركز|معهد|عشيرة|مكتبة|مكتب|هيئة|اتحاد|مديرية|بلدية|إدارة|ادارة)\s\S/.test(s) && s.length < 90) || '';
+}
+
+/** يفهم ما يستطيع من نص حر، ويترك الباقي فارغا ليسأل عنه. */
+function parseText_(text, today) {
+  const f = fold_(text), type = TYPE_WORDS.find(w => new RegExp(NB + '(?:ال|ل|لل|ب)?' + w[0] + NA).test(f));
+  const phones = (lite_(text).match(/(?<!\d)0[5-7](?:[ .-]?\d{2}){4}(?!\d)|(?<!\d)0[1-4]\d(?:[ .-]?\d{2}){3}(?!\d)/g) || []);
+  const clean = text.replace(/(?<!\d)0[1-7][\d .-]{7,13}\d/g, ' ');
+  const s = Object.assign({ title: null, speaker: parseSpeaker_(text) || null, place: parsePlace_(text) }, parseTimes_(clean) || {});
+  const d = parseDates_(clean, today);
+  return {
+    is_announcement: true, title: parseTitle_(text), type: type ? type[1] : 'أخرى', organizer: parseOrganizer_(text), audience: parseAudience_(text), city: parseCity_(text, parsePlace_(text)),
+    registration: phones.length ? 'الهاتف ' + phones.join('، ') : '', notes: '', doubts: [], sessions: withDates_([s], d),
+  };
+}
+function withDates_(sessions, d) {
+  if (!d) return sessions;
+  if (d.hijri) return [Object.assign({}, sessions[0], { date: null, hijri: d.hijri, weekday: d.weekday })];
+  return d.dates.slice(0, 31).map((x, i) => Object.assign({}, d.dates.length === sessions.length ? sessions[i] : sessions[0], { date: x, hijri: null, weekday: null }));
+}
+
+// ───────── التواريخ والأوقات ─────────
+
+function span_(ev) {
+  if (!ev.start) return { start: ms_(ev.date, '00:00'), end: ms_(addDays_(ev.date, 1), '00:00'), allDay: true };
+  const start = ms_(ev.date, ev.start);
+  let end = ev.end ? ms_(ev.date, ev.end) : 0;
+  if (end <= start) end = start + CFG.DEFAULT_DURATION_MIN * 60000;
+  return { start: start, end: end, allDay: false };
+}
+
+function prayerClock_(date, pr) {
+  if (!pr || !PRAYERS[pr.name]) return null;
+  const h = prayerTimes_(date)[pr.name] + (pr.when === 'after' ? CFG.AFTER_PRAYER_MIN : pr.when === 'before' ? -30 : 0) / 60;
+  const m = Math.round(h * 60);
+  return two_(Math.floor(m / 60)) + ':' + two_(m % 60);
+}
+function prayerAr_(pr) { return ({ before: 'قبل ', at: 'عند أذان ', after: 'بعد ' }[pr.when] || '') + PRAYERS[pr.name]; }
+
+/** مواقيت الصلاة بالحساب الفلكي، بزاويتي وزارة الشؤون الدينية الجزائرية (18° و17°). النتيجة بالساعات. */
+function prayerTimes_(iso) {
+  const rad = Math.PI / 180, sin = x => Math.sin(x * rad), cos = x => Math.cos(x * rad);
+  const D = Date.parse(iso + 'T12:00:00Z') / 86400000 + 2440587.5 - 2451545.0;
+  const g = 357.529 + 0.98560028 * D, q = 280.459 + 0.98564736 * D;
+  const L = q + 1.915 * sin(g) + 0.020 * sin(2 * g), e = 23.439 - 0.00000036 * D;
+  const dec = Math.asin(sin(e) * sin(L)) / rad;
+  const ra = Math.atan2(cos(e) * sin(L), cos(L)) / rad / 15;
+  let eqt = (q / 15 - ra) % 24; if (eqt > 12) eqt -= 24; if (eqt < -12) eqt += 24;
+  const noon = 12 + 1 - CFG.LNG / 15 - eqt;
+  const T = alt => Math.acos((sin(alt) - sin(dec) * sin(CFG.LAT)) / (cos(dec) * cos(CFG.LAT))) / rad / 15;
+  const asrAlt = Math.atan(1 / (1 + Math.tan(Math.abs(CFG.LAT - dec) * rad))) / rad;
+  return { fajr: noon - T(-18), dhuhr: noon, asr: noon + T(asrAlt), maghrib: noon + T(-0.833), isha: noon + T(-17) };
+}
+
+function hijriToIso_(h) {
+  const m = String(h || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (y < 1400 || y > 1500 || mo < 1 || mo > 12 || d < 1 || d > 30) return null;
+  const jd = Math.floor((11 * y + 3) / 30) + 354 * y + 30 * mo - Math.floor((mo - 1) / 2) + d + 1948440 - 385;
+  return new Date((jd - 2440587.5) * 86400000).toISOString().slice(0, 10);
+}
+
+function two_(n) { return (n < 10 ? '0' : '') + n; }
+function pad_(t) { return t.length === 4 ? '0' + t : t; }
+function isTime_(t) { return /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t || '')); }
+function isDate_(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && !isNaN(Date.parse(d + 'T00:00:00Z')) && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d; }
+function ms_(date, time) { return Date.parse(date + 'T' + time + ':00' + CFG.TZ_OFFSET); }
+function isoOf_(ms) { return new Date(ms + 3600000).toISOString().slice(0, 10); }
+function clockOf_(ms) { return new Date(ms + 3600000).toISOString().slice(11, 16); }
+function dow_(iso) { return new Date(iso + 'T00:00:00Z').getUTCDay(); }
+function addDays_(iso, n) { return new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+function diffDays_(a, b) { return Math.round((Date.parse(a) - Date.parse(b)) / 86400000); }
+function dateAr_(iso) { return Number(iso.slice(8)) + ' ' + MONTHS[Number(iso.slice(5, 7)) - 1] + ' ' + iso.slice(0, 4); }
+function fold_(s) {
+  return String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[^\u0621-\u064Aa-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function dayIndex_(w) {
+  const x = fold_(w).replace(/^يوم /, '').replace(/^الاثنين$/, 'الاثنين');
+  return DAYS.map(fold_).indexOf(x);
+}
+
+function similar_(a, b) {
+  const A = fold_(a).split(' ').filter(w => w.length > 2), B = fold_(b).split(' ').filter(w => w.length > 2);
+  if (!A.length || !B.length) return false;
+  return A.filter(w => B.indexOf(w) >= 0).length / Math.min(A.length, B.length) >= 0.6;
+}
+function timeAr_(r) { return r.start ? (r.end ? 'من ' + r.start + ' إلى ' + r.end : 'على ' + r.start) : 'طوال اليوم'; }
+function countAr_(n) { return n === 1 ? 'موعد واحد' : n === 2 ? 'موعدان' : n >= 3 && n <= 10 ? n + ' مواعيد' : n + ' موعدا'; }
+function countGen_(n) { return countAr_(n).replace('موعدان', 'موعدين'); } // بعد «حفظ» و«تحديث»
+
+</script>
+<script>
+"use strict";
+/* غلاف التطبيق المستقل: يصل الواجهة بخادم Google بالمفتاح المحفوظ في هذا الجهاز وحده. */
+window.SHELL = (() => {
+  const LINK = 'rz.link', LAST = 'rz.last', HERE = location.origin + location.pathname.replace(/[^/]*$/, '');
+  const box = { get: (s, k) => { try { return JSON.parse(s.getItem(k)); } catch (e) { return null; } }, set: (s, k, v) => { try { s.setItem(k, JSON.stringify(v)); } catch (e) { /* الذاكرة ممتلئة أو ممنوعة */ } } };
+  /* يقبل رابط التطبيق ‎#ID.KEY‎ ورابط Google القديم ‎/s/ID/exec?k=KEY */
+  const parse = t => { const m = String(t || '').match(/#([\w-]+)\.(\w+)\s*$/) || String(t || '').match(/^\s*https:\/\/script\.google\.com\/macros\/(?:u\/\d+\/)?s\/([\w-]+)\/exec\?k=(\w+)\s*$/); return m ? { id: m[1], key: m[2] } : null; };
+  const same = (a, b) => !!a && !!b && a.id === b.id && a.key === b.key;
+  const saved = box.get(localStorage, LINK), came = parse(location.hash), q = new URLSearchParams(location.search);
+  if (came) history.replaceState(null, '', HERE + location.search);
+  /* رابط عام على جهاز له رابط خاص: نعرضه في هذه الجلسة فقط ولا نستبدل الخاص */
+  const visit = came && came.key === 'public' && saved && saved.key !== 'public';
+  if (visit) box.set(sessionStorage, LINK, came);
+  let ask4 = !visit && came && saved && saved.key !== 'public' && !same(came, saved) ? came : null;
+  let link = visit ? came : ask4 ? saved : came || box.get(sessionStorage, LINK) || saved;
+  if (came && !visit && !ask4) { box.set(localStorage, LINK, came); sessionStorage.removeItem(LINK); }
+  const tag = () => link ? link.id + '.' + link.key : '', last = () => { const l = box.get(localStorage, LAST); return l && l.tag === tag() ? l.d : null; };
+
+  /* الواجهة تعرف google.script.run، فنقدّم لها البديل نفسه فوق fetch */
+  const send = (k, a, x, ok, no) => {
+    if (!link) return no(new Error('ألصق رابطك أولا.'));
+    fetch('https://script.google.com/macros/s/' + link.id + '/exec', { method: 'POST', body: JSON.stringify({ k: link.key, a, x }), credentials: 'omit' }).then(r => r.text()).then(t => {
+      if (t[0] === '+') ok(t.slice(1)); else if (t[0] === '-') no(new Error(t.slice(1))); else no(new Error('لم أفهم رد Google. تأكد أن النشر بخيار «أي شخص».'));
+    }, () => no(new Error(navigator.onLine ? 'تعذر الوصول إلى Google. أعد المحاولة.' : 'لا يوجد اتصال بالإنترنت.')));
+  };
+  const run = { get run() { let ok, no; const r = { withSuccessHandler(f) { ok = f; return r; }, withFailureHandler(f) { no = f; return r; }, api(k, a, x) { send(k, a, x, ok, no); } }; return r; },
+    history: { push: s => history.pushState(s, ''), setChangeHandler: f => addEventListener('popstate', f) } };
+  window.google = { script: run };
+
+  const me = {
+    key: link ? link.key : '', first: last() || { role: '', name: '', events: [], pages: [], people: [] }, install: null,
+    keep(d) { box.set(localStorage, LAST, { tag: tag(), d }); },
+    rekey(k) { link = { id: link.id, key: k }; box.set(localStorage, LINK, link); },
+    async doInstall() { const p = me.install; if (!p) return; p.prompt(); await p.userChoice; me.install = null; render(); },
+    start() {
+      document.querySelector('.top').hidden = !link;
+      if (!link) return connect('');
+      if (last()) { frame(); render(); } else $('view').replaceChildren(h('div', { class: 'empty' }, h('p', { role: 'status' }, 'جارٍ الفتح…')));
+      if (ask4) ask('هذا الجهاز مرتبط برابط آخر. هل تستبدله بالرابط الجديد؟', [['استبداله', 'go', async () => { box.set(localStorage, LINK, ask4); location.reload(); }]]);
+      load();
+    },
+  };
+  async function load() {
+    try { take(await call('state', { app: visit ? '' : HERE })); }
+    catch (e) {
+      if (/^هذه الصفحة خاصة/.test(e.message)) { localStorage.removeItem(LAST); return connect('هذا الرابط أُلغي أو تغيّر. اطلب رابطا جديدا وألصقه هنا.'); }
+      if (last()) toast(e.message + ' تظهر آخر نسخة محفوظة.');
+      else return $('view').replaceChildren(h('div', { class: 'empty' }, h('p', {}, e.message), h('button', { type: 'button', class: 'btn', onclick: () => location.reload() }, 'إعادة المحاولة')));
+    }
+    shared();
+  }
+  function connect(why) {
+    document.querySelector('.top').hidden = true; $('nav').replaceChildren();
+    const i = h('input', { dir: 'ltr', type: 'url', placeholder: 'https://', 'aria-label': 'رابطك الخاص' }), err = h('p', { class: 'err', role: 'alert' }, why);
+    const go = () => { const l = parse(i.value); if (!l) { err.textContent = 'هذا ليس رابطا خاصا. انسخه كاملا كما وصلك.'; return; } box.set(localStorage, LINK, l); sessionStorage.removeItem(LINK); location.reload(); };
+    $('view').replaceChildren(h('div', { class: 'box', style: 'max-width:480px;margin:8vh auto' }, h('h1', { class: 'brand', style: 'margin-bottom:14px' }, logo(), APP), h('p', { style: 'margin-bottom:14px' }, 'ألصق رابطك الخاص مرة واحدة، وسيتذكره هذا الجهاز.'), h('label', { class: 'f' }, i), err, h('button', { type: 'button', class: 'btn go wide', onclick: go }, 'فتح')));
+  }
+  /* صور أو رابط وصل من زر «مشاركة» في تطبيق آخر */
+  async function shared() {
+    if (!q.has('shared')) return;
+    q.delete('shared'); history.replaceState(null, '', HERE);
+    const c = await caches.open('rz-shared'), info = await c.match('info');
+    if (!info) return;
+    const { text, n } = await info.json(), files = [];
+    for (let i = 0; i < n; i++) { const r = await c.match('file-' + i); if (r) files.push(await r.blob()); }
+    await caches.delete('rz-shared');
+    if (!canEdit()) return toast('رابطك للمشاهدة فقط، فلا يمكنك إضافة إعلان.');
+    if (!files.length && !text) return toast('لم تصل صورة ولا نص. احفظ الصورة ثم شاركها من المعرض.');
+    openForm();
+    const url = (text.match(/https?:\/\/\S+/) || [''])[0], rest = text.replace(url, '').trim();
+    if (rest.length > 15) form.addText(rest);
+    if (files.length) await form.addImages(files);
+    if (url && form) form.addLink(url, files.length > 0);
+  }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); me.install = e; if (link && D.role && !stack.length) render(); });
+  addEventListener('hashchange', () => { if (parse(location.hash)) location.reload(); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
+  return me;
+})();
+</script>
+<script>
+"use strict";
+let D = SHELL.first;
+let KEY = SHELL.key;
+const S = { tab: 'list', type: '', q: '', find: false, month: '', day: '', all: false, thumbs: {}, page: 0 };
+const HUE = { 'محاضرة': 195, 'ندوة': 262, 'ندوة عرس': 335, 'دورة': 150, 'معرض': 38, 'حفل': 12, 'مسابقة': 80, 'لقاء': 222, 'ملتقى': 285, 'ورشة': 172, 'أخرى': 200 };
+const ICON = {
+  share: '<circle cx="18" cy="5" r="2.800"/><circle cx="6" cy="12" r="2.800"/><circle cx="18" cy="19" r="2.800"/><path d="m8.500 10.600 7-4.200M8.500 13.400l7 4.200"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 10v10"/>', web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', find: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', reload: '<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  prev: '<path d="m9 5 7 7-7 7"/>', next: '<path d="m15 5-7 7 7 7"/>', warn: '<path d="M12 4 2.5 20h19zM12 10v4M12 17h.01"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pin: '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  chat: '<path d="M4 20l1.300-4A8 8 0 1 1 8.500 19z"/><path d="M9 10.500h6M9 13.500h4"/>', down: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/>',
+  org: '<path d="M4 21V9l8-5 8 5v12M4 21h16M9 21v-6h6v6"/>', people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/>',
+  form: '<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', link: '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/>',
+  book: '<path d="M4 5a3 3 0 0 1 3-2h13v15H7a3 3 0 0 0-3 3zM4 5v16M7 21h13v-3"/>', img: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-4 3 2.500 4-4.500 5 5"/>', ok: '<path d="m5 13 4.500 4.500L19 7"/>', out: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+};
+
+/* ───── أدوات ───── */
+const $ = id => document.getElementById(id);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const k in props || {}) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el[k] = v;
+    else if (k === 'value') el.value = v;
+    else if (k === 'hue') el.style.setProperty('--h', HUE[v] == null ? 200 : HUE[v]);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.flat(3).filter(x => x != null && x !== false && x !== ''));
+  return el;
+}
+function ic(name) { const t = document.createElement('template'); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[name] + '</svg>'; return t.content.firstChild; }
+const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="رزنامة"><rect width="64" height="64" rx="15" fill="#0f5c6e"/><g fill="#fff" fill-opacity=".38"><rect x="13" y="13" width="8.500" height="8.500" rx="2.500"/><rect x="26" y="13" width="8.500" height="8.500" rx="2.500"/></g><rect x="38" y="11.500" width="11.500" height="11.500" rx="3.200" fill="#f5b041"/><path d="M44.500 31c2.600 12.500-7 21.500-26 20.500" fill="none" stroke="#fff" stroke-width="7.500" stroke-linecap="round"/></svg>';
+const logo = () => { const t = document.createElement('template'); t.innerHTML = LOGO; return t.content.firstChild; };
+const photos = r => String(r.photo || '').split(',').filter(Boolean);
+const canEdit = () => D.role === 'edit' || D.role === 'owner', isOwner = () => D.role === 'owner', isOpen = () => D.role === 'public';
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 4200); }
+function call(action, arg) {
+  return new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error('لم يصل رد من Google. حدّث الصفحة وتأكد قبل أن تعيد المحاولة.')), 90000);
+    google.script.run
+      .withSuccessHandler(r => { clearTimeout(t); try { ok(JSON.parse(r)); } catch (e) { no(new Error('رد غير مفهوم من Google.')); } })
+      .withFailureHandler(e => { clearTimeout(t); no(new Error(String(e && e.message || e).replace(/^\s*(?:Error|Exception|خطأ)\s*:\s*/i, ''))); })
+      .api(KEY, action, arg || {});
+  });
+}
+let loadedAt = Date.now();
+function take(d) { const same = D.role === d.role; D = d; loadedAt = Date.now(); if (window.SHELL) SHELL.keep(d); if (!same) frame(); render(); }
+const today = () => isoOf_(Date.now());
+const dayAr = iso => DAYS[dow_(iso)] + ' ' + Number(iso.slice(8)) + ' ' + MONTHS[+iso.slice(5, 7) - 1];
+const hours = r => r.start ? (r.end ? r.start + ' إلى ' + r.end : r.start) : 'طوال اليوم';
+const isUp = r => span_(r).end > Date.now();
+const byTime = (a, b) => (a.date + a.start).localeCompare(b.date + b.start);
+const some = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + many;
+function until(r) {
+  const s = span_(r), now = Date.now(), t = today();
+  if (s.allDay) { const d = diffDays_(r.date, t); return d <= 0 ? 'اليوم' : d === 1 ? 'غدا' : 'بعد ' + some(d, '', 'يومين', 'أيام', 'يوما'); }
+  if (s.start <= now) return 'جارٍ الآن';
+  const m = Math.round((s.start - now) / 60000), hh = Math.floor(m / 60), d = diffDays_(r.date, t);
+  if (m < 60) return 'بعد ' + some(Math.max(m, 1), 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة');
+  if (hh < 12 || d === 0) return 'بعد ' + some(hh, 'ساعة', 'ساعتين', 'ساعات', 'ساعة') + (hh < 6 && m % 60 ? ' و' + some(m % 60, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : '');
+  return d === 1 ? 'غدا' : 'بعد ' + some(d, '', 'يومين', 'أيام', 'يوما');
+}
+function overlap(a, b) { const x = span_(a), y = span_(b); return a.date === b.date && !x.allDay && !y.allDay && x.start < y.end && y.start < x.end; }
+function match(r) { const q = fold_(S.q); return (!S.type || r.type === S.type) && (!q || fold_([r.title, r.program, r.speaker, r.place, r.city, r.organizer, r.notes, dayAr(r.date)].join(' ')).includes(q)); }
+
+/* ───── الصور المصغرة ───── */
+function pic(r) {
+  const ids = photos(r), id = ids[0];
+  const el = S.thumbs[id] ? h('img', { class: 'pic', src: S.thumbs[id], alt: '' }) : h('span', { class: 'pic', hue: r.type }, ic(id ? 'img' : 'cal'));
+  if (id) el.dataset.photo = id;
+  return ids.length > 1 ? h('span', { class: 'many' }, el, h('b', {}, String(ids.length), h('span', { class: 'sr' }, ' صور'))) : el;
+}
+let thumbBusy = false;
+async function loadThumbs() {
+  const ids = [...new Set([...document.querySelectorAll('[data-photo]')].map(e => e.dataset.photo))].filter(id => !(id in S.thumbs));
+  if (!ids.length || thumbBusy) return;
+  thumbBusy = true;
+  try {
+    const got = await call('thumbs', { ids });
+    ids.forEach(id => { S.thumbs[id] = got[id] || ''; });
+    document.querySelectorAll('span.pic[data-photo]').forEach(e => { const src = S.thumbs[e.dataset.photo]; if (src) e.replaceWith(h('img', { class: 'pic', src, alt: '', 'data-photo': e.dataset.photo })); });
+  } catch (e) { /* الصور المصغرة ليست ضرورية */ }
+  thumbBusy = false;
+}
+
+/* ───── الهيكل ───── */
+const TABS = [['list', 'القادمة', APP], ['cal', 'الشهرية', 'الشهرية'], ['table', 'الجدول', 'الجدول'], ['web', 'الصفحات', 'آخر المنشورات']];
+function frame() {
+  const b = ([id, name]) => h('button', { type: 'button', 'data-tab': id, onclick: () => go(id) }, ic(id), h('span', {}, name));
+  document.body.classList.toggle('guest', !canEdit()); document.body.classList.toggle('open', isOpen());
+  if (isOpen() && S.tab === 'web') S.tab = 'list';
+  $('nav').replaceChildren(...[b(TABS[0]), b(TABS[1]), canEdit() && h('button', { type: 'button', class: 'add', onclick: () => openForm() }, ic('plus'), h('span', {}, 'أضف إعلانا')), b(TABS[2]), !isOpen() && b(TABS[3])].filter(Boolean));
+  $('share').replaceChildren(ic('share')); $('share').hidden = !isOwner(); $('share').onclick = openShare;
+  $('find').replaceChildren(ic('find')); $('reload').replaceChildren(ic('reload'));
+  $('find').onclick = () => { S.find = !S.find; if (!S.find) S.q = ''; if (S.tab === 'cal' || S.tab === 'web') S.tab = 'list'; render(); if (S.find) document.querySelector('.search').focus(); };
+  $('reload').onclick = () => refresh(true);
+}
+function go(id) { S.tab = id; if (id === 'cal') { S.month = today().slice(0, 7); S.day = today(); } render(); scrollTo(0, 0); }
+async function refresh(loud) {
+  $('reload').disabled = true;
+  try { take(await call('state')); if (loud) toast('حُدّثت القائمة.'); } catch (e) { if (loud) toast(e.message); }
+  $('reload').disabled = false;
+}
+function render() {
+  const name = TABS.find(t => t[0] === S.tab)[2];
+  $('ttl').replaceChildren(S.tab === 'list' ? h('span', { class: 'brand' }, logo(), name) : name);
+  document.querySelectorAll('[data-tab]').forEach(b => b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('find').setAttribute('aria-expanded', S.find);
+  const v = $('view');
+  if (D.error) { v.replaceChildren(h('div', { class: 'empty' }, h('p', {}, 'تعذر فتح بياناتك: ' + D.error), h('button', { class: 'btn', onclick: () => refresh(true) }, 'إعادة المحاولة'))); return; }
+  v.replaceChildren(...{ list: listView, cal: calView, table: tableView, web: webView }[S.tab]());
+  loadThumbs();
+}
+function filters() {
+  const types = TYPES.filter(t => D.events.some(r => r.type === t && (isUp(r) || S.tab === 'table')));
+  if (S.type && !types.includes(S.type)) S.type = '';
+  const chip = (t, name) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.type === t), onclick: () => { S.type = t; render(); } }, name);
+  const out = [];
+  if (S.find) out.push(h('input', { class: 'search', type: 'search', placeholder: 'ابحث عن عنوان أو متحدث أو مكان', 'aria-label': 'بحث', value: S.q, oninput: e => { S.q = e.target.value; render(); const i = document.querySelector('.search'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }));
+  if (types.length > 1) out.push(h('div', { class: 'chips' }, chip('', 'الكل'), types.map(t => chip(t, t))));
+  return out;
+}
+
+/* ───── القادمة ───── */
+function card(r, pool) {
+  const clash = isUp(r) && pool.some(o => o.id !== r.id && overlap(o, r));
+  return h('button', { type: 'button', class: 'card' + (isUp(r) ? '' : ' past'), onclick: () => openEvent(r.id) }, r.photo && pic(r), h('div', { class: 'grow' },
+    h('div', { class: 'tags' }, h('span', { class: 'tag', hue: r.type }, r.type), clash && h('span', { class: 'clash' }, ic('warn'), 'تعارض')),
+    h('h3', {}, r.title), h('p', {}, hours(r)), r.speaker && h('p', {}, r.speaker), r.place && h('p', {}, r.place), r.by && r.by !== D.name && h('p', { class: 'sm' }, 'أضافه: ' + r.by)));
+}
+function listView() {
+  const up = D.events.filter(isUp).sort(byTime), list = up.filter(match), out = [];
+  if (up.length && !S.q && !S.type && !S.find) {
+    const n = up[0];
+    out.push(h('button', { type: 'button', class: 'next', onclick: () => openEvent(n.id) }, n.photo && pic(n), h('div', { class: 'grow' },
+      h('div', { class: 'in', id: 'count' }, until(n)), h('h2', {}, n.title), h('p', {}, dayAr(n.date) + '، ' + hours(n)), n.place && h('p', {}, n.place))));
+  }
+  const inst = window.SHELL && SHELL.install;
+  if (!S.find && ((up.length && !isOpen()) || inst)) out.push(h('div', { class: 'tools' }, inst && h('button', { type: 'button', class: 'btn go', onclick: () => SHELL.doInstall() }, ic('down'), 'ثبّت التطبيق'), up.length && !isOpen() && h('button', { type: 'button', class: 'btn', onclick: openWeek }, ic('img'), 'ملخص الأسبوع كصورة')));
+  out.push(...filters());
+  if (!list.length) {
+    out.push(h('div', { class: 'empty' }, h('p', {}, up.length ? 'لا يوجد نشاط يطابق بحثك.' : 'لا يوجد نشاط قادم.'), !up.length && canEdit() && h('button', { class: 'btn go', onclick: () => openForm() }, ic('plus'), 'أضف إعلانا')));
+    return out;
+  }
+  const days = [...new Set(list.map(r => r.date))];
+  days.forEach(d => {
+    const near = diffDays_(d, today());
+    out.push(h('section', { class: 'day' }, h('div', { class: 'date' + (near <= 0 ? ' now' : '') }, h('span', {}, near === 0 ? 'اليوم' : near === 1 ? 'غدا' : DAYS[dow_(d)]), h('b', {}, String(+d.slice(8))), h('span', {}, MONTHS[+d.slice(5, 7) - 1])),
+      h('div', { class: 'cards' }, list.filter(r => r.date === d).map(r => card(r, up)))));
+  });
+  return out;
+}
+
+/* ───── الشهرية ───── */
+function calView() {
+  const [y, m] = S.month.split('-').map(Number), first = S.month + '-01', n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const move = k => { const d = new Date(Date.UTC(y, m - 1 + k, 1)).toISOString().slice(0, 7); S.month = d; S.day = d === today().slice(0, 7) ? today() : d + '-01'; render(); };
+  const cells = DAYS.map(d => h('i', {}, d.replace(/^ال/, '')));
+  for (let i = 0; i < dow_(first); i++) cells.push(h('span', { class: 'cell off' }));
+  for (let i = 1; i <= n; i++) {
+    const d = S.month + '-' + two_(i), ev = D.events.filter(r => r.date === d).sort(byTime);
+    cells.push(h('button', { type: 'button', class: 'cell' + (d === today() ? ' now' : ''), 'aria-pressed': String(d === S.day), 'aria-label': dayAr(d) + (ev.length ? '، ' + countAr_(ev.length) : ''), onclick: () => { S.day = d; render(); } },
+      h('span', { class: 'n' }, String(i)), h('span', { class: 'dots' }, ev.slice(0, 4).map(r => h('s', { hue: r.type }))),
+      ev.slice(0, ev.length > 3 ? 2 : 3).map(r => h('span', { class: 'ev', hue: r.type }, r.title)), ev.length > 3 && h('span', { class: 'ev', hue: 'أخرى' }, 'و' + some(ev.length - 2, '', 'اثنان آخران', 'أخرى', 'أخرى'))));
+  }
+  while (cells.length % 7) cells.push(h('span', { class: 'cell off' }));
+  const list = D.events.filter(r => r.date === S.day).sort(byTime);
+  return [
+    h('div', { class: 'mh' }, h('button', { class: 'ico', 'aria-label': 'الشهر السابق', onclick: () => move(-1) }, ic('prev')), h('h2', {}, MONTHS[m - 1] + ' ' + y), h('button', { class: 'ico', 'aria-label': 'الشهر التالي', onclick: () => move(1) }, ic('next'))),
+    h('div', { class: 'cal' }, cells),
+    h('div', { class: 'row' }, h('h2', { class: 'sel grow' }, dayAr(S.day)), canEdit() && h('button', { class: 'btn', onclick: () => openForm({ date: S.day }) }, ic('plus'), 'أضف')),
+    h('div', { class: 'cards' }, list.length ? list.map(r => card(r, D.events)) : h('p', { class: 'soft' }, 'لا يوجد نشاط في هذا اليوم.')),
+  ];
+}
+
+/* ───── الجدول ───── */
+function tableView() {
+  const list = D.events.filter(r => (S.all || isUp(r)) && match(r)).sort(byTime);
+  const chip = (v, name) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.all === v), onclick: () => { S.all = v; render(); } }, name);
+  return [
+    h('div', { class: 'row', style: 'margin-bottom:10px;flex-wrap:wrap' }, chip(false, 'القادمة'), chip(true, 'كل المواعيد'), h('span', { class: 'soft sm grow', style: 'white-space:nowrap' }, list.length ? countAr_(list.length) : ''), D.sheet && h('a', { class: 'sm', href: D.sheet, rel: 'noopener' }, 'فتح جدول Google')),
+    ...filters(),
+    list.length ? h('div', { class: 'tw', tabindex: 0, role: 'region', 'aria-label': 'جدول النشاطات' }, h('table', {}, h('thead', {}, h('tr', {}, ['اليوم', 'الوقت', 'النشاط', 'النوع', 'المتحدث', 'المكان', 'المنظّم', !isOpen() && 'أضافه'].filter(Boolean).map(x => h('th', { scope: 'col' }, x)))),
+      h('tbody', {}, list.map(r => h('tr', { class: isUp(r) ? null : 'past' }, h('td', { class: 'nw' }, dayAr(r.date)), h('td', { class: 'nw' }, hours(r)), h('td', {}, h('button', { onclick: () => openEvent(r.id) }, r.title)), h('td', { class: 'nw' }, h('span', { class: 'tag', hue: r.type }, r.type)), h('td', {}, r.speaker), h('td', {}, r.place), h('td', {}, r.organizer), !isOpen() && h('td', { class: 'nw' }, r.by))))))
+      : h('p', { class: 'empty' }, 'لا توجد مواعيد هنا.'),
+  ];
+}
+
+/* ───── الصفحات: العرض الرسمي من فيسبوك وإنستغرام ───── */
+function feedUrl(u, w, hh) {
+  if (/^https?:\/\/(?:[\w-]+\.)?facebook\.com\//i.test(u)) return 'https://www.facebook.com/plugins/page.php?tabs=timeline&small_header=true&hide_cover=true&width=' + w + '&height=' + hh + '&href=' + encodeURIComponent(u);
+  const m = u.match(/^https?:\/\/(?:www\.)?instagram\.com\/([\w.]+)\/?(?:\?.*)?$/i);
+  return m ? 'https://www.instagram.com/' + m[1] + '/embed' : '';
+}
+function postUrl(u, w) {
+  if (/^https?:\/\/(?:[\w-]+\.)?facebook\.com(?:\/.*)?(?:\/posts\/|\/photos?\/|\/photo\.php|\/permalink|story_fbid|\/videos?\/|\/reel\/|\/share\/)/i.test(u) || /^https?:\/\/(?:[\w-]+\.)?facebook\.com\/photo\/?\?/i.test(u))
+    return 'https://www.facebook.com/plugins/post.php?show_text=true&width=' + w + '&href=' + encodeURIComponent(u);
+  const m = u.match(/^https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(p|reel|tv)\/([\w-]+)/i);
+  return m ? 'https://www.instagram.com/' + m[1] + '/' + m[2] + '/embed/captioned/' : '';
+}
+const frameOf = (src, hh, title) => h('iframe', { class: 'feed', src, title, style: 'height:' + hh + 'px', scrolling: 'yes', loading: 'lazy', allow: 'encrypted-media; picture-in-picture', referrerpolicy: 'strict-origin-when-cross-origin' });
+
+function webView() {
+  const out = [], n = D.pages.length;
+  if (S.page >= n) S.page = 0;
+  if (n) {
+    const p = D.pages[S.page], w = Math.max(280, Math.min(500, $('view').clientWidth - 32)), hh = Math.max(460, innerHeight - (innerWidth < 900 ? 270 : 190)), src = feedUrl(p.url, w, hh);
+    const move = k => { S.page = (S.page + k + n) % n; render(); scrollTo(0, 0); };
+    out.push(h('div', { class: 'tour' }, h('button', { class: 'ico', 'aria-label': 'الصفحة السابقة', onclick: () => move(-1) }, ic('prev')), h('h2', {}, p.name, h('small', {}, (S.page + 1) + ' من ' + n)), h('button', { class: 'ico', 'aria-label': 'الصفحة التالية', onclick: () => move(1) }, ic('next'))),
+      src ? frameOf(src, hh, 'منشورات ' + p.name) : h('p', { class: 'empty' }, 'هذا الموقع لا يُعرض هنا. افتحه من الرابط.'),
+      h('p', { class: 'soft sm', style: 'text-align:center;margin:10px 0 18px' }, canEdit() && 'وجدت إعلانا؟ خذ لقطة شاشة له ثم أضفها. ', h('a', { href: p.url, rel: 'noopener' }, 'فتح الصفحة في ' + (/instagram/i.test(p.url) ? 'إنستغرام' : /facebook/i.test(p.url) ? 'فيسبوك' : 'المتصفح'))));
+  } else out.push(h('p', { class: 'empty' }, 'لا توجد صفحات بعد.'));
+  out.push(h('h2', { class: 'sel' }, 'كل الصفحات'), h('div', { class: 'list' }, D.pages.map((p, i) => h('div', {}, h('button', { type: 'button', class: 'grow', style: 'padding:12px 16px;min-height:52px' + (i === S.page ? ';color:var(--main);font-weight:600' : ''), onclick: () => { S.page = i; render(); scrollTo(0, 0); } }, p.name),
+    isOwner() && h('button', { class: 'ico soft', 'aria-label': 'إزالة ' + p.name, onclick: () => ask('إزالة «' + p.name + '» من القائمة؟', [['إزالة', 'bad', async () => { take(await call('pageDel', { url: p.url })); toast('أزيلت الصفحة.'); }]]) }, ic('x'))))));
+  if (!isOwner()) return out;
+  const err = h('p', { class: 'err', role: 'alert' }), name = h('input', { id: 'pn', placeholder: 'مثلا: دار الثقافة غرداية' }), url = h('input', { id: 'pu', type: 'url', dir: 'ltr', placeholder: 'https://www.facebook.com/…' });
+  const add = h('button', { class: 'btn go', onclick: async () => { add.disabled = true; err.textContent = ''; try { const d = await call('pageAdd', { name: name.value, url: url.value }); S.page = d.pages.length - 1; take(d); toast('أضيفت الصفحة.'); } catch (e) { err.textContent = e.message; add.disabled = false; } } }, 'إضافة');
+  const sw = h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(D.weekly), onclick: async () => { const on = !D.weekly; sw.disabled = true; sw.setAttribute('aria-checked', String(on)); try { take(await call('weekly', { on })); toast(on ? 'سيذكّرك التقويم كل جمعة على 9:00.' : 'أُوقف التذكير الأسبوعي.'); } catch (e) { toast(e.message); render(); } } }, h('span', { class: 'grow' }, 'ذكّرني بتصفحها كل جمعة صباحا'), h('u', {}));
+  out.push(h('div', { class: 'box' }, h('label', { class: 'f' }, h('span', {}, 'اسم الصفحة'), name), h('label', { class: 'f' }, h('span', {}, 'رابطها في فيسبوك أو إنستغرام'), url), err, add), h('div', { class: 'box' }, sw));
+  return out;
+}
+
+/* ───── المشاركة ───── */
+async function copy(text, done) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const t = h('textarea', { value: text, style: 'position:fixed;opacity:0' }); (stack[stack.length - 1] || document.body).append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast(done || 'نُسخ الرابط.');
+}
+function openShare() {
+  const dlg = h('dialog', { 'aria-label': 'المشاركة' }), body = h('div', { class: 'db' });
+  dlg.append(head(dlg, 'المشاركة'), body);
+  const roleAr = r => r === 'edit' ? 'يضيف ويعدّل ويحذف' : 'يشاهد فقط';
+  const draw = () => {
+    const name = h('input', { placeholder: 'مثلا: أخي' }), err = h('p', { class: 'err', role: 'alert' });
+    const role = h('select', {}, h('option', { value: 'view' }, 'يشاهد فقط'), h('option', { value: 'edit' }, 'يضيف ويعدّل ويحذف'));
+    const add = h('button', { type: 'button', class: 'btn go wide', onclick: async () => { add.disabled = true; err.textContent = ''; try { take(await call('personAdd', { name: name.value, role: role.value })); draw(); } catch (e) { err.textContent = e.message; add.disabled = false; } } }, 'إنشاء رابط له');
+    const mine = h('input', { value: D.name === 'صاحب الصفحة' ? '' : D.name, placeholder: 'صاحب الصفحة', maxlength: 40 }), errMine = h('p', { class: 'err', role: 'alert' });
+    const flip = on => async () => { take(await call('settings', { open: on })); draw(); toast(on ? 'الصفحة العامة مفتوحة.' : 'أُغلقت الصفحة العامة.'); };
+    const openSw = h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!D.open), onclick: () => {
+      const n = D.events.filter(r => isUp(r) && !r.priv).length;
+      if (D.open) ask('إغلاق الصفحة العامة؟ لن يفتحها أحد بعد الآن.', [['إغلاقها', 'bad', flip(false)]]);
+      else ask('فتح الصفحة العامة؟ سيرى كل من يصله رابطها ' + (n ? countGen_(n) + ' من نشاطاتك القادمة' : 'نشاطاتك القادمة عندما تضيفها') + '، ومنها معلومات التسجيل كأرقام الهاتف.', [['فتحها للناس', 'go', flip(true)]]);
+    } }, h('span', { class: 'grow' }, 'صفحة عامة للمشاهدة فقط'), h('u', {}));
+    body.replaceChildren(
+      h('label', { class: 'f' }, h('span', {}, 'اسم الشخص'), name), h('label', { class: 'f' }, h('span', {}, 'صلاحيته'), role), err, add,
+      D.people.length ? h('h3', { style: 'margin-top:24px;font-size:16px' }, 'لديهم رابط') : '',
+      ...D.people.map(p => h('div', { class: 'who' }, h('b', {}, p.name), h('span', { class: 'soft sm' }, '، ' + roleAr(p.role)), h('div', { class: 'row' },
+        p.link && h('button', { type: 'button', class: 'btn go', onclick: () => copy(p.link) }, 'نسخ الرابط'),
+        p.link && h('a', { class: 'btn', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent('هذا رابطك الخاص إلى «' + APP + '» لمتابعة النشاطات:\n' + p.link) }, 'واتساب'),
+        h('button', { type: 'button', class: 'btn bad', onclick: () => ask('إلغاء رابط «' + p.name + '»؟ لن يفتح الصفحة بعد الآن.', [['إلغاء الرابط', 'bad', async () => { take(await call('personDel', { key: p.key })); draw(); toast('أُلغي الرابط.'); }]]) }, 'إلغاء')))),
+      h('div', { class: 'box', style: 'margin-top:24px' }, openSw, h('p', { class: 'soft sm', style: 'margin:6px 0 0' }, 'يرى أي زائر النشاطات القادمة وصورها فقط. لا تظهر له الملاحظات ولا من أضاف الإعلان ولا ما أخفيته.'),
+        D.open && D.openLink && h('div', { class: 'row', style: 'flex-wrap:wrap;margin-top:12px' }, h('button', { type: 'button', class: 'btn go', onclick: () => copy(D.openLink) }, 'نسخ رابطها'), h('a', { class: 'btn', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent('النشاطات القادمة في «' + APP + '»:\n' + D.openLink) }, 'واتساب'))),
+      h('div', { class: 'box' }, h('label', { class: 'f' }, h('span', {}, 'اسمك الذي يراه من تشاركه'), mine), errMine, h('button', { type: 'button', class: 'btn', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { take(await call('settings', { ownerName: mine.value })); toast('حُفظ اسمك.'); } catch (x) { errMine.textContent = x.message; } b.disabled = false; } }, 'حفظ الاسم')),
+      h('div', { class: 'box' }, h('b', { style: 'font-weight:600' }, 'رابطك أنت'), h('p', { class: 'soft sm', style: 'margin:4px 0 12px' }, 'يفتح الصفحة على هاتفك بصلاحياتك كاملة، دون تسجيل دخول. لا تعطه لأحد.'),
+        h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('button', { type: 'button', class: 'btn go', disabled: !D.myLink, onclick: () => copy(D.myLink) }, 'نسخ رابطي'),
+          h('button', { type: 'button', class: 'btn', onclick: () => ask('تغيير رابطك الخاص؟ سيتوقف الرابط القديم في كل أجهزتك.', [['تغيير الرابط', 'bad', async () => { const r = await call('myKey'); if (KEY) { KEY = r.key; if (window.SHELL) SHELL.rekey(r.key); } D.myLink = r.link; draw(); toast('تغيّر رابطك. انسخه وافتحه في أجهزتك.'); }]]) }, 'تغييره')),
+        !D.myLink && h('p', { class: 'soft sm' }, 'افتح الرابط المنتهي بـ exec مرة واحدة ليظهر رابطك.')));
+  };
+  draw(); open(dlg);
+}
+
+/* ───── ملخص الأسبوع كصورة 1080×1350، وعدة صور إن كثرت المواعيد ───── */
+function wrapText(x, text, width, max) {
+  const out = [''];
+  for (const w of String(text).split(/\s+/)) {
+    const t = (out[out.length - 1] + ' ' + w).trim();
+    if (x.measureText(t).width <= width || !out[out.length - 1]) out[out.length - 1] = t;
+    else if (out.length < max) out.push(w);
+    else { out[out.length - 1] = cutText(x, t + '…', width); return out; }
+  }
+  out[out.length - 1] = cutText(x, out[out.length - 1], width);
+  return out;
+}
+function cutText(x, t, width) { if (x.measureText(t).width <= width) return t; t = t.replace(/…$/, ''); while (t && x.measureText(t + '…').width > width) t = t.slice(0, -1); return t.trim() + '…'; }
+const rangeAr = (a, b) => 'من ' + Number(a.slice(8)) + (a.slice(0, 7) === b.slice(0, 7) ? '' : ' ' + MONTHS[+a.slice(5, 7) - 1]) + ' إلى ' + Number(b.slice(8)) + ' ' + MONTHS[+b.slice(5, 7) - 1] + ' ' + b.slice(0, 4);
+
+async function weekSheets(list, from, to) {
+  const W = 1080, MAX = 1350, M = 56, TOP = 250, FOOT = 76, DAY = 170, font = (w, n) => w + ' ' + n + 'px "Readex Pro","Segoe UI",Tahoma,sans-serif';
+  try { await Promise.all([400, 500, 600].map(w => document.fonts.load(font(w, 30), 'رزنامة 1'))); } catch (e) { /* خط الجهاز يكفي */ }
+  const mark = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'data:image/svg+xml,' + encodeURIComponent(LOGO.replace('<svg ', '<svg width="256" height="256" ')); });
+  const m = document.createElement('canvas').getContext('2d'), inner = W - 2 * M - DAY - 60;
+  /* نقيس كل بطاقة أولا، ثم نوزع البطاقات على الصور */
+  const cards = list.map(r => {
+    m.direction = 'rtl'; m.font = font(600, 35); const title = wrapText(m, r.title, inner, 2);
+    m.font = font(400, 27); const lines = [r.speaker, [r.place, r.city].filter(Boolean).join('، ')].filter(Boolean).map(t => cutText(m, t, inner));
+    return { r, title, lines, h: 28 + 46 + title.length * 50 + lines.length * 40 + 24 };
+  });
+  const sheets = [[]]; let y = TOP;
+  cards.forEach(c => { const cur = sheets[sheets.length - 1]; if (cur.length && y + c.h > MAX - FOOT) { sheets.push([c]); y = TOP + c.h + 18; } else { cur.push(c); y += c.h + 18; } });
+  return sheets.map((set, n) => {
+    const H = sheets.length > 1 ? MAX : Math.max(1080, Math.min(MAX, TOP + set.reduce((a, c) => a + c.h + 18, 0) + FOOT)), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'), box = (l, t, w, hh, r, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(l, t, w, hh, r); x.fill(); };
+    const say = (t, right, base, f, c, al) => { x.font = f; x.fillStyle = c; x.textAlign = al || 'right'; x.fillText(t, right, base); };
+    x.direction = 'rtl'; x.fillStyle = '#edf2f3'; x.fillRect(0, 0, W, H); x.fillStyle = '#0f5c6e'; x.fillRect(0, 0, W, TOP - 40);
+    say('نشاطات الأسبوع', W - M, 100, font(600, 62), '#fff'); say(rangeAr(from, to), W - M, 162, font(400, 33), '#d5e8ec');
+    if (mark) { box(M - 4, 42, 128, 128, 32, '#fff'); x.drawImage(mark, M + 4, 50, 112, 112); }
+    let t = TOP, last = '';
+    set.forEach(c => {
+      const { r } = c, hue = HUE[r.type] == null ? 200 : HUE[r.type], cx = W - M - DAY / 2 + 14, R = W - M - DAY - 30;
+      if (r.date !== last) { say(DAYS[dow_(r.date)], cx, t + 34, font(500, 28), '#4f6871', 'center'); say(String(+r.date.slice(8)), cx, t + 100, font(600, 66), '#0f5c6e', 'center'); say(MONTHS[+r.date.slice(5, 7) - 1], cx, t + 138, font(400, 26), '#4f6871', 'center'); last = r.date; }
+      box(M, t, W - 2 * M - DAY, c.h, 24, '#fff'); box(W - M - DAY - 10, t + 24, 10, c.h - 48, 5, 'hsl(' + hue + ' 50% 42%)');
+      let b = t + 28 + 30; x.font = font(500, 27); say(r.type + '، ' + hours(r), R, b, font(500, 27), 'hsl(' + hue + ' 55% 30%)'); b += 52;
+      c.title.forEach(l => { say(l, R, b, font(600, 35), '#12262c'); b += 50; }); b -= 6;
+      c.lines.forEach(l => { say(l, R, b, font(400, 27), '#4f6871'); b += 40; });
+      t += c.h + 18;
+    });
+    say(APP + (sheets.length > 1 ? '، صورة ' + (n + 1) + ' من ' + sheets.length : ''), W / 2, H - 30, font(500, 27), '#4f6871', 'center');
+    return cv;
+  });
+}
+
+function openWeek() {
+  const dlg = h('dialog', { 'aria-label': 'ملخص الأسبوع' }), show = h('div', { class: 'sheets' }), msg = h('p', { class: 'soft', role: 'status' }), acts = h('div', { class: 'df' });
+  let off = 0, turn = 0;
+  const chip = (v, t) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(off === v), onclick: () => { off = v; draw(); } }, t), chips = h('div', { class: 'chips' });
+  const draw = async () => {
+    const me = ++turn, from = addDays_(today(), off), to = addDays_(from, 6), list = D.events.filter(r => r.date >= from && r.date <= to && isUp(r) && !r.priv).sort(byTime);
+    chips.replaceChildren(chip(0, 'الأيام السبعة القادمة'), chip(7, 'الأسبوع الذي بعدها'));
+    show.replaceChildren(); acts.replaceChildren(); acts.hidden = true;
+    if (!list.length) { msg.textContent = 'لا توجد نشاطات في هذه الأيام.'; return; }
+    msg.textContent = 'جارٍ رسم الصورة…';
+    try {
+      const files = await Promise.all((await weekSheets(list, from, to)).map((c, i, all) => new Promise((ok, no) => c.toBlob(b => b ? ok(new File([b], 'roznama-' + from + (all.length > 1 ? '-' + (i + 1) : '') + '.png', { type: 'image/png' })) : no(new Error('blob')), 'image/png'))));
+      if (me !== turn || !dlg.isConnected) return;
+      const urls = files.map(f => URL.createObjectURL(f));
+      show.replaceChildren(...urls.map((src, i) => h('img', { src, alt: 'ملخص الأسبوع، صورة ' + (i + 1) })));
+      msg.textContent = (files.length > 1 ? some(files.length, '', 'صورتان', 'صور', 'صورة') + '، انشرها معا في منشور واحد. ' : '') + 'في الهاتف يمكنك أيضا الضغط مطولا على الصورة لحفظها.';
+      const save = h('button', { type: 'button', class: 'btn go grow', onclick: () => files.forEach((f, i) => setTimeout(() => { const a = h('a', { href: urls[i], download: f.name, target: '_self' }); dlg.append(a); a.click(); a.remove(); }, i * 400)) }, ic('down'), files.length > 1 ? 'تنزيل الصور' : 'تنزيل الصورة');
+      let can = false; try { can = !!window.SHELL && navigator.canShare({ files }); } catch (e) { /* متصفح لا يدعم المشاركة */ }
+      acts.replaceChildren(...[can && h('button', { type: 'button', class: 'btn go', onclick: () => navigator.share({ files }).catch(e => { if (e.name !== 'AbortError') toast('تعذرت المشاركة. نزّل الصورة ثم انشرها.'); }) }, ic('share'), 'مشاركة'), save,
+        h('button', { type: 'button', class: 'btn', onclick: () => copy('نشاطات الأسبوع ' + rangeAr(from, to) + '\n\n' + list.map(r => '▪️ ' + dayAr(r.date) + '، ' + hours(r) + '\n' + r.title + (r.place ? '\n' + r.place : '')).join('\n\n'), 'نُسخ النص.') }, 'نسخ النص')].filter(Boolean));
+      acts.hidden = false;
+    } catch (e) { console.warn(e); msg.textContent = 'تعذر رسم الصورة. حدّث المتصفح ثم أعد المحاولة.'; }
+  };
+  dlg.append(head(dlg, 'ملخص الأسبوع'), h('div', { class: 'db' }, chips, show, msg), acts);
+  open(dlg); draw();
+}
+
+/* ───── النوافذ ───── */
+const stack = [];
+let pushed = false;
+const H = () => { try { return google.script.history; } catch (e) { return null; } };
+function open(dlg, guard) {
+  dlg.guard = guard;
+  dlg.oncancel = e => { e.preventDefault(); close(dlg); };
+  document.body.append(dlg); dlg.showModal(); stack.push(dlg);
+  try { if (!pushed && H()) { H().push({ open: 1 }); pushed = true; } } catch (e) { /* زر الرجوع تحسين فقط */ }
+  return dlg;
+}
+function close(dlg, force) {
+  if (!force && dlg.guard && dlg.guard()) return;
+  const i = stack.indexOf(dlg); if (i >= 0) stack.splice(i, 1);
+  dlg.close(); dlg.remove();
+}
+function head(dlg, title) { return h('div', { class: 'dh' }, h('h2', {}, title), h('button', { type: 'button', class: 'ico', 'aria-label': 'إغلاق', onclick: () => close(dlg) }, ic('x'))); }
+/* سؤال قصير: كل زر [النص، الشكل، الفعل]. يبقى مفتوحا حتى ينجح الفعل. */
+function ask(text, acts) {
+  const dlg = h('dialog', { class: 'small', 'aria-label': text }), err = h('p', { class: 'err', role: 'alert' });
+  const bs = acts.map(([t, c, fn]) => h('button', { type: 'button', class: 'btn wide ' + c, style: 'margin-top:10px', onclick: async e => {
+    const b = e.currentTarget; bs.concat(no).forEach(x => { x.disabled = true; }); b.textContent = 'لحظة…';
+    try { await fn(); close(dlg, true); } catch (x) { err.textContent = x.message; b.textContent = t; bs.concat(no).forEach(y => { y.disabled = false; }); }
+  } }, t));
+  const no = h('button', { type: 'button', class: 'btn wide', style: 'margin-top:10px', onclick: () => close(dlg) }, 'رجوع');
+  dlg.append(h('div', { class: 'db' }, h('p', { style: 'font-weight:500' }, text), err, bs, no));
+  open(dlg, () => no.disabled);
+}
+
+/* ───── تفاصيل موعد ───── */
+function openEvent(id) {
+  const r = D.events.find(x => x.id === id);
+  if (!r) return;
+  const dlg = h('dialog', { 'aria-label': r.title }), up = isUp(r);
+  const sib = D.events.filter(x => r.group && x.group === r.group && x.id !== r.id).sort(byTime);
+  const busy = up ? D.events.filter(x => x.id !== r.id && overlap(x, r)) : [];
+  const line = (icon, v) => v && h('div', {}, ic(icon), h('span', { class: 'grow' }, v));
+  const body = h('div', { class: 'db' });
+  const ids = photos(r);
+  if (ids.length) body.append(gallery(ids));
+  body.append(h('div', { class: 'tags' }, h('span', { class: 'tag', hue: r.type }, r.type)), h('h2', { style: 'font-size:21px;font-weight:600;line-height:1.5' }, r.title));
+  busy.forEach(x => body.append(h('p', { class: 'note', style: 'margin-top:10px' }, 'يتعارض مع: ' + x.title + ' (' + hours(x) + ')')));
+  body.append(h('div', { class: 'info' }, line('cal', dayAr(r.date) + ' ' + r.date.slice(0, 4) + (up ? '، ' + until(r) : '، انتهى')), line('clock', hours(r)), line('mic', r.speaker), line('pin', [r.place, r.city].filter(Boolean).join('، ')),
+    line('book', r.program), line('org', r.organizer), line('people', r.audience), line('form', r.registration), line('info', r.notes), line('user', r.by && 'أضافه: ' + r.by), r.priv && line('people', 'مخفي عن الصفحة العامة وصورة الأسبوع'), /^https?:/i.test(r.link) && line('link', h('a', { href: r.link, rel: 'noopener' }, 'فتح الإعلان الأصلي')),
+    up && !isOwner() && line('plus', h('a', { href: gcal(r), rel: 'noopener' }, 'أضفه إلى تقويمي'))));
+  if (sib.length) body.append(h('div', { class: 'sib' }, h('h3', {}, 'باقي أيام هذا الإعلان'), sib.map(x => h('button', { type: 'button', onclick: () => { close(dlg, true); openEvent(x.id); } }, h('span', { class: 'soft', style: 'flex:none;width:130px' }, dayAr(x.date)), h('span', { class: 'grow' }, x.title)))));
+  const del = ids => async () => { take(await call('remove', { ids })); close(dlg, true); toast('حُذف من الجدول والتقويم.'); };
+  const live = sib.concat(r).filter(isUp).sort(byTime);
+  const wa = h('a', { class: 'btn wa', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(waText(live.length ? live : [r])) }, ic('chat'), 'واتساب');
+  dlg.append(head(dlg, up ? 'تفاصيل النشاط' : 'نشاط انتهى'), body, !canEdit() ? h('div', { class: 'df' }, wa) : h('div', { class: 'df' },
+    up && h('button', { type: 'button', class: 'btn go grow', onclick: () => { close(dlg, true); openForm({ edit: live }); } }, 'تعديل'), wa,
+    h('button', { type: 'button', class: 'btn bad', onclick: () => ask(sib.length ? 'ماذا تريد أن تحذف؟' : 'حذف «' + r.title + '» من الجدول والتقويم؟', sib.length ? [['يوم ' + dayAr(r.date) + ' فقط', 'bad', del([r.id])], ['كل أيام الإعلان (' + (sib.length + 1) + ')', 'bad', del(sib.concat(r).map(x => x.id))]] : [['حذف', 'bad', del([r.id])]]) }, 'حذف')));
+  open(dlg);
+}
+/* نص مرتب لواتساب. النجمتان تجعلان ما بينهما عريضا. الملاحظات تبقى لك ولا تُرسل. */
+function waText(list) {
+  const a = list[0], one = list.length === 1, eq = k => list.every(x => x[k] === a[k]), bold = t => '*' + String(t).replace(/\*/g, '').trim() + '*';
+  const time = r => r.start ? (r.end ? 'من ' + r.start + ' إلى ' + r.end : 'على الساعة ' + r.start) : '';
+  const out = [bold(a.program || a.title), a.type !== 'أخرى' && a.type, ''];
+  if (one) out.push(a.program && '📌 ' + a.title, '📅 ' + dayAr(a.date) + ' ' + a.date.slice(0, 4), time(a) && '🕒 ' + time(a));
+  else out.push(...list.map(r => '📅 ' + [dayAr(r.date), time(r), r.program && r.title, !eq('speaker') && r.speaker, !eq('place') && r.place].filter(Boolean).join('، ')));
+  if (eq('speaker') && a.speaker) out.push('🎤 ' + a.speaker);
+  if (eq('place') && (a.place || a.city)) out.push('📍 ' + [a.place, a.city].filter(Boolean).join('، '));
+  out.push(a.organizer && '🏛️ ' + a.organizer, a.audience && '👥 ' + a.audience, a.registration && '📝 التسجيل: ' + a.registration, /^https?:/i.test(a.link) && '🔗 ' + a.link);
+  return out.filter((x, i) => x || i === 2).join('\n');
+}
+/* رابط يضيف الموعد إلى تقويم من شاركته، لأن تذكيرات التقويم الأصلي تصل إلى صاحبه فقط */
+function gcal(r) {
+  const s = span_(r), z = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''), d = iso => iso.replace(/-/g, '');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(r.title) + '&dates=' + (s.allDay ? d(r.date) + '/' + d(addDays_(r.date, 1)) : z(s.start) + '/' + z(s.end)) +
+    '&location=' + encodeURIComponent([r.place, r.city].filter(Boolean).join('، ')) + '&details=' + encodeURIComponent([r.program, r.speaker, r.organizer, r.registration, r.notes, r.link].filter(Boolean).join('\n'));
+}
+const full = {}; /* الصور الكبيرة التي جُلبت */
+function gallery(ids, at, big) {
+  const strip = h('div', { class: 'strip' }), label = h('span', {}), n = ids.length;
+  let i = at || 0;
+  const step = k => { i = Math.max(0, Math.min(n - 1, i + k)); show(); strip.scrollLeft = strip.children[i].offsetLeft - strip.children[0].offsetLeft; };
+  ids.forEach((id, k) => {
+    const img = h('img', { alt: n > 1 ? 'صورة ' + (k + 1) + ' من ' + n : 'صورة الإعلان', src: full[id] || S.thumbs[id] || null });
+    strip.append(h('button', { type: 'button', 'aria-label': big ? 'صورة ' + (k + 1) : 'تكبير الصورة ' + (k + 1), onclick: () => { if (!big) zoom(ids, k); } }, img));
+    if (!full[id]) call('photo', { id }).then(p => { if (p.data) img.src = full[id] = p.data; else if (!S.thumbs[id]) img.alt = 'الصورة غير متاحة'; }).catch(() => {});
+  });
+  const show = () => { label.textContent = (i + 1) + ' من ' + n; };
+  strip.onscroll = () => { const k = Math.round(Math.abs(strip.scrollLeft) / strip.clientWidth); if (k < n) { i = k; show(); } };
+  show();
+  if (at) requestAnimationFrame(() => { strip.children[at].scrollIntoView({ inline: 'center', block: 'nearest' }); });
+  return h('div', { style: big ? 'height:100%' : 'margin-bottom:12px' }, strip, n > 1 && !big && h('div', { class: 'pos' }, h('button', { type: 'button', class: 'ico', 'aria-label': 'الصورة السابقة', onclick: () => step(-1) }, ic('prev')), label, h('button', { type: 'button', class: 'ico', 'aria-label': 'الصورة التالية', onclick: () => step(1) }, ic('next'))));
+}
+function zoom(ids, at) { const d = h('dialog', { class: 'zoom', 'aria-label': 'صور الإعلان' }); d.append(gallery(ids, at, true), h('button', { class: 'ico', 'aria-label': 'إغلاق', onclick: () => close(d) }, ic('x'))); open(d); }
+
+/* ───── إضافة وتعديل ───── */
+let form = null; /* الاستمارة المفتوحة، حتى يصل إليها اللصق والسحب */
+
+function openForm(o) {
+  o = o || {};
+  const ed = o.edit, F = { title: '', type: 'محاضرة', place: '', speaker: '', city: 'القرارة', organizer: '', audience: '', registration: '', notes: '', link: '', priv: '' };
+  const T = { start: '', end: '', sp: null, ep: null };   /* الوقت المشترك لكل الأيام */
+  let ses = [{ date: o.date || '' }], same = true, pics = [], dirty = false, busy = false;
+  const touched = o.date ? { date: 1 } : {};
+  if (ed) {
+    const a = ed[0], eq = k => ed.every(x => x[k] === a[k]);
+    ['type', 'city', 'organizer', 'audience', 'registration', 'notes', 'link', 'priv'].forEach(k => { F[k] = a[k] || ''; });
+    F.title = a.program || a.title;
+    ['place', 'speaker'].forEach(k => { F[k] = eq(k) ? a[k] : ''; });
+    same = eq('start') && eq('end'); T.start = a.start; T.end = a.end;
+    ses = ed.map(x => ({ date: x.date, start: x.start, end: x.end, title: x.program ? x.title : '', place: eq('place') ? '' : x.place, speaker: eq('speaker') ? '' : x.speaker }));
+    pics = photos(a).map(id => ({ id }));
+  }
+  /* الوقت المرتبط بالصلاة يُحسب لكل يوم على حدة */
+  const st = (t, d) => t.sp ? prayerClock_(d || today(), t.sp) : t.start || '', en = (t, d) => t.ep ? prayerClock_(d || today(), t.ep) : t.end || '';
+  const solved = () => ses.map(s => { const t = same ? T : s; return { date: s.date, start: st(t, s.date), end: en(t, s.date), title: s.title || '', speaker: s.speaker || '', place: s.place || '' }; });
+
+  const dlg = h('dialog', { 'aria-label': ed ? 'تعديل إعلان' : 'إعلان جديد' }), I = {};
+  const input = (k, label, props, tag) => {
+    I[k] = h(tag || 'input', Object.assign({ value: F[k], oninput: e => { F[k] = e.target.value; touched[k] = 1; dirty = true; e.target.classList.remove('auto'); info(); } }, props));
+    return h('label', { class: 'f' }, h('span', {}, label), I[k]);
+  };
+  const put = (k, v) => { if (!v || touched[k] || F[k] === v) return; F[k] = v; I[k].value = v; I[k].classList.add('auto'); };
+
+  /* المصدر: صورة أو نص أو رابط */
+  const file = h('input', { type: 'file', accept: 'image/*', multiple: true, class: 'sr', tabindex: -1, 'aria-hidden': 'true', onchange: () => { const l = [...file.files]; file.value = ''; addImages(l); } });
+  const shot = h('div', { class: 'shots' }), embed = h('div', { class: 'embed', hidden: true }), hint = h('p', { class: 'soft sm', role: 'status' });
+  const text = h('textarea', { rows: 3, 'aria-label': 'نص الإعلان', placeholder: 'ألصق نص الإعلان هنا، وستمتلئ الخانات وحدها', oninput: () => { dirty = true; clearTimeout(text.t); text.t = setTimeout(read, 250); } });
+  const pick = h('button', { type: 'button', class: 'btn', onclick: () => file.click() }, ic('img'), h('span', {}, 'صور الإعلان'));
+  const src = h('div', { class: 'src' }, shot, text, h('div', { class: 'row', style: 'flex-wrap:wrap' }, pick, hint), file);
+  src.ondragover = e => { e.preventDefault(); src.classList.add('over'); };
+  src.ondragleave = () => src.classList.remove('over');
+  src.ondrop = e => { e.preventDefault(); src.classList.remove('over'); const l = [...e.dataTransfer.files].filter(x => x.type.startsWith('image/')); if (l.length) addImages(l); else { text.value += e.dataTransfer.getData('text'); dirty = true; read(); } };
+
+  function drawShot() {
+    pick.lastChild.textContent = pics.length ? 'أضف صورا أخرى' : 'صور الإعلان';
+    pick.disabled = pics.length >= 10;
+    shot.replaceChildren(...pics.map((p, i) => {
+      const url = p.thumb || S.thumbs[p.id] || '';
+      return h('div', { class: 'shot' }, h('button', { type: 'button', 'aria-label': i ? 'اجعل الصورة ' + (i + 1) + ' الأولى' : 'الصورة الأولى', onclick: () => { if (!i) return; pics.unshift(...pics.splice(i, 1)); dirty = true; drawShot(); } }, url ? h('img', { src: url, alt: '' }) : h('span', { class: 'pic', hue: F.type, 'data-photo': p.id }, ic('img'))),
+        !i && pics.length > 1 && h('em', {}, 'الأولى'), h('button', { type: 'button', class: 'rm', 'aria-label': 'إزالة الصورة ' + (i + 1), onclick: () => { pics.splice(i, 1); dirty = true; drawShot(); } }, ic('x')));
+    }));
+  }
+  /* الصور تُجهّز وتُقرأ واحدة بعد أخرى، بالترتيب الذي اختيرت به */
+  let line = Promise.resolve();
+  function addImages(list) { return line = line.then(() => work(list)); }
+  async function work(list) {
+    const room = 10 - pics.length, todo = list.slice(0, room), added = [];
+    if (!todo.length) { if (list.length) hint.textContent = 'الحد الأقصى 10 صور للإعلان الواحد.'; return; }
+    hint.textContent = todo.length > 1 ? 'جارٍ تجهيز الصور…' : 'جارٍ تجهيز الصورة…';
+    let bad = 0;
+    for (const f of todo) { try { const p = await shrink(f); pics.push(p); added.push(p); dirty = true; drawShot(); } catch (e) { bad++; } }
+    const tail = (bad ? ' تعذر فتح ' + some(bad, 'صورة واحدة', 'صورتين', 'صور', 'صورة') + '.' : '') + (list.length > room ? ' الحد الأقصى 10 صور.' : '');
+    if (!added.length) { hint.textContent = 'تعذر فتح هذه الصورة. جرّب لقطة شاشة لها.'; return; }
+    if (!D.ocr) { hint.textContent = 'لملء الخانات: انسخ نص الصورة بعدسة Google وألصقه هنا.' + tail; return; }
+    let got = 0, fail = 0;
+    for (const p of added) {
+      if (!dlg.isConnected) return;
+      hint.textContent = added.length > 1 ? 'جارٍ قراءة الصورة ' + (added.indexOf(p) + 1) + ' من ' + added.length + '…' : 'جارٍ قراءة نص الصورة…';
+      if (!pics.includes(p)) continue; /* أزيلت قبل أن يحين دورها */
+      try { const r = await call('ocr', { data: p.full }); if (r.text && pics.includes(p)) { got++; text.value = [text.value.trim(), r.text].filter(Boolean).join('\n'); text.rows = 6; read(); } }
+      catch (e) { fail++; console.warn(e); }
+    }
+    hint.textContent = (got ? 'قُرئ نص ' + (got > 1 ? 'الصور' : 'الصورة') + '. راجع الخانات قبل الحفظ، فقد تخطئ القراءة.' : fail ? 'تعذرت قراءة النص. انسخه بعدسة Google وألصقه هنا.' : 'لم أجد نصا واضحا. اكتب التفاصيل بيدك.') + tail;
+  }
+  function read() {
+    const v = text.value, u = v.match(/https?:\/\/\S+/), clean = v.replace(/https?:\/\/\S+/g, ' ').trim();
+    if (u && !touched.link && F.link !== u[0]) { put('link', u[0]); more.open = true; if (!clean) fetchLink(); }
+    if (clean) {
+      const p = parseText_(clean, today()), s = p.sessions[0];
+      put('title', p.title); put('place', s.place); put('speaker', s.speaker); put('organizer', p.organizer); put('registration', p.registration); put('city', p.city);
+      if (p.type !== 'أخرى') put('type', p.type);
+      if (p.organizer || p.registration) more.open = true;
+      if (!touched.time && (s.start || s.start_prayer || s.end || s.end_prayer)) { Object.assign(T, { start: s.start || '', sp: s.start_prayer, end: s.end || '', ep: s.end_prayer }); same = true; }
+      const ds = p.sessions.map(x => x.date || hijriToIso_(x.hijri)).filter(Boolean);
+      if (!touched.date && ds.length) ses = ds.map((d, i) => Object.assign({}, ses[i], { date: d }));
+      notes = doubts(clean, p, ds);
+      draw();
+    }
+    info();
+  }
+  /* ما يستحق أن يراجعه المستخدم في النص نفسه */
+  let notes = [];
+  function doubts(t, p, ds) {
+    const out = [], f = fold_(t), names = DAYS.map((d, i) => [fold_(d), i]).filter(([d]) => new RegExp('(?:^| )(?:يوم )?' + d + '(?: |$)').test(f));
+    if (p.sessions[0].hijri) out.push('التاريخ محسوب من الهجري وقد يختلف بيوم، تأكد منه.');
+    else if (ds.length === 1 && names.length === 1 && dow_(ds[0]) !== names[0][1]) out.push('الإعلان يقول ' + DAYS[names[0][1]] + '، لكن ' + dateAr_(ds[0]) + ' يوافق ' + DAYS[dow_(ds[0])] + '.');
+    return out;
+  }
+  /* المنشور نفسه داخل الاستمارة، بالعرض الرسمي من فيسبوك وإنستغرام */
+  function showPost(u) {
+    const src = postUrl(u, Math.max(280, Math.min(500, dlg.clientWidth - 50)));
+    embed.hidden = !src;
+    if (src && embed.dataset.u !== u) { embed.dataset.u = u; embed.replaceChildren(frameOf(src, 460, 'المنشور الأصلي')); }
+    return !!src;
+  }
+  async function fetchLink() {
+    if (!/^https?:\/\//i.test(F.link)) { hint.textContent = 'ألصق رابط الإعلان أولا.'; return; }
+    const link = F.link;
+    get.disabled = true; hint.textContent = 'جارٍ فتح الرابط…';
+    try {
+      const r = await call('link', { url: link });
+      if (!dlg.isConnected || F.link !== link) { get.disabled = false; return; }
+      if (r.desc) { text.value = [text.value.replace(link, '').trim(), r.desc].filter(Boolean).join('\n'); text.rows = 6; dirty = true; read(); }
+      const shown = showPost(r.url || link);
+      if (r.image && !pics.length) await addImages([await (await fetch(r.image)).blob()]);
+      else if (r.desc || r.image) hint.textContent = 'جُلب ما يعرضه الرابط. راجع الخانات.';
+      else hint.textContent = shown ? 'هذا هو المنشور. خذ لقطة شاشة له وأضفها كصورة، أو انسخ نصه وألصقه هنا.' : 'هذا الموقع لا يعرض المنشور دون تسجيل دخول. أضف صورته أو نصه.';
+    } catch (e) { hint.textContent = e.message; }
+    get.disabled = false;
+  }
+
+  /* التواريخ والأوقات */
+  const when = h('div', {});
+  function times(t, date) {
+    const auto = !touched.time && (t.start || t.sp) && !ed ? 'auto' : null;
+    const hit = () => { touched.time = 1; dirty = true; };
+    const a = h('input', { type: 'time', class: auto, value: st(t, date), 'aria-label': 'وقت البداية', onchange: () => { hit(); t.sp = null; t.start = a.value; draw(); info(); } });
+    const b = h('input', { type: 'time', class: auto && (t.end || t.ep) ? 'auto' : null, value: en(t, date), 'aria-label': 'وقت النهاية', onchange: () => { hit(); t.ep = null; t.end = b.value; draw(); info(); } });
+    const chip = (name, k, pr) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(!!t[k] && t[k].name === pr.name && t[k].when === pr.when), onclick: () => { hit(); t[k] = t[k] && t[k].name === pr.name && t[k].when === pr.when ? null : pr; t[k === 'sp' ? 'start' : 'end'] = ''; draw(); info(); } }, name);
+    const says = [t.sp && 'البداية ' + prayerAr_(t.sp), t.ep && 'النهاية ' + prayerAr_(t.ep)].filter(Boolean);
+    return [h('div', { class: 'two' }, h('label', {}, h('span', { class: 'lab' }, 'من'), a), h('label', {}, h('span', { class: 'lab' }, 'إلى (اختياري)'), b)),
+      h('div', { class: 'quick' }, chip('بعد العصر', 'sp', { name: 'asr', when: 'after' }), chip('بعد المغرب', 'sp', { name: 'maghrib', when: 'after' }), chip('بعد العشاء', 'sp', { name: 'isha', when: 'after' }), chip('إلى المغرب', 'ep', { name: 'maghrib', when: 'at' }), chip('إلى العشاء', 'ep', { name: 'isha', when: 'at' })),
+      says.length ? h('p', { class: 'soft sm', style: 'margin-top:6px' }, says.join('، ') + '. الوقت محسوب لمدينة القرارة وتقريبي.') : null];
+  }
+  function draw() {
+    const many = ses.length > 1;
+    const row = (s, i) => {
+      const own = (k, name) => h('input', { value: s[k] || '', placeholder: name, 'aria-label': name, oninput: e => { s[k] = e.target.value; dirty = true; } });
+      return h('div', { class: 'ses' }, h('div', { class: 'row' }, h('input', { type: 'date', class: !touched.date && s.date && !ed ? 'auto' : null, value: s.date, 'aria-label': 'التاريخ', onchange: e => { s.date = e.target.value; touched.date = 1; dirty = true; notes = []; draw(); info(); } }), h('span', { class: 'wd' }, s.date ? dayAr(s.date) : ''),
+        many && h('button', { type: 'button', class: 'ico', 'aria-label': 'إزالة هذا اليوم', onclick: () => { ses.splice(i, 1); touched.date = 1; dirty = true; draw(); info(); } }, ic('x'))),
+        !same && times(s, s.date), many && h('details', { open: !!(s.title || s.speaker || s.place) }, h('summary', {}, 'محاضرة خاصة بهذا اليوم'), own('title', 'عنوانها'), own('speaker', 'المتحدث'), own('place', 'المكان إن اختلف')));
+    };
+    when.replaceChildren(h('span', { class: 'lab' }, many ? 'التواريخ' : 'التاريخ'), ...ses.map(row),
+      h('div', { class: 'row', style: 'flex-wrap:wrap;margin-bottom:14px' }, h('button', { type: 'button', class: 'btn', onclick: () => { const l = ses[ses.length - 1]; ses.push(Object.assign({}, same ? {} : { start: l.start, end: l.end, sp: l.sp, ep: l.ep }, { date: l.date ? addDays_(l.date, 1) : '' })); touched.date = 1; dirty = true; draw(); info(); } }, ic('plus'), 'يوم آخر'),
+        many && h('button', { type: 'button', class: 'chip', 'aria-pressed': String(same), onclick: () => { same = !same; if (same) Object.assign(T, { start: ses[0].start || '', end: ses[0].end || '', sp: ses[0].sp || null, ep: ses[0].ep || null }); else ses.forEach(s => Object.assign(s, T)); touched.time = 1; dirty = true; draw(); info(); } }, 'الوقت نفسه لكل الأيام')),
+      ...(same ? [h('div', { style: 'margin-bottom:16px' }, times(T, ses[0].date))] : []));
+  }
+
+  /* الملاحظات والتعارض وزر الحفظ */
+  const warns = h('div', { style: 'margin-bottom:14px' }), see = h('button', { type: 'button', class: 'see', 'aria-live': 'polite', onclick: () => warns.scrollIntoView({ block: 'center' }) }), err = h('p', { class: 'err', role: 'alert' });
+  const save = h('button', { type: 'button', class: 'btn go grow', onclick: submit });
+  function info() {
+    err.textContent = '';
+    const list = solved().filter(s => s.date), out = notes.slice(), others = D.events.filter(r => isUp(r) && !(ed || []).some(x => x.id === r.id));
+    const past = list.filter(s => span_(s).end <= Date.now());
+    if (past.length) out.push(past.length === list.length ? 'هذا الموعد انتهى وقته، فتأكد من التاريخ.' : 'بعض الأيام انتهى وقتها.');
+    list.forEach(s => others.forEach(r => {
+      if (r.date === s.date && similar_(s.title || F.title, r.title)) out.push('يبدو مسجلا من قبل: ' + r.title + ' (' + dayAr(r.date) + ')');
+      else if (overlap(r, s)) out.push('يتعارض مع: ' + r.title + ' (' + dayAr(r.date) + '، ' + hours(r) + ')');
+    }));
+    const all = [...new Set(out)].slice(0, 6);
+    warns.replaceChildren(...all.map(x => h('p', { class: 'note' }, x)));
+    see.textContent = all.length ? 'راجع ' + some(all.length, 'تنبيها واحدا', 'تنبيهين', 'تنبيهات', 'تنبيها') + ' قبل الحفظ' : '';
+    if (!busy) save.textContent = list.length > 1 ? 'حفظ ' + countGen_(list.length) : 'حفظ';
+  }
+  async function submit() {
+    const list = solved(), bad = !F.title.trim() ? ['اكتب عنوان النشاط.', I.title] : list.some(s => !s.date) ? ['اختر التاريخ.', when.querySelector('input[type=date]')]
+      : list.some(s => s.end && !s.start) ? ['اختر وقت البداية أيضا.', when.querySelector('input[type=time]')] : list.some(s => s.end && s.end <= s.start) ? ['وقت النهاية قبل وقت البداية.', when.querySelector('input[type=time]')] : null;
+    if (bad) { err.textContent = bad[0]; bad[1].focus(); return; }
+    busy = true; save.disabled = true; save.textContent = 'جارٍ الحفظ في الجدول والتقويم…'; err.textContent = '';
+    try {
+      const d = await call('save', Object.assign({}, F, { sessions: list, photos: pics.map(p => p.id ? { id: p.id } : { full: p.full, thumb: p.thumb }), replace: (ed || []).map(x => x.id) }));
+      close(dlg, true); take(d);
+      toast((ed ? 'حُفظ التعديل' : 'تم حفظ ' + countGen_(d.saved) + '') + (isOwner() ? '، وسيذكّرك تقويم Google.' : '.'));
+    } catch (e) { busy = false; save.disabled = false; info(); err.textContent = e.message; }
+  }
+
+  const get = h('button', { type: 'button', class: 'btn', onclick: fetchLink }, 'جلب');
+  const linkF = input('link', 'رابط الإعلان', { type: 'url', dir: 'ltr', placeholder: 'https://' });
+  linkF.append(h('span', { class: 'row', style: 'margin-top:0' }, I.link, get));
+  const more = h('details', { class: 'f', open: !!ed }, h('summary', {}, 'تفاصيل أكثر: المنظّم، التسجيل، الرابط'), h('div', { style: 'height:8px' }),
+    input('city', 'المدينة', { list: 'cities' }), h('datalist', { id: 'cities' }, CITIES.map(c => h('option', { value: c }))), input('organizer', 'المنظّم'), input('audience', 'الفئة المستهدفة', { placeholder: 'مثلا: ذكور، نساء، تلاميذ' }), input('registration', 'التسجيل', { placeholder: 'هاتف أو بريد أو آخر أجل' }), input('notes', 'ملاحظات', { rows: 3 }, 'textarea'), linkF,
+    h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!F.priv), onclick: e => { F.priv = F.priv ? '' : '1'; dirty = true; e.currentTarget.setAttribute('aria-checked', String(!!F.priv)); } }, h('span', { class: 'grow' }, 'إخفاؤه عن الصفحة العامة وصورة الأسبوع'), h('u', {})));
+  const typeF = h('label', { class: 'f' }, h('span', {}, 'النوع'), I.type = h('select', { onchange: e => { F.type = e.target.value; touched.type = 1; dirty = true; e.target.classList.remove('auto'); } }, TYPES.map(t => h('option', { value: t }, t))));
+  I.type.value = F.type;
+  dlg.append(head(dlg, ed ? 'تعديل الإعلان' : 'إعلان جديد'), h('div', { class: 'db' }, src, embed, input('title', 'العنوان', { maxlength: 200 }), typeF, when, warns, input('place', 'المكان'), input('speaker', 'المتحدث (اختياري)'), more), h('div', { class: 'df' }, see, err, save));
+  draw(); drawShot(); info();
+  if (ed) Object.assign(touched, { title: 1, type: 1, place: 1, speaker: 1, date: 1, time: 1, organizer: 1, registration: 1, link: F.link ? 1 : 0 });
+  dlg.onclose = () => { if (form && form.dlg === dlg) form = null; };
+  form = { dlg, addImages, addLink: (u, quiet) => { F.link = u; I.link.value = u; touched.link = 1; dirty = true; more.open = true; return quiet ? null : fetchLink(); }, addText: t => { text.value = t; dirty = true; read(); } };
+  if (ed) loadThumbs().then(drawShot);
+  open(dlg, () => {
+    if (busy) return true;
+    if (!dirty) return false;
+    ask('إغلاق دون حفظ؟ سيضيع ما كتبته.', [['إغلاق دون حفظ', 'bad', async () => close(dlg, true)]]);
+    return true;
+  });
+  if (!ed && matchMedia('(min-width:900px)').matches) text.focus();
+}
+
+/* يصغّر الصورة في الهاتف قبل إرسالها */
+function shrink(f) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('تعذر فتح هذه الصورة. جرّب لقطة شاشة لها.')); };
+    img.onload = () => {
+      const make = (max, q) => { const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k)); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
+      let thumb = '', size = 320;
+      do { thumb = make(size, .65); size -= 60; } while (thumb.length > 45000 && size > 60);
+      const full = make(1600, .84);
+      URL.revokeObjectURL(url); ok({ full, thumb });
+    };
+    img.src = url;
+  });
+}
+
+/* لصق صورة أو نص في أي مكان */
+document.addEventListener('paste', e => {
+  if (!canEdit()) return;
+  const l = [...(e.clipboardData.files || [])].filter(x => x.type.startsWith('image/')), field = /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+  if (l.length) { e.preventDefault(); if (!form && !stack.length) openForm(); if (form) form.addImages(l); return; }
+  const t = e.clipboardData.getData('text');
+  if (!field && !stack.length && t.trim().length > 15) { openForm(); form.addText(t); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !stack.length && Date.now() - loadedAt > 300000) refresh(); });
+setInterval(() => { const c = $('count'); if (!c || stack.length) return; const n = D.events.filter(isUp).sort(byTime)[0]; if (n) c.textContent = until(n); else render(); }, 60000);
+try { H().setChangeHandler(() => { pushed = false; const t = stack[stack.length - 1]; if (t) { close(t); if (stack.length) { H().push({ open: 1 }); pushed = true; } } }); } catch (e) { /* خارج Google */ }
+if (window.SHELL) SHELL.start(); else { frame(); render(); }
+</script>
+</body>
+</html>
