@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#edf2f3" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0d181c" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;--bg:#edf2f3;--card:#fff;--ink:#12262c;--soft:#4f6871;--line:#d3dfe2;--main:#0f5c6e;--on:#fff;--tint:#dcebee;--sun:#b8660a;--hero:#0f5c6e;--warn:#fff0d6;--warnink:#774700;--bad:#b3261e;--tl:92%;--ts:55%;--til:27%;--shade:rgba(10,30,36,.45)}
 @media (prefers-color-scheme:dark){:root{--bg:#0d181c;--card:#15252b;--ink:#e6eff1;--soft:#9eb5bc;--line:#2b4048;--main:#74cbde;--on:#06252d;--tint:#1c3840;--sun:#f0b057;--hero:#17495a;--warn:#3a2c10;--warnink:#f6d08c;--bad:#ff9a90;--tl:21%;--ts:35%;--til:80%;--shade:rgba(0,0,0,.6)}}
@@ -55,7 +55,7 @@ svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:
  .nav .add{position:relative;bottom:auto;inset-inline-end:auto;order:-1;width:100%;height:50px;border-radius:12px;margin:0 0 16px;box-shadow:none;font-weight:500}
  .nav .add span{position:static;width:auto;height:auto;clip-path:none}
  .nav .add svg{width:22px;height:22px}
- .top{padding:18px 28px 10px}#view{padding:4px 28px 40px}
+ .top{padding:18px 28px 10px}.dayh{top:74px}#view{padding:4px 28px 40px}
 }
 
 /* الترشيح والبحث */
@@ -71,12 +71,13 @@ svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .next p{font-size:14px;opacity:.9}
 .next .pic{width:84px;height:108px}
 
-/* القائمة: عمود الأيام ثم البطاقات */
-.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;margin-bottom:20px}
-.date{text-align:center;position:sticky;top:76px;align-self:start;line-height:1.25}
-.date b{display:block;font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
-.date span{display:block;font-size:13px;color:var(--soft)}
-.date.now b,.date.now span{color:var(--sun)}
+/* القائمة: شريط بارز لكل يوم ثم بطاقاته */
+.day{margin-bottom:32px}
+.dayh{position:sticky;top:66px;z-index:3;display:flex;align-items:center;gap:12px;min-height:54px;padding:5px 14px;margin:0 0 12px;border-radius:12px;background:var(--tint);border-inline-start:7px solid var(--main);box-shadow:0 -10px 0 var(--bg);font-size:17px;font-weight:600;line-height:1.35}
+.dayh b{font-size:32px;font-weight:600;line-height:1.1;min-width:40px;text-align:center}
+.dayh i{display:block;font-style:normal;font-size:13px;font-weight:500}
+.dayh small{font-size:13px;font-weight:500;text-align:end}
+.dayh.now{background:var(--main);color:var(--on);border-color:var(--sun)}
 .cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));align-items:start}
 .card{display:flex;gap:12px;width:100%;background:var(--card);border-radius:14px;padding:12px;align-items:flex-start;border:1px solid var(--line)}
 .card:hover{border-color:var(--main)}
@@ -84,6 +85,7 @@ svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .card p{font-size:14px;color:var(--soft);line-height:1.6;overflow-wrap:anywhere}
 .card.past{opacity:.7}
 .pic{width:60px;height:78px;border-radius:9px;flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) var(--hs,60%) var(--til))}
+.card.gone{opacity:.6;border-style:dashed}
 .tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) var(--hs,60%) var(--til))}
 .clash{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:var(--warn);color:var(--warnink)}
 .mk{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:var(--tint);color:var(--main)}
@@ -147,7 +149,7 @@ tr.past td{color:var(--soft)}
 .bars dt,.bars dd{margin:0}
 .meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 4px}.meter i{display:block;height:100%;background:var(--main);border-radius:6px}
 .pick{display:flex;flex-wrap:wrap;gap:8px}.pick .chip{min-height:42px}
-@media (min-width:700px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:1200px){.tiles{grid-template-columns:repeat(9,minmax(0,1fr))}}
 
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 .sw{display:flex;align-items:center;gap:14px;width:100%}
@@ -189,15 +191,16 @@ dialog::backdrop{background:var(--shade)}
 .dh h2{flex:1;font-size:18px;font-weight:600}
 .db{flex:1;overflow-y:auto;padding:16px;overscroll-behavior:contain}
 .df{border-top:1px solid var(--line);background:var(--card);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-@media (min-width:700px){dialog{width:660px;height:auto;max-height:92vh;margin:auto;border-radius:18px}.db{padding:20px 24px}.df{padding-inline:24px}.dh{padding-inline:24px 12px}
+@media (min-width:700px){dialog{width:660px;height:fit-content;max-height:92vh;margin:auto;border-radius:18px}.db{padding:20px 24px}.df{padding-inline:24px}.dh{padding-inline:24px 12px}
  dialog.small{width:420px}}
-dialog.small{height:auto;margin:auto;border-radius:18px;width:min(420px,calc(100% - 32px))}
+dialog.small{height:fit-content;margin:auto;border-radius:18px;width:min(420px,calc(100% - 32px))}
 dialog.zoom{width:100%;height:100%;max-height:none;border-radius:0;background:#000}
 .zoom .strip{height:100%;border-radius:0;background:#000}.zoom .strip>button{height:100%}.zoom .strip img{width:100%;height:100%;max-height:none}
 .zoom .ico{position:absolute;top:10px;inset-inline-end:10px;background:rgba(0,0,0,.6);color:#fff}
 .info{display:grid;gap:12px;margin-top:14px}
 .info div{display:flex;gap:12px;align-items:flex-start;overflow-wrap:anywhere;white-space:pre-line}
 .info svg{color:var(--main);margin-top:2px}
+.cap{white-space:pre-line;overflow-wrap:anywhere;font-size:15px;margin:8px 0 12px}.cap.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .sib{margin-top:20px}
 .sib h3{font-size:15px;font-weight:600;margin-bottom:6px}
 .sib button{display:flex;gap:10px;width:100%;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
@@ -212,10 +215,12 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 .auto{border-color:var(--main);background:var(--tint)}
 .src{border:2px dashed var(--line);border-radius:16px;padding:14px;margin-bottom:20px;background:var(--card)}
 .src.over{border-color:var(--main)}
-.src textarea{border:0;padding:6px 2px;min-height:84px;background:none}
+.src textarea{padding:8px 10px;min-height:84px;background:var(--bg);margin-bottom:10px}
 .src .btn{min-height:42px}
-.shot{position:relative;width:74px;flex:none}
-.shot img{width:74px;height:96px;object-fit:cover;border-radius:10px;display:block}
+.shot{position:relative;width:80px;flex:none}.shot[draggable=true]{cursor:grab}.shot.held{opacity:.4}
+.shot .im{position:relative;display:block;width:80px}.shot .pic{width:80px;height:96px}
+.mv{display:flex;justify-content:space-between;margin-top:6px}.mv button{width:38px;height:38px;border-radius:10px;background:var(--tint);color:var(--main);display:flex;align-items:center;justify-content:center}.mv button:disabled{opacity:.3}
+.shot img{width:80px;height:96px;object-fit:cover;border-radius:10px;display:block}
 .shot .rm{position:absolute;top:-10px;inset-inline-start:-10px;width:32px;height:32px;border-radius:50%;background:var(--bad);color:var(--card);display:flex;align-items:center;justify-content:center}
 .shot .rm svg{width:16px;height:16px}
 .shot em{position:absolute;bottom:0;inset-inline:0;background:rgba(0,0,0,.68);color:#fff;font-style:normal;font-size:12px;text-align:center;border-radius:0 0 10px 10px;pointer-events:none}
@@ -237,7 +242,7 @@ summary{cursor:pointer;color:var(--main);font-weight:500;font-size:14px;padding:
 </style>
 </head>
 <body>
-<header class="top"><div class="in"><h1 id="ttl"></h1><button class="ico" id="share" aria-label="مشاركة" hidden></button><button class="ico" id="find" aria-label="بحث وترشيح"></button><button class="ico" id="reload" aria-label="تحديث"></button></div></header>
+<header class="top"><div class="in"><h1 id="ttl"></h1><button class="ico" id="bell" aria-label="التنبيهات" hidden></button><button class="ico" id="share" aria-label="مشاركة" hidden></button><button class="ico" id="find" aria-label="بحث وترشيح"></button><button class="ico" id="reload" aria-label="تحديث"></button></div></header>
 <main id="view"></main>
 <nav class="nav" id="nav" aria-label="الأقسام"></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -547,10 +552,42 @@ window.SHELL = (() => {
     history: { push: s => history.pushState(s, ''), setChangeHandler: f => addEventListener('popstate', f) } };
   window.google = { script: run };
 
+  /* تنبيهات هذا الجهاز. عامل الخدمة لا يصل إلى localStorage، فنترك له الرابط في مخزنه. */
+  const BELL = 'rz.bell', bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const bell = {
+    can: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+    cfg: () => { const c = box.get(localStorage, BELL); return c && c.tag === tag() && bell.can() && Notification.permission === 'granted' ? c : null; },
+    async reg() { const r = await Promise.race([navigator.serviceWorker.ready, new Promise(ok => setTimeout(ok, 10000))]); if (!r) throw new Error('التطبيق لم يكتمل تثبيته بعد. أغلقه وافتحه ثم أعد المحاولة.'); return r; },
+    async on(o) {
+      const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+      if (p !== 'granted') throw new Error(p === 'denied' ? 'التنبيهات ممنوعة لهذا التطبيق. اسمح بها من إعدادات التطبيق أو المتصفح، ثم أعد المحاولة.' : 'لم تسمح بالتنبيهات بعد.');
+      if (!D.vapid) throw new Error('حدّث القائمة أولا، ثم أعد المحاولة.');
+      const pm = (await bell.reg()).pushManager, key = bytes(D.vapid);
+      let s = await pm.getSubscription();
+      const old = s && s.options && s.options.applicationServerKey && new Uint8Array(s.options.applicationServerKey);
+      if (old && old.join() !== key.join()) { await s.unsubscribe(); s = null; }
+      try { s = s || await pm.subscribe({ userVisibleOnly: true, applicationServerKey: key }); } catch (e) { console.warn(e); throw new Error('تعذر تفعيل التنبيهات في هذا المتصفح. تأكد من الاتصال، وأن خدمات Google تعمل في هاتفك.'); }
+      const was = box.get(localStorage, BELL), c = { tag: tag(), ep: s.endpoint, leads: o.leads, only: o.only ? 1 : 0 };
+      await call('push', { ep: c.ep, leads: c.leads, only: c.only });
+      if (was && was.ep !== c.ep && was.tag === c.tag) call('push', { ep: was.ep, off: 1 }).catch(() => {});
+      await (await caches.open('rz-push')).put('link', new Response(JSON.stringify({ id: link.id, key: link.key, ep: c.ep })));
+      box.set(localStorage, BELL, c);
+    },
+    async off() {
+      const c = box.get(localStorage, BELL), s = await (await bell.reg()).pushManager.getSubscription();
+      if (c) await call('push', { ep: c.ep, off: 1 });
+      if (s) await s.unsubscribe();
+      localStorage.removeItem(BELL); await caches.delete('rz-push');
+    },
+    async test() { await call('pushTest', { ep: bell.cfg().ep }); },
+    /* قد يغيّر المتصفح عنوان الجهاز، فنعيد تسجيله بصمت */
+    async sync() { const c = bell.cfg(); if (!c) return; const s = await (await bell.reg()).pushManager.getSubscription(); if (!s || s.endpoint !== c.ep) await bell.on(c); },
+  };
+
   const me = {
-    key: link ? link.key : '', first: last() || { role: '', name: '', events: [], pages: [], people: [] }, install: null,
+    key: link ? link.key : '', first: last() || { role: '', name: '', events: [], pages: [], people: [] }, install: null, bell,
     keep(d) { box.set(localStorage, LAST, { tag: tag(), d }); },
-    rekey(k) { link = { id: link.id, key: k }; box.set(localStorage, LINK, link); },
+    rekey(k) { const c = bell.cfg(); link = { id: link.id, key: k }; box.set(localStorage, LINK, link); if (c) bell.on(c).catch(e => console.warn(e)); },
     async doInstall() { const p = me.install; if (!p) return; p.prompt(); await p.userChoice; me.install = null; render(); },
     start() {
       document.querySelector('.top').hidden = !link;
@@ -563,12 +600,16 @@ window.SHELL = (() => {
   async function load() {
     try { take(await call('state', { app: visit ? '' : HERE })); }
     catch (e) {
-      if (/^هذه الصفحة خاصة/.test(e.message)) { localStorage.removeItem(LAST); return connect('هذا الرابط أُلغي أو تغيّر. اطلب رابطا جديدا وألصقه هنا.'); }
+      if (/^هذه الصفحة خاصة/.test(e.message)) { localStorage.removeItem(LAST); disk.wipe(); return connect('هذا الرابط أُلغي أو تغيّر. اطلب رابطا جديدا وألصقه هنا.'); }
       if (last()) toast(e.message + ' تظهر آخر نسخة محفوظة.');
       else return $('view').replaceChildren(h('div', { class: 'empty' }, h('p', {}, e.message), h('button', { type: 'button', class: 'btn', onclick: () => location.reload() }, 'إعادة المحاولة')));
     }
+    if (q.has('e')) { const id = q.get('e'); q.delete('e'); history.replaceState(null, '', HERE); show(id); }
+    bell.sync().catch(e => console.warn(e));
     shared();
   }
+  /* فتح النشاط من التنبيه */
+  function show(id) { if (id && !stack.length) openEvent(id); }
   function connect(why) {
     document.querySelector('.top').hidden = true; $('nav').replaceChildren();
     const i = h('input', { dir: 'ltr', type: 'url', placeholder: 'https://', 'aria-label': 'رابطك الخاص' }), err = h('p', { class: 'err', role: 'alert' }, why);
@@ -594,7 +635,10 @@ window.SHELL = (() => {
   }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); me.install = e; if (link && D.role && !stack.length) render(); });
   addEventListener('hashchange', () => { if (parse(location.hash)) location.reload(); });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && 'open' in e.data) call('state').then(take, () => {}).then(() => show(e.data.open)); });
+  }
   return me;
 })();
 </script>
@@ -602,10 +646,11 @@ window.SHELL = (() => {
 "use strict";
 let D = SHELL.first;
 let KEY = SHELL.key;
-const S = { tab: 'list', type: '', aud: '', q: '', find: false, month: '', day: '', all: false, thumbs: {}, mine: 'going', logos: {}, seen: {} };
+const S = { tab: 'list', type: '', aud: '', q: '', find: false, hid: false, month: '', day: '', all: false, thumbs: {}, mine: 'going', logos: {}, seen: {} };
 try { S.seen = JSON.parse(localStorage.getItem('rz.seen')) || {}; } catch (e) { /* الذاكرة ممنوعة */ }
 const HUE = { 'محاضرة': 195, 'ندوة': 262, 'ندوة عرس': 335, 'دورة': 150, 'معرض': 38, 'حفل': 12, 'مسابقة': 80, 'لقاء': 222, 'ملتقى': 285, 'ورشة': 172, 'درس': 205, 'أمسية': 245, 'رحلة': 100, 'حملة تطوعية': 130, 'اجتماع': 215, 'دعوة': 320, 'جنازة': 200, 'أخرى': 200 };
 const ICON = {
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', hide: '<path d="M4 4l16 16M9.900 5.700A9.600 9.600 0 0 1 12 5.500c5 0 8.300 4 9.500 6.500a13 13 0 0 1-2.700 3.700M6.300 7.500A13.500 13.500 0 0 0 2.500 12c1.200 2.500 4.500 6.500 9.500 6.500a9.600 9.600 0 0 0 4.200-1M10 10a2.800 2.800 0 0 0 4 4"/>', eye: '<path d="M2.500 12C3.700 9.500 7 5.500 12 5.500s8.300 4 9.500 6.500c-1.200 2.500-4.500 6.500-9.500 6.500S3.700 14.500 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>', ban: '<circle cx="12" cy="12" r="8.500"/><path d="m6 6 12 12"/>', notme: '<circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 12-5M16.500 16.500l4.500 4.500M21 16.500 16.500 21"/>',
   mine: '<path d="M6 3.500h12V21l-6-4-6 4z"/><path d="m9 10 2.200 2.200L15.200 8"/>', star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>', more: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>',
   live: '<circle cx="12" cy="12" r="2.500"/><path d="M7.500 7.500a6.400 6.400 0 0 0 0 9M16.500 7.500a6.400 6.400 0 0 1 0 9M4.600 4.600a10.500 10.500 0 0 0 0 14.800M19.400 4.600a10.500 10.500 0 0 1 0 14.800"/>',
   share: '<circle cx="18" cy="5" r="2.800"/><circle cx="6" cy="12" r="2.800"/><circle cx="18" cy="19" r="2.800"/><path d="m8.500 10.600 7-4.200M8.500 13.400l7 4.200"/>',
@@ -652,7 +697,7 @@ function call(action, arg) {
   });
 }
 let loadedAt = Date.now();
-function take(d) { const same = D.role === d.role; D = d; loadedAt = Date.now(); if (window.SHELL) SHELL.keep(d); if (!same) frame(); render(); }
+function take(d) { const same = D.role === d.role; D = d; loadedAt = Date.now(); if (window.SHELL) SHELL.keep(d); if (!same) frame(); render(); setTimeout(warm, 1500); }
 const today = () => isoOf_(Date.now());
 const dayAr = iso => DAYS[dow_(iso)] + ' ' + Number(iso.slice(8)) + ' ' + MONTHS[+iso.slice(5, 7) - 1];
 const hours = r => r.start ? (r.end ? r.start + ' إلى ' + r.end : r.start) : 'طوال اليوم';
@@ -669,7 +714,7 @@ function until(r) {
   return d === 1 ? 'غدا' : 'بعد ' + some(d, '', 'يومين', 'أيام', 'يوما');
 }
 function overlap(a, b) { const x = span_(a), y = span_(b); return a.date === b.date && !x.allDay && !y.allDay && x.start < y.end && y.start < x.end; }
-function match(r) { const q = fold_(S.q); return (!S.type || r.type === S.type) && audOk(r) && (!q || fold_([r.title, r.program, r.speaker, r.place, r.city, r.organizer, r.audience, r.notes, dayAr(r.date)].join(' ')).includes(q)); }
+function match(r) { const q = fold_(S.q); return (!S.type || r.type === S.type) && audOk(r) && (!q || fold_([r.title, r.program, r.speaker, r.place, r.city, r.organizer, r.audience, r.notes, r.caption, dayAr(r.date)].join(' ')).includes(q)); }
 
 /* إعلان بلا فئة محددة يناسب الجنسين معا */
 function audOk(r) { if (!S.aud) return true; const l = audList_(r.audience), other = { 'ذكور': 'إناث', 'إناث': 'ذكور' }[S.aud]; return l.includes(S.aud) || (!!other && !l.includes(other)); }
@@ -679,19 +724,21 @@ const isUrl = v => /^https?:\/\//i.test(v || '');
 
 /* ───── المتابعة: علامة كل شخص على مواعيده ───── */
 const begun = r => span_(r).start <= Date.now();
-const MY = { interested: ['star', 'مهتم'], going: ['cal', 'سأحضره'], went: ['ok', 'حضرته'], missed: ['x', 'لم أحضره'] };
+const MY = { interested: ['star', 'مهتم'], going: ['cal', 'سأحضره'], went: ['ok', 'حضرته'], missed: ['x', 'لم أحضره'], no: ['ban', 'غير مهتم'], notme: ['notme', 'غير موجّه إليّ'] };
+/* ما أخفيته لا يظهر، وما لن تحضره لا يُحسب تعارضا ولا يتصدر الشاشة */
+const shown = r => !r.hid, wanted = r => shown(r) && !['missed', 'no', 'notme'].includes(r.my);
 const myName = (k, r) => k === 'missed' && !begun(r) ? 'لن أحضره' : MY[k][1];
 let markLine = Promise.resolve();
 function mark(ids, patch) {
-  const hit = D.events.filter(r => ids.includes(r.id)), was = hit.map(r => [r, r.my, r.reg]), show = () => { if (window.SHELL) SHELL.keep(D); render(); };
+  const hit = D.events.filter(r => ids.includes(r.id)), was = hit.map(r => [r, { my: r.my, reg: r.reg, hid: r.hid }]), show = () => { if (window.SHELL) SHELL.keep(D); render(); };
   hit.forEach(r => Object.assign(r, patch)); show();
-  markLine = markLine.then(() => call('track', Object.assign({ ids }, patch))).catch(e => { was.forEach(([r, my, reg]) => Object.assign(r, { my, reg })); show(); toast('لم تُحفظ العلامة. ' + e.message); });
+  markLine = markLine.then(() => call('track', Object.assign({ ids }, patch))).catch(e => { was.forEach(([r, o]) => Object.assign(r, o)); show(); toast('لم تُحفظ العلامة. ' + e.message); });
   return markLine;
 }
 const group = r => D.events.filter(x => x.id === r.id || (r.group && x.group === r.group));
 function badges(r) {
   const b = (cls, icon, t) => h('span', { class: cls }, ic(icon), t);
-  return [r.audience && b('mk', 'people', r.audience), r.form && (r.reg ? b('mk', 'ok', 'تم التسجيل') : isUp(r) && b('clash', 'form', 'يحتاج تسجيلا')), r.live && b('mk live', 'live', 'بث مباشر'), r.my && b('mk ' + (r.my === 'missed' ? 'off' : 'on'), MY[r.my][0], myName(r.my, r))];
+  return [r.audience && b('mk', 'people', r.audience), r.form && (r.reg ? b('mk', 'ok', 'تم التسجيل') : isUp(r) && b('clash', 'form', 'يحتاج تسجيلا')), r.live && b('mk live', 'live', 'بث مباشر'), r.my && b('mk ' + (wanted({ my: r.my }) ? 'on' : 'off'), MY[r.my][0], myName(r.my, r)), r.hid && b('mk off', 'hide', 'مخفي')];
 }
 
 /* ───── الصور المصغرة ───── */
@@ -701,21 +748,48 @@ function pic(r) {
   if (id) el.dataset.photo = id;
   return ids.length > 1 ? h('span', { class: 'many' }, el, h('b', {}, String(ids.length), h('span', { class: 'sr' }, ' صور'))) : el;
 }
+/* مخزن الصور في هذا الجهاز، فلا تُطلب الصورة من Google إلا مرة واحدة. إن منعه المتصفح عملت الصفحة دونه. */
+const disk = (() => {
+  let db;
+  const open = () => db = db || new Promise(ok => {
+    setTimeout(() => ok(null), 2000);
+    try { const r = indexedDB.open('rz-pics', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); }
+  });
+  const run = async (mode, fn) => {
+    const d = await open(); if (!d) return null;
+    return new Promise(ok => { try { const t = d.transaction('p', mode), r = fn(t.objectStore('p')); t.oncomplete = () => ok(r ? r.result : null); t.onerror = t.onabort = () => ok(null); } catch (e) { ok(null); } });
+  };
+  return { get: k => run('readonly', s => s.get(k)), has: k => run('readonly', s => s.count(k)), keys: () => run('readonly', s => s.getAllKeys()), put: (k, v) => run('readwrite', s => s.put(v, k)), del: ks => run('readwrite', s => { ks.forEach(k => s.delete(k)); }), wipe: () => run('readwrite', s => { s.clear(); }) };
+})();
 let thumbBusy = false;
 async function needThumbs(ids) {
   ids = [...new Set(ids)].filter(id => id && !(id in S.thumbs));
+  await Promise.all(ids.map(async id => { const d = await disk.get('t:' + id); if (d) S.thumbs[id] = d; }));
+  ids = ids.filter(id => !(id in S.thumbs));
   if (!ids.length) return;
+  paintThumbs();
   const got = await call('thumbs', { ids });
-  ids.forEach(id => { S.thumbs[id] = got[id] || ''; });
+  ids.forEach(id => { S.thumbs[id] = got[id] || ''; if (got[id]) disk.put('t:' + id, got[id]); });
 }
+function paintThumbs() { document.querySelectorAll('span.pic[data-photo]').forEach(e => { const src = S.thumbs[e.dataset.photo]; if (src) e.replaceWith(h('img', { class: 'pic', src, alt: '', 'data-photo': e.dataset.photo })); }); }
 async function loadThumbs() {
   if (thumbBusy) return;
   thumbBusy = true;
-  try {
-    await needThumbs([...document.querySelectorAll('[data-photo]')].map(e => e.dataset.photo));
-    document.querySelectorAll('span.pic[data-photo]').forEach(e => { const src = S.thumbs[e.dataset.photo]; if (src) e.replaceWith(h('img', { class: 'pic', src, alt: '', 'data-photo': e.dataset.photo })); });
-  } catch (e) { /* الصور المصغرة ليست ضرورية */ }
+  const need = () => [...document.querySelectorAll('span.pic[data-photo]')].map(e => e.dataset.photo).filter(id => !(id in S.thumbs));
+  try { do { await needThumbs(need()); paintThumbs(); } while (need().length); } catch (e) { /* الصور المصغرة ليست ضرورية */ }
   thumbBusy = false;
+}
+/* نجلب صور النشاطات القادمة بهدوء قبل أن تُفتح، ونحذف من الجهاز صور ما حُذف */
+let warming = false;
+async function warm() {
+  if (warming || !D.events.length || (navigator.connection && navigator.connection.saveData)) return;
+  warming = true;
+  try {
+    const all = new Set(D.events.flatMap(photos)), old = (await disk.keys() || []).filter(k => !all.has(k.slice(2)));
+    if (old.length) disk.del(old);
+    for (const id of [...new Set(D.events.filter(r => isUp(r) && shown(r)).sort(byTime).flatMap(photos))].slice(0, 30)) if (await disk.has('f:' + id) === 0) await big(id);
+  } catch (e) { /* تحسين فقط */ }
+  warming = false;
 }
 
 /* ───── الهيكل ───── */
@@ -725,6 +799,7 @@ function frame() {
   document.body.classList.toggle('guest', !canEdit()); document.body.classList.toggle('open', isOpen());
   if (isOpen() && PRIVATE.includes(S.tab)) S.tab = 'list';
   $('nav').replaceChildren(...(canEdit() ? [h('button', { type: 'button', class: 'add', onclick: () => openForm() }, ic('plus'), h('span', {}, 'أضف إعلانا'))] : []), ...TABS.filter(t => !isOpen() || !PRIVATE.includes(t[0])).map(b));
+  $('bell').replaceChildren(ic('bell')); $('bell').hidden = isOpen(); $('bell').onclick = openBell;
   $('share').replaceChildren(ic('share')); $('share').hidden = !isOwner(); $('share').onclick = openShare;
   $('find').replaceChildren(ic('find')); $('reload').replaceChildren(ic('reload'));
   $('find').onclick = () => { S.find = !S.find; if (!S.find) S.q = S.aud = ''; if (S.tab !== 'table') S.tab = 'list'; render(); if (S.find) document.querySelector('.search').focus(); };
@@ -747,7 +822,7 @@ function render() {
   loadThumbs();
 }
 function filters() {
-  const types = TYPES.filter(t => D.events.some(r => r.type === t && (isUp(r) || S.tab === 'table')));
+  const types = TYPES.filter(t => D.events.some(r => r.type === t && (S.hid || shown(r)) && (isUp(r) || S.tab === 'table')));
   if (S.type && !types.includes(S.type)) S.type = '';
   const chip = (t, name) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.type === t), onclick: () => { S.type = t; render(); } }, name);
   const out = [];
@@ -761,15 +836,18 @@ function filters() {
 
 /* ───── القادمة ───── */
 function card(r, pool) {
-  const clash = isUp(r) && pool.some(o => o.id !== r.id && overlap(o, r));
-  return h('button', { type: 'button', class: 'card' + (isUp(r) ? '' : ' past'), onclick: () => openEvent(r.id) }, r.photo && pic(r), h('div', { class: 'grow' },
+  const clash = isUp(r) && wanted(r) && pool.some(o => o.id !== r.id && wanted(o) && overlap(o, r));
+  return h('button', { type: 'button', class: 'card' + (isUp(r) ? '' : ' past') + (r.hid ? ' gone' : ''), onclick: () => openEvent(r.id) }, r.photo && pic(r), h('div', { class: 'grow' },
     h('div', { class: 'tags' }, h('span', { class: 'tag', hue: r.type }, r.type), clash && h('span', { class: 'clash' }, ic('warn'), 'تعارض'), badges(r)),
     h('h3', {}, r.title), h('p', {}, hours(r)), r.speaker && h('p', {}, r.speaker), r.place && h('p', {}, r.place), r.by && r.by !== D.name && h('p', { class: 'sm' }, 'أضافه: ' + r.by)));
 }
+/* زر يظهر فقط عندما يكون هناك ما أخفيته */
+function hidButton(n) { return n ? h('button', { type: 'button', class: 'btn', 'aria-pressed': String(S.hid), onclick: () => { S.hid = !S.hid; render(); } }, ic(S.hid ? 'hide' : 'eye'), S.hid ? 'إعادة إخفاء ما أخفيته' : 'إظهار المخفية (' + n + ')') : ''; }
 function listView() {
-  const up = D.events.filter(isUp).sort(byTime), list = up.filter(match), out = [];
-  if (up.length && !S.q && !S.type && !S.find) {
-    const n = up[0];
+  const every = D.events.filter(isUp).sort(byTime), gone = every.filter(r => r.hid).length, out = [];
+  if (!gone) S.hid = false;
+  const up = S.hid ? every : every.filter(shown), list = up.filter(match), n = up.find(wanted);
+  if (n && !S.q && !S.type && !S.find) {
     out.push(h('button', { type: 'button', class: 'next', onclick: () => openEvent(n.id) }, n.photo && pic(n), h('div', { class: 'grow' },
       h('div', { class: 'in', id: 'count' }, until(n)), h('h2', {}, n.title), h('p', {}, dayAr(n.date) + '، ' + hours(n)), n.place && h('p', {}, n.place))));
   }
@@ -777,15 +855,16 @@ function listView() {
   if (!S.find && ((up.length && !isOpen()) || inst)) out.push(h('div', { class: 'tools' }, inst && h('button', { type: 'button', class: 'btn go', onclick: () => SHELL.doInstall() }, ic('down'), 'ثبّت التطبيق'), up.length && !isOpen() && h('button', { type: 'button', class: 'btn', onclick: openWeek }, ic('img'), 'ملخص الأسبوع كصورة')));
   out.push(...filters());
   if (!list.length) {
-    out.push(h('div', { class: 'empty' }, h('p', {}, up.length ? 'لا يوجد نشاط يطابق بحثك.' : 'لا يوجد نشاط قادم.'), !up.length && canEdit() && h('button', { class: 'btn go', onclick: () => openForm() }, ic('plus'), 'أضف إعلانا')));
+    out.push(h('div', { class: 'empty' }, h('p', {}, up.length ? 'لا يوجد نشاط يطابق بحثك.' : 'لا يوجد نشاط قادم.'), !up.length && canEdit() && h('button', { class: 'btn go', onclick: () => openForm() }, ic('plus'), 'أضف إعلانا')), h('div', { class: 'row', style: 'justify-content:center' }, hidButton(gone)));
     return out;
   }
   const days = [...new Set(list.map(r => r.date))];
   days.forEach(d => {
-    const near = diffDays_(d, today());
-    out.push(h('section', { class: 'day' }, h('div', { class: 'date' + (near <= 0 ? ' now' : '') }, h('span', {}, near === 0 ? 'اليوم' : near === 1 ? 'غدا' : DAYS[dow_(d)]), h('b', {}, String(+d.slice(8))), h('span', {}, MONTHS[+d.slice(5, 7) - 1])),
-      h('div', { class: 'cards' }, list.filter(r => r.date === d).map(r => card(r, up)))));
+    const near = diffDays_(d, today()), of = list.filter(r => r.date === d);
+    out.push(h('section', { class: 'day' }, h('h2', { class: 'dayh' + (near <= 0 ? ' now' : '') }, h('b', {}, String(+d.slice(8))), h('span', { class: 'grow' }, DAYS[dow_(d)], h('i', {}, MONTHS[+d.slice(5, 7) - 1])), h('small', {}, near <= 0 ? 'اليوم' : near === 1 ? 'غدا' : 'بعد ' + some(near, '', 'يومين', 'أيام', 'يوما'), of.length > 1 && [h('br'), countAr_(of.length)])),
+      h('div', { class: 'cards' }, of.map(r => card(r, up)))));
   });
+  out.push(h('div', { class: 'row', style: 'justify-content:center' }, hidButton(gone)));
   return out;
 }
 
@@ -796,13 +875,13 @@ function calView() {
   const cells = DAYS.map(d => h('i', {}, d.replace(/^ال/, '')));
   for (let i = 0; i < dow_(first); i++) cells.push(h('span', { class: 'cell off' }));
   for (let i = 1; i <= n; i++) {
-    const d = S.month + '-' + two_(i), ev = D.events.filter(r => r.date === d).sort(byTime);
+    const d = S.month + '-' + two_(i), ev = D.events.filter(r => r.date === d && shown(r)).sort(byTime);
     cells.push(h('button', { type: 'button', class: 'cell' + (d === today() ? ' now' : ''), 'aria-pressed': String(d === S.day), 'aria-label': dayAr(d) + (ev.length ? '، ' + countAr_(ev.length) : ''), onclick: () => { S.day = d; render(); } },
       h('span', { class: 'n' }, String(i)), h('span', { class: 'dots' }, ev.slice(0, 4).map(r => h('s', { hue: r.type }))),
       ev.slice(0, ev.length > 3 ? 2 : 3).map(r => h('span', { class: 'ev', hue: r.type }, r.title)), ev.length > 3 && h('span', { class: 'ev', hue: 'أخرى' }, 'و' + some(ev.length - 2, '', 'اثنان آخران', 'أخرى', 'أخرى'))));
   }
   while (cells.length % 7) cells.push(h('span', { class: 'cell off' }));
-  const list = D.events.filter(r => r.date === S.day).sort(byTime);
+  const list = D.events.filter(r => r.date === S.day && shown(r)).sort(byTime);
   return [
     h('div', { class: 'mh' }, h('button', { class: 'ico', 'aria-label': 'الشهر السابق', onclick: () => move(-1) }, ic('prev')), h('h2', {}, MONTHS[m - 1] + ' ' + y), h('button', { class: 'ico', 'aria-label': 'الشهر التالي', onclick: () => move(1) }, ic('next'))),
     h('div', { class: 'cal' }, cells),
@@ -813,10 +892,11 @@ function calView() {
 
 /* ───── الجدول ───── */
 function tableView() {
-  const list = D.events.filter(r => (S.all || isUp(r)) && match(r)).sort(byTime);
+  const inTime = D.events.filter(r => S.all || isUp(r)), gone = inTime.filter(r => r.hid).length; if (!gone) S.hid = false;
+  const list = inTime.filter(r => (S.hid || shown(r)) && match(r)).sort(byTime);
   const chip = (v, name) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.all === v), onclick: () => { S.all = v; render(); } }, name);
   return [
-    h('div', { class: 'row', style: 'margin-bottom:10px;flex-wrap:wrap' }, chip(false, 'القادمة'), chip(true, 'كل المواعيد'), h('span', { class: 'soft sm grow', style: 'white-space:nowrap' }, list.length ? countAr_(list.length) : ''), D.sheet && h('a', { class: 'sm', href: D.sheet, rel: 'noopener' }, 'فتح جدول Google')),
+    h('div', { class: 'row', style: 'margin-bottom:10px;flex-wrap:wrap' }, chip(false, 'القادمة'), chip(true, 'كل المواعيد'), gone > 0 && h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.hid), onclick: () => { S.hid = !S.hid; render(); } }, 'مع المخفية (' + gone + ')'), h('span', { class: 'soft sm grow', style: 'white-space:nowrap' }, list.length ? countAr_(list.length) : ''), D.sheet && h('a', { class: 'sm', href: D.sheet, rel: 'noopener' }, 'فتح جدول Google')),
     ...filters(),
     list.length ? h('div', { class: 'tw', tabindex: 0, role: 'region', 'aria-label': 'جدول النشاطات' }, h('table', {}, h('thead', {}, h('tr', {}, ['اليوم', 'الوقت', 'النشاط', 'النوع', 'المتحدث', 'المكان', 'الفئة', 'المنظّم', !isOpen() && 'أضافه'].filter(Boolean).map(x => h('th', { scope: 'col' }, x)))),
       h('tbody', {}, list.map(r => h('tr', { class: isUp(r) ? null : 'past' }, h('td', { class: 'nw' }, dayAr(r.date)), h('td', { class: 'nw' }, hours(r)), h('td', {}, h('button', { onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'tags' }, badges(r).slice(1))), h('td', { class: 'nw' }, h('span', { class: 'tag', hue: r.type }, r.type)), h('td', {}, r.speaker), h('td', {}, r.place), h('td', {}, r.audience), h('td', {}, r.organizer), !isOpen() && h('td', { class: 'nw' }, r.by))))))
@@ -826,10 +906,11 @@ function tableView() {
 
 /* ───── متابعتي ───── */
 function mineView() {
-  const all = D.events.slice().sort(byTime), up = all.filter(isUp), past = all.filter(r => !isUp(r)).reverse(), once = l => l.filter((r, i, a) => !r.group || a.findIndex(x => x.group === r.group) === i);
+  const all = D.events.filter(shown).sort(byTime), up = all.filter(isUp), past = all.filter(r => !isUp(r)).reverse(), once = l => l.filter((r, i, a) => !r.group || a.findIndex(x => x.group === r.group) === i);
   const sets = {
-    going: ['سأحضرها', up.filter(r => r.my === 'going')], interested: ['مهتم بها', up.filter(r => r.my === 'interested')], reg: ['تنتظر تسجيلي', once(up.filter(r => r.form && !r.reg && r.my !== 'missed'))],
+    going: ['سأحضرها', up.filter(r => r.my === 'going')], interested: ['مهتم بها', up.filter(r => r.my === 'interested')], reg: ['تنتظر تسجيلي', once(up.filter(r => r.form && !r.reg && wanted(r)))],
     went: ['حضرتها', all.filter(r => r.my === 'went').reverse()], missed: ['لم أحضرها', all.filter(r => begun(r) && r.my === 'missed').reverse()], open: ['انتهت بلا علامة', past.filter(r => !r.my)],
+    no: ['غير مهتم بها', all.filter(r => r.my === 'no')], notme: ['غير موجّهة إليّ', all.filter(r => r.my === 'notme')], hid: ['مخفية', D.events.filter(r => r.hid).sort(byTime)],
   };
   const out = [h('div', { class: 'tiles' }, Object.keys(sets).map(k => h('button', { type: 'button', class: 'tile', 'aria-pressed': String(S.mine === k), onclick: () => { S.mine = k; render(); } }, h('b', {}, String(sets[k][1].length)), sets[k][0])))];
   const title = r => h('div', { class: 'grow' }, h('button', { type: 'button', onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'soft sm' }, dayAr(r.date) + '، ' + hours(r)));
@@ -839,7 +920,7 @@ function mineView() {
     sure.slice(0, 5).map(r => h('div', { class: 'todo' }, title(r), h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn go', onclick: () => mark([r.id], { my: 'went' }) }, 'حضرته'), h('button', { type: 'button', class: 'btn', onclick: () => mark([r.id], { my: 'missed' }) }, 'لم أحضره'))))));
   const [name, list] = sets[S.mine], went = sets.went[1], n = went.length + sets.missed[1].length;
   out.push(h('h2', { class: 'sel' }, name), list.length ? h('div', { class: 'cards' }, list.map(r => h('div', {}, h('p', { class: 'soft sm', style: 'margin:0 4px 3px' }, dayAr(r.date) + (r.date.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + r.date.slice(0, 4))), card(r, up))))
-    : h('p', { class: 'soft' }, { reg: 'لا يوجد نشاط ينتظر تسجيلك.', open: 'علّمت كل ما انتهى.', went: 'بعد انتهاء أي نشاط افتحه وعلّم «حضرته».', missed: 'لا شيء هنا.' }[S.mine] || 'افتح أي نشاط قادم وعلّمه، فيظهر هنا.'));
+    : h('p', { class: 'soft' }, { reg: 'لا يوجد نشاط ينتظر تسجيلك.', open: 'علّمت كل ما انتهى.', went: 'بعد انتهاء أي نشاط افتحه وعلّم «حضرته».', missed: 'لا شيء هنا.', no: 'لا شيء هنا.', notme: 'لا شيء هنا.', hid: 'لم تُخفِ شيئا. لإخفاء إعلان افتحه واضغط «إخفاء».' }[S.mine] || 'افتح أي نشاط قادم وعلّمه، فيظهر هنا.'));
   if (n) {
     const by = TYPES.map(t => [t, went.filter(r => r.type === t).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), top = by.length ? by[0][1] : 1, pct = Math.round(went.length / n * 100);
     out.push(h('section', { class: 'box', style: 'margin-top:26px' }, h('h2', {}, 'حضرت ' + went.length + ' من ' + n), h('div', { class: 'meter' }, h('i', { style: 'width:' + pct + '%' })), h('p', { class: 'soft sm' }, pct + '% من النشاطات التي علّمتها.'),
@@ -962,17 +1043,19 @@ async function weekSheets(list, from, to) {
     m.font = font(400, 27); const lines = [r.speaker, [r.place, r.city].filter(Boolean).join('، '), [r.audience, r.form && 'يحتاج تسجيلا', r.live && 'بث مباشر'].filter(Boolean).join('، ')].filter(Boolean).map(t => cutText(m, t, room)), th = 28 + 46 + title.length * 50 + lines.length * 40 + 24;
     return { r, title, lines, pic, th, h: Math.max(th, pic ? PH + 36 : 0) };
   });
+  const SEP = 22, gap = (set, i) => i && set[i].r.date !== set[i - 1].r.date ? SEP : 0; /* خط يفصل بين يومين */
   const sheets = [[]]; let y = TOP;
-  cards.forEach(c => { const cur = sheets[sheets.length - 1]; if (cur.length && y + c.h > MAX - FOOT) { sheets.push([c]); y = TOP + c.h + 18; } else { cur.push(c); y += c.h + 18; } });
+  cards.forEach(c => { const cur = sheets[sheets.length - 1], g = cur.length && cur[cur.length - 1].r.date !== c.r.date ? SEP : 0; if (cur.length && y + g + c.h > MAX - FOOT) { sheets.push([c]); y = TOP + c.h + 18; } else { cur.push(c); y += g + c.h + 18; } });
   return sheets.map((set, n) => {
-    const H = sheets.length > 1 ? MAX : Math.max(1080, Math.min(MAX, TOP + set.reduce((a, c) => a + c.h + 18, 0) + FOOT)), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const H = sheets.length > 1 ? MAX : Math.max(1080, Math.min(MAX, TOP + set.reduce((a, c, i) => a + gap(set, i) + c.h + 18, 0) + FOOT)), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d'), box = (l, t, w, hh, r, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(l, t, w, hh, r); x.fill(); };
     const say = (t, right, base, f, c, al) => { x.font = f; x.fillStyle = c; x.textAlign = al || 'right'; x.fillText(t, right, base); };
     x.direction = 'rtl'; x.fillStyle = '#edf2f3'; x.fillRect(0, 0, W, H); x.fillStyle = '#0f5c6e'; x.fillRect(0, 0, W, TOP - 40);
     say('نشاطات الأسبوع', W - M, 100, font(600, 62), '#fff'); say(rangeAr(from, to), W - M, 162, font(400, 33), '#d5e8ec');
     if (mark) { box(M - 4, 42, 128, 128, 32, '#fff'); x.drawImage(mark, M + 4, 50, 112, 112); }
     let t = TOP, last = '';
-    set.forEach(c => {
+    set.forEach((c, i) => {
+      if (gap(set, i)) { box(M, t + SEP / 2 - 11, W - 2 * M, 5, 2, '#0f5c6e'); t += SEP; }
       const { r } = c, cx = W - M - DAY / 2 + 14, R = W - M - DAY - 30;
       if (r.date !== last) { say(DAYS[dow_(r.date)], cx, t + 34, font(500, 28), '#4f6871', 'center'); say(String(+r.date.slice(8)), cx, t + 100, font(600, 66), '#0f5c6e', 'center'); say(MONTHS[+r.date.slice(5, 7) - 1], cx, t + 138, font(400, 26), '#4f6871', 'center'); last = r.date; }
       box(M, t, W - 2 * M - DAY, c.h, 24, '#fff'); box(W - M - DAY - 10, t + 24, 10, c.h - 48, 5, tone(r.type, 50, 42));
@@ -1052,7 +1135,7 @@ function openEvent(id) {
   if (!r) return;
   const dlg = h('dialog', { 'aria-label': r.title }), up = isUp(r);
   const sib = D.events.filter(x => r.group && x.group === r.group && x.id !== r.id).sort(byTime);
-  const busy = up ? D.events.filter(x => x.id !== r.id && overlap(x, r)) : [];
+  const busy = up && wanted(r) ? D.events.filter(x => x.id !== r.id && wanted(x) && overlap(x, r)) : [];
   const line = (icon, v) => v && h('div', {}, ic(icon), h('span', { class: 'grow' }, v));
   const body = h('div', { class: 'db' });
   const ids = photos(r);
@@ -1062,7 +1145,8 @@ function openEvent(id) {
   body.append(h('div', { class: 'info' }, line('cal', dayAr(r.date) + ' ' + r.date.slice(0, 4) + (up ? '، ' + until(r) : '، انتهى')), line('clock', hours(r)), line('mic', r.speaker), line('pin', [r.place, r.city].filter(Boolean).join('، ')),
     line('book', r.program), line('org', r.organizer), line('people', r.audience), r.form && line('form', ['يحتاج تسجيلا مسبقا', isUrl(r.form) && ['، ', h('a', { href: r.form, rel: 'noopener' }, 'فتح الاستمارة')]].filter(Boolean)), line(r.form ? 'info' : 'form', tel(r.registration)), r.live && line('live', ['فيه بث مباشر', isUrl(r.live) && ['، ', h('a', { href: r.live, rel: 'noopener' }, 'فتح البث')]].filter(Boolean)), line('info', tel(r.notes)), line('user', r.by && 'أضافه: ' + r.by), r.priv && line('people', 'مخفي عن الصفحة العامة وصورة الأسبوع'), /^https?:/i.test(r.link) && line('link', h('a', { href: r.link, rel: 'noopener' }, 'فتح الإعلان الأصلي')),
     up && !isOwner() && line('plus', h('a', { href: gcal(r), rel: 'noopener' }, 'أضفه إلى تقويمي'))));
-  if (!isOpen()) body.append(follow(r, sib));
+  if (r.caption) body.append(captionBox(r.caption));
+  if (!isOpen()) body.append(follow(r, sib, dlg));
   if (sib.length) body.append(h('div', { class: 'sib' }, h('h3', {}, 'باقي أيام هذا الإعلان'), sib.map(x => h('button', { type: 'button', onclick: () => { close(dlg, true); openEvent(x.id); } }, h('span', { class: 'soft', style: 'flex:none;width:130px' }, dayAr(x.date)), h('span', { class: 'grow' }, x.title)))));
   const del = ids => async () => { take(await call('remove', { ids })); close(dlg, true); toast('حُذف من الجدول والتقويم.'); };
   const live = sib.concat(r).filter(isUp).sort(byTime);
@@ -1072,15 +1156,22 @@ function openEvent(id) {
     h('button', { type: 'button', class: 'btn bad', onclick: () => ask(sib.length ? 'ماذا تريد أن تحذف؟' : 'حذف «' + r.title + '» من الجدول والتقويم؟', sib.length ? [['يوم ' + dayAr(r.date) + ' فقط', 'bad', del([r.id])], ['كل أيام الإعلان (' + (sib.length + 1) + ')', 'bad', del(sib.concat(r).map(x => x.id))]] : [['حذف', 'bad', del([r.id])]]) }, 'حذف')));
   open(dlg);
 }
-/* علامة الشخص على الموعد. التسجيل يشمل كل أيام الإعلان، والحضور لكل يوم وحده. */
-function follow(r, sib) {
+function captionBox(t) {
+  const p = h('p', { class: 'cap cut' }, t), long = t.length > 220 || t.split('\n').length > 4;
+  const more = long && h('button', { type: 'button', class: 'btn', onclick: () => { more.textContent = p.classList.toggle('cut') ? 'عرض النص كاملا' : 'طيّ النص'; } }, 'عرض النص كاملا');
+  if (!long) p.classList.remove('cut');
+  return h('div', { class: 'box' }, h('h3', {}, 'نص المنشور'), p, h('div', { class: 'row', style: 'flex-wrap:wrap' }, more, h('button', { type: 'button', class: 'btn', onclick: () => copy(t, 'نُسخ النص.') }, 'نسخ النص')));
+}
+/* علامة الشخص على الموعد. التسجيل والإخفاء يشملان كل أيام الإعلان، والحضور لكل يوم وحده. */
+function follow(r, sib, dlg) {
   const box = h('div', { class: 'box' });
   const draw = () => {
     const now = begun(r), rest = sib.filter(x => begun(x) === now && x.my !== r.my), set = (ids, p) => { mark(ids, p).then(() => { if (box.isConnected) draw(); }); draw(); };
     const sw = r.form && h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!r.reg), style: 'margin-top:14px', onclick: () => set(sib.concat(r).map(x => x.id), { reg: r.reg ? '' : '1' }) }, h('span', { class: 'grow' }, r.reg ? 'تم التسجيل' : 'لم أسجّل بعد'), h('u', {}));
     box.replaceChildren(h('h3', { style: 'margin-bottom:10px' }, now ? 'هل حضرته؟' : 'هل ستحضره؟'),
-      h('div', { class: 'pick' }, (now ? ['went', 'missed'] : ['interested', 'going', 'missed']).map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(r.my === k), onclick: () => set([r.id], { my: r.my === k ? '' : k }) }, ic(MY[k][0]), myName(k, r)))),
-      ...[r.my && rest.length > 0 && h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => set(rest.map(x => x.id), { my: r.my }) }, 'طبّقه على باقي الأيام (' + rest.length + ')'), sw].filter(Boolean));
+      h('div', { class: 'pick' }, (now ? ['went', 'missed', 'no', 'notme'] : ['interested', 'going', 'missed', 'no', 'notme']).map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(r.my === k), onclick: () => set([r.id], { my: r.my === k ? '' : k }) }, ic(MY[k][0]), myName(k, r)))),
+      ...[r.my && rest.length > 0 && h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => set(rest.map(x => x.id), { my: r.my }) }, 'طبّقه على باقي الأيام (' + rest.length + ')'), sw,
+        h('button', { type: 'button', class: 'btn wide', style: 'margin-top:14px', onclick: () => { const on = !r.hid; mark(sib.concat(r).map(x => x.id), { hid: on ? '1' : '' }); close(dlg, true); toast(on ? 'أُخفي الإعلان. تجده في «متابعتي» تحت «مخفية».' : 'عاد الإعلان إلى القائمة.'); } }, ic(r.hid ? 'eye' : 'hide'), r.hid ? 'إظهاره من جديد' : sib.length ? 'إخفاء الإعلان بكل أيامه' : 'إخفاء الإعلان')].filter(Boolean));
   };
   draw(); return box;
 }
@@ -1142,7 +1233,11 @@ function gcal(r) {
     '&location=' + encodeURIComponent([r.place, r.city].filter(Boolean).join('، ')) + '&details=' + encodeURIComponent([r.program, r.speaker, r.organizer, r.form && 'يحتاج تسجيلا مسبقا' + (isUrl(r.form) ? ': ' + r.form : ''), r.registration, r.live && 'بث مباشر' + (isUrl(r.live) ? ': ' + r.live : ''), r.notes, r.link].filter(Boolean).join('\n'));
 }
 const full = {}, asked = {}; /* الصور الكبيرة التي جُلبت، والتي في الطريق */
-function big(id) { return full[id] ? Promise.resolve(full[id]) : asked[id] = asked[id] || call('photo', { id }).then(p => full[id] = p.data || '').finally(() => { delete asked[id]; }); }
+function big(id) {
+  if (full[id]) return Promise.resolve(full[id]);
+  const get = async () => { const had = await disk.get('f:' + id); if (had) return full[id] = had; const d = (await call('photo', { id })).data || ''; if (d) disk.put('f:' + id, d); return full[id] = d; };
+  return asked[id] = asked[id] || get().finally(() => { delete asked[id]; });
+}
 function gallery(ids, at, zoomed) {
   const strip = h('div', { class: 'strip' }), label = h('span', {}), n = ids.length;
   let i = at || 0;
@@ -1159,6 +1254,33 @@ function gallery(ids, at, zoomed) {
   return h('div', { style: zoomed ? 'height:100%' : 'margin-bottom:12px' }, strip, n > 1 && !zoomed && h('div', { class: 'pos' }, h('button', { type: 'button', class: 'ico', 'aria-label': 'الصورة السابقة', onclick: () => step(-1) }, ic('prev')), label, h('button', { type: 'button', class: 'ico', 'aria-label': 'الصورة التالية', onclick: () => step(1) }, ic('next'))));
 }
 function zoom(ids, at) { const d = h('dialog', { class: 'zoom', 'aria-label': 'صور الإعلان' }); d.append(gallery(ids, at, true), h('button', { class: 'ico', 'aria-label': 'إغلاق', onclick: () => close(d) }, ic('x'))); open(d); }
+
+/* ───── التنبيهات ───── */
+function openBell() {
+  const dlg = h('dialog', { 'aria-label': 'التنبيهات' }), body = h('div', { class: 'db' }), B = window.SHELL && SHELL.bell, had = B && B.cfg();
+  const o = { leads: had ? had.leads : [4320, 1440, 120], only: had ? had.only : 0 }, msg = h('p', { class: 'err', role: 'alert' });
+  let busy = false;
+  const act = async (fn, done) => { if (busy) return; busy = true; msg.textContent = ''; draw(); try { await fn(); if (done) toast(done); } catch (e) { msg.textContent = e.message; } busy = false; if (dlg.isConnected) draw(); };
+  const sw = (on, name, fn) => h('button', { type: 'button', class: 'sw', role: 'switch', disabled: busy, 'aria-checked': String(!!on), onclick: fn }, h('span', { class: 'grow' }, name), h('u', {}));
+  const draw = () => {
+    const on = B && !!B.cfg(), out = [];
+    if (!B) out.push(h('p', { style: 'margin-bottom:12px' }, 'تصل التنبيهات من تطبيق رزنامة المثبّت، لا من هذه الصفحة. افتح التطبيق على هاتفك أو حاسوبك، ثم اضغط زر الجرس نفسه.'), /^https:\/\/(?!script\.google)/.test(D.myLink || '') && h('a', { class: 'btn go', rel: 'noopener', href: D.myLink }, 'فتح التطبيق'));
+    else if (!B.can()) out.push(h('p', {}, 'هذا المتصفح لا يدعم التنبيهات. في iPhone أضف التطبيق إلى الشاشة الرئيسية أولا، ثم افتحه منها.'));
+    else {
+      const save = () => { if (B.cfg()) act(() => B.on(o)); else draw(); };
+      const chip = (t, yes, fn) => h('button', { type: 'button', class: 'chip', disabled: busy, 'aria-pressed': String(!!yes), onclick: () => { fn(); save(); } }, t);
+      out.push(h('div', { class: 'box', style: 'margin-top:0' }, sw(on, busy ? 'لحظة…' : 'تنبيهات رزنامة على هذا الجهاز', () => on ? act(() => B.off(), 'أُوقفت تنبيهات هذا الجهاز.') : act(() => B.on(o), 'ستصلك التنبيهات على هذا الجهاز.')), msg),
+        h('span', { class: 'lab' }, 'متى أنبّهك؟'), h('div', { class: 'pick', style: 'margin-bottom:20px' }, [[4320, 'قبل 3 أيام'], [1440, 'قبل يوم'], [120, 'قبل ساعتين'], [30, 'قبل نصف ساعة']].map(([v, t]) => chip(t, o.leads.includes(v), () => { o.leads = o.leads.includes(v) ? o.leads.filter(x => x !== v) : o.leads.concat(v); }))),
+        h('span', { class: 'lab' }, 'لأي نشاطات؟'), h('div', { class: 'pick' }, chip('كل النشاطات', !o.only, () => { o.only = 0; }), chip('ما علّمته «مهتم» أو «سأحضره»', o.only, () => { o.only = 1; })),
+        h('p', { class: 'soft sm', style: 'margin:10px 0 18px' }, 'لا تنبيه لما أخفيته، ولا لما علّمته «لن أحضره» أو «غير مهتم» أو «غير موجّه إليّ». قد يتأخر التنبيه حتى 5 دقائق.'),
+        on && h('button', { type: 'button', class: 'btn', disabled: busy, onclick: () => act(() => B.test(), 'أُرسل. يصل خلال ثوان.') }, ic('bell'), 'إرسال تنبيه تجريبي'));
+      if (isOwner() && !(D.tick && D.now - D.tick < 1800000)) out.push(h('p', { class: 'note', style: 'margin-top:14px' }, 'مؤقت التنبيهات في Google متوقف، فلن تصل تنبيهات النشاطات حتى يعمل.'));
+    }
+    if (isOwner()) out.push(h('div', { class: 'box', style: 'margin-top:20px' }, sw(D.calRem, 'تنبيهات تقويم Google أيضا', () => act(async () => take(await call('settings', { calRem: !D.calRem })), D.calRem ? 'أُوقفت تنبيهات التقويم. تبقى المواعيد فيه.' : 'عادت تنبيهات التقويم.')), h('p', { class: 'soft sm', style: 'margin-top:6px' }, 'أوقفها إن اكتفيت بتنبيهات التطبيق، حتى لا يصلك التنبيه مرتين.')));
+    body.replaceChildren(...out.filter(Boolean));
+  };
+  dlg.append(head(dlg, 'التنبيهات'), body); draw(); open(dlg);
+}
 
 /* ───── إضافة وتعديل ───── */
 let form = null; /* الاستمارة المفتوحة، حتى يصل إليها اللصق والسحب */
@@ -1192,20 +1314,28 @@ function openForm(o) {
   /* المصدر: صورة أو نص أو رابط */
   const file = h('input', { type: 'file', accept: 'image/*', multiple: true, class: 'sr', tabindex: -1, 'aria-hidden': 'true', onchange: () => { const l = [...file.files]; file.value = ''; addImages(l); } });
   const shot = h('div', { class: 'shots' }), embed = h('div', { class: 'embed', hidden: true }), hint = h('p', { class: 'soft sm', role: 'status' });
-  const text = h('textarea', { rows: 3, 'aria-label': 'نص الإعلان', placeholder: 'ألصق نص الإعلان هنا، وستمتلئ الخانات وحدها', oninput: () => { dirty = true; clearTimeout(text.t); text.t = setTimeout(read, 250); } });
+  const area = props => { const a = h('textarea', Object.assign({ oninput: () => { dirty = true; clearTimeout(a.t); a.t = setTimeout(read, 250); } }, props)); return a; };
+  const text = area({ rows: 4, maxlength: 5000, value: ed ? ed[0].caption || '' : '', placeholder: 'ألصق هنا نص المنشور كما هو. يُحفظ مع الإعلان، وتمتلئ منه الخانات وحدها' });
+  const scan = area({ rows: 5 }), scanF = h('label', { hidden: true }, h('span', { class: 'lab' }, 'ما قُرئ من الصورة (لا يُحفظ)'), scan);
   const pick = h('button', { type: 'button', class: 'btn', onclick: () => file.click() }, ic('img'), h('span', {}, 'صور الإعلان'));
-  const src = h('div', { class: 'src' }, shot, text, h('div', { class: 'row', style: 'flex-wrap:wrap' }, pick, hint), file);
+  const order = h('p', { class: 'soft sm', style: 'margin-bottom:12px', hidden: true }, 'رتّب الصور بالسهمين. الأولى هي التي تظهر في القائمة.');
+  const src = h('div', { class: 'src' }, shot, order, h('div', { class: 'row', style: 'flex-wrap:wrap;margin-bottom:12px' }, pick, hint), h('label', {}, h('span', { class: 'lab' }, 'نص المنشور (الكابشن)'), text), scanF, file);
   src.ondragover = e => { e.preventDefault(); src.classList.add('over'); };
   src.ondragleave = () => src.classList.remove('over');
   src.ondrop = e => { e.preventDefault(); src.classList.remove('over'); const l = [...e.dataTransfer.files].filter(x => x.type.startsWith('image/')); if (l.length) addImages(l); else { text.value += e.dataTransfer.getData('text'); dirty = true; read(); } };
 
+  let held = -1;
   function drawShot() {
     pick.lastChild.textContent = pics.length ? 'أضف صورا أخرى' : 'صور الإعلان';
     pick.disabled = pics.length >= 10;
+    const many = pics.length > 1; order.hidden = !many;
+    const move = (from, to, k) => { pics.splice(to, 0, ...pics.splice(from, 1)); dirty = true; drawShot(); if (k !== undefined) { const b = shot.children[to].querySelectorAll('.mv button'); (b[k].disabled ? b[1 - k] : b[k]).focus(); } };
     shot.replaceChildren(...pics.map((p, i) => {
-      const url = p.thumb || S.thumbs[p.id] || '';
-      return h('div', { class: 'shot' }, h('button', { type: 'button', 'aria-label': i ? 'اجعل الصورة ' + (i + 1) + ' الأولى' : 'الصورة الأولى', onclick: () => { if (!i) return; pics.unshift(...pics.splice(i, 1)); dirty = true; drawShot(); } }, url ? h('img', { src: url, alt: '' }) : h('span', { class: 'pic', hue: F.type, 'data-photo': p.id }, ic('img'))),
-        !i && pics.length > 1 && h('em', {}, 'الأولى'), h('button', { type: 'button', class: 'rm', 'aria-label': 'إزالة الصورة ' + (i + 1), onclick: () => { pics.splice(i, 1); dirty = true; drawShot(); } }, ic('x')));
+      const url = p.thumb || S.thumbs[p.id] || '', arrow = (k, to, icon, name) => h('button', { type: 'button', disabled: to < 0 || to >= pics.length, 'aria-label': name + ' الصورة ' + (i + 1), onclick: () => move(i, to, k) }, ic(icon));
+      /* في الحاسوب يمكن السحب بالفأرة أيضا */
+      return h('div', { class: 'shot', draggable: many ? 'true' : null, ondragstart: e => { held = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text', ''); e.currentTarget.classList.add('held'); }, ondragend: () => { held = -1; drawShot(); }, ondragover: e => { if (held >= 0) { e.preventDefault(); e.stopPropagation(); } }, ondrop: e => { if (held < 0) return; e.preventDefault(); e.stopPropagation(); const from = held; held = -1; if (from !== i) move(from, i); } },
+        h('span', { class: 'im' }, url ? h('img', { src: url, alt: 'الصورة ' + (i + 1), draggable: 'false' }) : h('span', { class: 'pic', hue: F.type, 'data-photo': p.id }, ic('img')), many && h('em', {}, i ? String(i + 1) : 'الأولى')),
+        many && h('div', { class: 'mv' }, arrow(0, i - 1, 'prev', 'تقديم'), arrow(1, i + 1, 'next', 'تأخير')), h('button', { type: 'button', class: 'rm', 'aria-label': 'إزالة الصورة ' + (i + 1), onclick: () => { pics.splice(i, 1); dirty = true; drawShot(); } }, ic('x')));
     }));
   }
   /* الصور تُجهّز وتُقرأ واحدة بعد أخرى، بالترتيب الذي اختيرت به */
@@ -1225,13 +1355,13 @@ function openForm(o) {
       if (!dlg.isConnected) return;
       hint.textContent = added.length > 1 ? 'جارٍ قراءة الصورة ' + (added.indexOf(p) + 1) + ' من ' + added.length + '…' : 'جارٍ قراءة نص الصورة…';
       if (!pics.includes(p)) continue; /* أزيلت قبل أن يحين دورها */
-      try { const r = await call('ocr', { data: p.full }); if (r.text && pics.includes(p)) { got++; text.value = [text.value.trim(), r.text].filter(Boolean).join('\n'); text.rows = 6; read(); } }
+      try { const r = await call('ocr', { data: p.full }); if (r.text && pics.includes(p)) { got++; scan.value = [scan.value.trim(), r.text].filter(Boolean).join('\n'); scanF.hidden = false; read(); } }
       catch (e) { fail++; console.warn(e); }
     }
     hint.textContent = (got ? 'قُرئ نص ' + (got > 1 ? 'الصور' : 'الصورة') + '. راجع الخانات قبل الحفظ، فقد تخطئ القراءة.' : fail ? 'تعذرت قراءة النص. انسخه بعدسة Google وألصقه هنا.' : 'لم أجد نصا واضحا. اكتب التفاصيل بيدك.') + tail;
   }
   function read() {
-    const v = text.value, urls = v.match(/https?:\/\/\S+/g) || [], isForm = x => /forms\.gle\/|docs\.google\.com\/forms\//i.test(x), u = urls.find(x => !isForm(x)), clean = v.replace(/https?:\/\/\S+/g, ' ').trim();
+    const v = [text.value, scan.value].join('\n').trim(), urls = v.match(/https?:\/\/\S+/g) || [], isForm = x => /forms\.gle\/|docs\.google\.com\/forms\//i.test(x), u = urls.find(x => !isForm(x)), clean = v.replace(/https?:\/\/\S+/g, ' ').trim();
     if (urls.some(isForm)) form1.fill(urls.find(isForm));
     if (u && !touched.link && F.link !== u) { put('link', u); more.open = true; if (!clean) fetchLink(); }
     if (clean) {
@@ -1272,7 +1402,7 @@ function openForm(o) {
     try {
       const r = await call('link', { url: link });
       if (!dlg.isConnected || F.link !== link) { get.disabled = false; return; }
-      if (r.desc) { text.value = [text.value.replace(link, '').trim(), r.desc].filter(Boolean).join('\n'); text.rows = 6; dirty = true; read(); }
+      if (r.desc) { text.value = [text.value.replace(link, '').trim(), r.desc].filter(Boolean).join('\n').slice(0, 5000); text.rows = 6; dirty = true; read(); }
       const shown = showPost(r.url || link);
       if (r.image && !pics.length) await addImages([await (await fetch(r.image)).blob()]);
       else if (r.desc || r.image) hint.textContent = 'جُلب ما يعرضه الرابط. راجع الخانات.';
@@ -1337,7 +1467,7 @@ function openForm(o) {
     if (past.length) out.push(past.length === list.length ? 'هذا الموعد انتهى وقته، فتأكد من التاريخ.' : 'بعض الأيام انتهى وقتها.');
     list.forEach(s => others.forEach(r => {
       if (r.date === s.date && similar_(s.title || F.title, r.title)) out.push('يبدو مسجلا من قبل: ' + r.title + ' (' + dayAr(r.date) + ')');
-      else if (overlap(r, s)) out.push('يتعارض مع: ' + r.title + ' (' + dayAr(r.date) + '، ' + hours(r) + ')');
+      else if (wanted(r) && overlap(r, s)) out.push('يتعارض مع: ' + r.title + ' (' + dayAr(r.date) + '، ' + hours(r) + ')');
     }));
     const all = [...new Set(out)].slice(0, 6);
     warns.replaceChildren(...all.map(x => h('p', { class: 'note' }, x)));
@@ -1350,9 +1480,11 @@ function openForm(o) {
     if (bad) { err.textContent = bad[0]; bad[1].focus(); return; }
     busy = true; save.disabled = true; save.textContent = 'جارٍ الحفظ في الجدول والتقويم…'; err.textContent = '';
     try {
-      const d = await call('save', Object.assign({}, F, { sessions: list, photos: pics.map(p => p.id ? { id: p.id } : { full: p.full, thumb: p.thumb }), replace: (ed || []).map(x => x.id) }));
+      const d = await call('save', Object.assign({}, F, { caption: text.value.trim(), sessions: list, photos: pics.map(p => p.id ? { id: p.id } : { full: p.full, thumb: p.thumb }), replace: (ed || []).map(x => x.id) }));
+      /* الصور عندنا أصلا، فلا داعي لجلبها من جديد */
+      String(d.photo || '').split(',').forEach((id, i) => { const p = pics[i]; if (!id || !p || p.id) return; S.thumbs[id] = p.thumb; full[id] = p.full; disk.put('t:' + id, p.thumb); disk.put('f:' + id, p.full); });
       close(dlg, true); take(d);
-      toast((ed ? 'حُفظ التعديل' : 'تم حفظ ' + countGen_(d.saved) + '') + (isOwner() ? '، وسيذكّرك تقويم Google.' : '.'));
+      toast((ed ? 'حُفظ التعديل' : 'تم حفظ ' + countGen_(d.saved) + '') + (isOwner() && D.calRem ? '، وسيذكّرك تقويم Google.' : '.'));
     } catch (e) { busy = false; save.disabled = false; info(); err.textContent = e.message; }
   }
 
@@ -1368,7 +1500,7 @@ function openForm(o) {
   draw(); drawAud(); drawShot(); info();
   if (ed) Object.assign(touched, { title: 1, type: 1, place: 1, speaker: 1, date: 1, time: 1, organizer: 1, registration: 1, audience: 1, form: 1, live: 1, link: F.link ? 1 : 0 });
   dlg.onclose = () => { if (form && form.dlg === dlg) form = null; };
-  form = { dlg, addImages, addLink: (u, quiet) => { F.link = u; I.link.value = u; touched.link = 1; dirty = true; more.open = true; return quiet ? null : fetchLink(); }, addText: t => { text.value = t; dirty = true; read(); } };
+  form = { dlg, addImages, addLink: (u, quiet) => { F.link = u; I.link.value = u; touched.link = 1; dirty = true; more.open = true; return quiet ? null : fetchLink(); }, addText: t => { text.value = t.slice(0, 5000); dirty = true; read(); } };
   if (ed) loadThumbs().then(drawShot);
   open(dlg, () => {
     if (busy) return true;
@@ -1404,9 +1536,9 @@ document.addEventListener('paste', e => {
   if (!field && !stack.length && t.trim().length > 15) { openForm(); form.addText(t); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !stack.length && Date.now() - loadedAt > 300000) refresh(); });
-setInterval(() => { const c = $('count'); if (!c || stack.length) return; const n = D.events.filter(isUp).sort(byTime)[0]; if (n) c.textContent = until(n); else render(); }, 60000);
+setInterval(() => { const c = $('count'); if (!c || stack.length) return; const n = D.events.filter(r => isUp(r) && wanted(r)).sort(byTime)[0]; if (n) c.textContent = until(n); else render(); }, 60000);
 try { H().setChangeHandler(() => { pushed = false; const t = stack[stack.length - 1]; if (t) { close(t); if (stack.length) { H().push({ open: 1 }); pushed = true; } } }); } catch (e) { /* خارج Google */ }
-if (window.SHELL) SHELL.start(); else { frame(); render(); }
+if (window.SHELL) SHELL.start(); else { frame(); render(); setTimeout(warm, 1500); }
 </script>
 </body>
 </html>
