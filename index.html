@@ -235,6 +235,7 @@ summary{cursor:pointer;color:var(--main);font-weight:500;font-size:14px;padding:
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .hints{margin:-6px 0 14px}.hints .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .quick .chip{min-height:36px;padding:4px 12px;font-size:13px}
+.twin{border:2px solid var(--warnink);background:var(--card);border-radius:14px;padding:14px;margin-bottom:16px}.twin h3{font-size:16px;font-weight:600;margin-bottom:10px}.twin .it{display:flex;gap:12px;align-items:flex-start}.twin .it+.row{margin-top:12px}.twin .pic{flex:none}.twin button.see1{flex:none;padding:0}.twin .one+.one{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .note{background:var(--warn);color:var(--warnink);border-radius:11px;padding:10px 14px;margin-bottom:10px;font-size:14px}
 .err:empty,.see:empty{display:none}.see{width:100%;color:var(--warnink);background:var(--warn);border-radius:9px;padding:6px 12px;font-size:14px;font-weight:500}
 .err{color:var(--bad);font-size:14px;font-weight:500;width:100%}
@@ -526,10 +527,63 @@ function dayIndex_(w) {
   return DAYS.map(fold_).indexOf(x);
 }
 
-function similar_(a, b) {
-  const A = fold_(a).split(' ').filter(w => w.length > 2), B = fold_(b).split(' ').filter(w => w.length > 2);
-  if (!A.length || !B.length) return false;
-  return A.filter(w => B.indexOf(w) >= 0).length / Math.min(A.length, B.length) >= 0.6;
+/* ───── الإعلان المكرر: نقارن الجديد بما في القائمة، من النص والصورة ───── */
+const COMMON = {};
+('ندوه عرس محاضره دوره تكوينيه تكويني حفل دعوه عامه عرض يوم ايام ليله سهره امسيه لقاء مسابقه معرض ورشه درس دروس حول بعنوان عنوان تحت شعار فعاليات نشاط برنامج خاص خاصه من الي علي في مع عن هذا هذه بمناسبه اعلان تنظم ينظم تنظيم اخري '
+  + 'عشيره ات اوت دار مسجد قاعه طريق حي مقر عامره مركز مكتب مدرسه رجال نساء شيخ دكتور استاذ مختص بن').split(' ').forEach(w => { COMMON[w] = 1; });
+function words_(s) {
+  const seen = {};
+  return fold_(s).split(' ').map(w => w.replace(/^(?:وال|بال|كال|فال|لل|ال)(?=..)/, '').replace(/^و(?=.{4})/, '')).filter(w => w.length > 2 && !COMMON[w] && !seen[w] && (seen[w] = 1));
+}
+/* الكلمة نفسها، ولو اختلف فيها حرف واحد من خطأ القراءة */
+function near_(a, b) {
+  if (a === b) return true;
+  const long = Math.max(a.length, b.length), short = Math.min(a.length, b.length);
+  if (short < 5 || long - short > 1) return false;
+  let i = 0, j = 0;
+  while (i < short && a[i] === b[i]) i++;
+  while (j < short - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return long - i - j <= 1;
+}
+function inBoth_(A, B) { return A.filter(w => B.some(x => near_(w, x))).length; }
+/* 0 لا شبه، 1 كلمة أو أكثر، 2 متشابهان، 3 هما نفسهما تقريبا */
+function level_(a, b) {
+  const A = words_(a), B = words_(b), s = A.length <= B.length ? A : B, l = s === A ? B : A, c = inBoth_(s, l);
+  if (!s.length) return fold_(a) && fold_(a) === fold_(b) ? 1 : 0;
+  return c >= 3 && c / l.length >= 0.8 ? 3 : c / s.length < 0.6 ? 0 : c >= 2 ? 2 : 1;
+}
+function postKey_(u) {
+  const m = String(u || '').trim().replace(/#.*$/, '').match(/^https?:\/\/(?:www\.|m\.|web\.)?([^/]+)(\/.*)$/i);
+  if (!m || !/\/(?:share|posts|p|reel|reels|videos|permalink|photo|events)\b|story_fbid|fbid/i.test(m[2])) return '';
+  const q = (m[2].match(/[?&](?:story_fbid|fbid|v|id)=[^&]+/g) || []).join('');
+  return m[1].toLowerCase() + m[2].replace(/\?.*$/, '').replace(/\/+$/, '') + q;
+}
+/**
+ * الإعلانات التي تشبه الجديد n. فيه: title sessions place speaker city link text، و img: درجة شبه صوره بكل صورة محفوظة.
+ * hard: يستحق أن يوقف الحفظ. غير ذلك تنبيه فقط، كالعنوان نفسه في يوم آخر.
+ */
+function twins_(n, rows) {
+  const out = {}, dated = (n.sessions || []).filter(s => s && s.date), text = words_(n.text), img = n.img || {}, key = postKey_(n.link), mins = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  rows.forEach(r => {
+    const same = dated.filter(s => s.date === r.date), day = same.length > 0, g = r.group || r.id;
+    const pic = String(r.photo || '').split(',').reduce((m, id) => Math.max(m, img[id] || 0), 0), post = !!key && key === postKey_(r.link);
+    const city = words_([r.city, n.city].join(' ')), old = words_([r.title, r.program].join(' ')), capt = words_(r.caption);
+    const told = old.length >= 2 && inBoth_(old, text) / old.length >= 0.8, cap = capt.length >= 8 && inBoth_(capt, text) / capt.length >= 0.8;
+    (day ? same : [{}]).forEach(s => {
+      const t = Math.max(told ? 2 : 0, ...[s.title, n.title].reduce((l, a) => l.concat(level_(a, r.title), level_(a, r.program)), []));
+      const p1 = s.place || n.place, w1 = words_(p1).filter(w => city.indexOf(w) < 0).join(' '), w2 = words_(r.place).filter(w => city.indexOf(w) < 0).join(' ');
+      const place = w1 && w2 ? level_(w1, w2) > 0 : !!fold_(p1) && fold_(p1) === fold_(r.place) && fold_(p1) !== fold_(r.city);
+      const who = s.speaker || n.speaker, speaker = level_(who, r.speaker) > 1 || !!fold_(who) && fold_(who) === fold_(r.speaker);
+      const time = day && !!s.start && !!r.start && Math.abs(mins(s.start) - mins(r.start)) <= 15;
+      const signs = [t === 1, time, place, speaker, pic >= 0.72].filter(Boolean).length;
+      const hard = pic >= 0.97 || post || cap || day && (t > 1 || signs > 1);
+      if (!hard && (day || !(t === 3 || t === 2 && !dated.length || pic >= 0.72 && (t || place || speaker)))) return;
+      const why = [pic >= 0.72 && 'الصورة', post && 'رابط المنشور', cap && 'النص', t > 1 ? 'العنوان' : t && 'كلمات من العنوان', day && 'اليوم', time && 'الوقت', place && 'المكان', speaker && 'المتحدث'].filter(Boolean);
+      const o = out[g], x = { id: r.id, group: g, hard: hard, day: day || !dated.length, why: why };
+      if (!o || Number(x.hard) * 20 + why.length > Number(o.hard) * 20 + o.why.length) out[g] = x;
+    });
+  });
+  return Object.keys(out).map(g => out[g]).sort((a, b) => Number(b.hard) - Number(a.hard) || b.why.length - a.why.length);
 }
 function timeAr_(r) { return r.start ? (r.end ? 'من ' + r.start + ' إلى ' + r.end : 'على ' + r.start) : 'طوال اليوم'; }
 function countAr_(n) { return n === 1 ? 'موعد واحد' : n === 2 ? 'موعدان' : n >= 3 && n <= 10 ? n + ' مواعيد' : n + ' موعدا'; }
@@ -716,7 +770,7 @@ function call(action, arg) {
   });
 }
 let loadedAt = Date.now();
-function take(d) { const same = D.role === d.role; D = d; loadedAt = Date.now(); if (window.SHELL) SHELL.keep(d); if (!same) frame(); render(); setTimeout(warm, 1500); }
+function take(d) { const same = D.role === d.role; D = d; loadedAt = Date.now(); if (window.SHELL) SHELL.keep(d); if (!same) frame(); render(); if (form) form.again(); setTimeout(warm, 1500); }
 const today = () => isoOf_(Date.now());
 const dayAr = iso => DAYS[dow_(iso)] + ' ' + Number(iso.slice(8)) + ' ' + MONTHS[+iso.slice(5, 7) - 1];
 const hours = r => r.start ? (r.end ? r.start + ' إلى ' + r.end : r.start) : 'طوال اليوم';
@@ -1402,7 +1456,7 @@ function openForm(o) {
       /* في الحاسوب يمكن السحب بالفأرة أيضا */
       return h('div', { class: 'shot', draggable: many ? 'true' : null, ondragstart: e => { held = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text', ''); e.currentTarget.classList.add('held'); }, ondragend: () => { held = -1; drawShot(); }, ondragover: e => { if (held >= 0) { e.preventDefault(); e.stopPropagation(); } }, ondrop: e => { if (held < 0) return; e.preventDefault(); e.stopPropagation(); const from = held; held = -1; if (from !== i) move(from, i); } },
         h('span', { class: 'im' }, url ? h('img', { src: url, alt: 'الصورة ' + (i + 1), draggable: 'false' }) : h('span', { class: 'pic', hue: F.type, 'data-photo': p.id }, ic('img')), many && h('em', {}, i ? String(i + 1) : 'الأولى')),
-        many && h('div', { class: 'mv' }, arrow(0, i - 1, 'prev', 'تقديم'), arrow(1, i + 1, 'next', 'تأخير')), h('button', { type: 'button', class: 'rm', 'aria-label': 'إزالة الصورة ' + (i + 1), onclick: () => { pics.splice(i, 1); dirty = true; drawShot(); } }, ic('x')));
+        many && h('div', { class: 'mv' }, arrow(0, i - 1, 'prev', 'تقديم'), arrow(1, i + 1, 'next', 'تأخير')), h('button', { type: 'button', class: 'rm', 'aria-label': 'إزالة الصورة ' + (i + 1), onclick: () => { pics.splice(i, 1); dirty = true; drawShot(); info(); } }, ic('x')));
     }));
   }
   /* الصور تُجهّز وتُقرأ واحدة بعد أخرى، بالترتيب الذي اختيرت به */
@@ -1414,6 +1468,7 @@ function openForm(o) {
     hint.textContent = todo.length > 1 ? 'جارٍ تجهيز الصور…' : 'جارٍ تجهيز الصورة…';
     let bad = 0;
     for (const f of todo) { try { const p = await shrink(f); pics.push(p); added.push(p); dirty = true; drawShot(); } catch (e) { bad++; } }
+    look();
     const tail = (bad ? ' تعذر فتح ' + some(bad, 'صورة واحدة', 'صورتين', 'صور', 'صورة') + '.' : '') + (list.length > room ? ' الحد الأقصى 10 صور.' : '');
     if (!added.length) { hint.textContent = 'تعذر فتح هذه الصورة. جرّب لقطة شاشة لها.'; return; }
     if (!D.ocr) { hint.textContent = 'لملء الخانات: انسخ نص الصورة بعدسة Google وألصقه هنا.' + tail; return; }
@@ -1526,31 +1581,79 @@ function openForm(o) {
       ...(same ? [h('div', { style: 'margin-bottom:16px' }, times(T, ses[0].date))] : []));
   }
 
+  /* هل أضيف هذا الإعلان من قبل؟ */
+  const skip = [], twin = h('div', { role: 'status' }), from = cp ? cp[0].group : '';
+  let looking = Promise.resolve();
+  const rest = () => D.events.filter(r => isUp(r) && !(ed || []).some(x => x.id === r.id) && !(from && r.group === from));
+  function look() {
+    return looking = looking.then(async () => {
+      const mine = pics.filter(p => p.thumb), ids = [...new Set(rest().flatMap(photos))];
+      if (!mine.length || !ids.length) return;
+      await needThumbs(ids);
+      for (const id of ids) if (!sigs[id] && S.thumbs[id]) sigs[id] = await sigOf(S.thumbs[id]);
+      for (const p of mine) { p.sig = p.sig || await sigOf(p.thumb); p.img = {}; ids.forEach(id => { p.img[id] = alike(p.sig, sigs[id]); }); }
+      if (dlg.isConnected) info();
+    }).catch(e => console.warn(e));
+  }
+  function twins() {
+    const img = {};
+    pics.forEach(p => Object.keys(p.img || {}).forEach(id => { img[id] = Math.max(img[id] || 0, p.img[id]); }));
+    return twins_(Object.assign({}, F, { sessions: solved(), text: text.value + '\n' + scan.value, img }), rest()).filter(x => !skip.includes(x.group));
+  }
+  const byWho = r => r.by ? r.by === D.name ? '، أضفته أنت' : '، أضافه ' + r.by : '';
+  function openOld(id) { close(dlg, true); openEvent(id); }
+  function drawTwin(list) {
+    const key = list.map(x => x.id + x.why).join();
+    if (twin.key === key) return;
+    twin.key = key;
+    twin.replaceChildren(...(list.length ? [h('div', { class: 'twin' }, h('h3', {}, list.some(x => x.hard) ? 'قد يكون هذا الإعلان مضافا من قبل' : 'يوجد إعلان يشبهه'), list.slice(0, 3).map(x => {
+      const r = D.events.find(e => e.id === x.id);
+      return h('div', { class: 'one' }, h('div', { class: 'it' }, r.photo && h('button', { type: 'button', class: 'see1', 'aria-label': 'تكبير صورة ' + r.title, onclick: () => zoom(photos(r), 0) }, pic(r)),
+        h('div', { class: 'grow' }, h('b', { style: 'font-weight:600' }, r.title), h('div', { class: 'soft sm' }, dayAr(r.date) + '، ' + hours(r) + (r.place ? '، ' + r.place : '') + byWho(r)), h('div', { class: 'sm', style: 'margin-top:4px' }, 'المتشابه: ' + x.why.join('، ') + (x.day ? '' : '، بتاريخ آخر')))),
+        h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('button', { type: 'button', class: 'btn go', onclick: () => openOld(r.id) }, 'هو نفسه، افتح الموجود'), h('button', { type: 'button', class: 'btn', onclick: () => { skip.push(x.group); info(); } }, 'ليس هو')));
+    }))] : []));
+    loadThumbs();
+  }
+  function confirmTwin(list) {
+    const r = D.events.find(e => e.id === list[0].id);
+    if (!r) return;
+    ask('يشبه إعلانا موجودا: «' + r.title + '»، ' + dayAr(r.date) + '، ' + hours(r) + byWho(r) + '. لم يُحفظ إعلانك بعد.', [['هو نفسه، افتح الموجود', 'go', async () => { setTimeout(() => openOld(r.id)); }], ['ليس هو، احفظ إعلاني', '', async () => { list.forEach(x => skip.push(x.group)); setTimeout(submit); }]]);
+  }
+
   /* الملاحظات والتعارض وزر الحفظ */
-  const warns = h('div', { style: 'margin-bottom:14px' }), see = h('button', { type: 'button', class: 'see', 'aria-live': 'polite', onclick: () => warns.scrollIntoView({ block: 'center' }) }), err = h('p', { class: 'err', role: 'alert' });
+  const warns = h('div', { style: 'margin-bottom:14px' }), see = h('button', { type: 'button', class: 'see', 'aria-live': 'polite', onclick: () => (twin.firstChild ? twin : warns).scrollIntoView({ block: 'center' }) }), err = h('p', { class: 'err', role: 'alert' });
   const save = h('button', { type: 'button', class: 'btn go grow', onclick: submit });
   function info() {
     err.textContent = '';
-    const list = solved().filter(s => s.date), out = notes.slice(), others = D.events.filter(r => isUp(r) && !(ed || []).some(x => x.id === r.id));
+    const list = solved().filter(s => s.date), out = notes.slice(), found = twins(), others = D.events.filter(r => isUp(r) && !(ed || []).some(x => x.id === r.id) && !found.some(x => x.group === (r.group || r.id)));
+    drawTwin(found);
     const past = list.filter(s => span_(s).end <= Date.now());
     if (past.length) out.push(past.length === list.length ? 'هذا الموعد انتهى وقته، فتأكد من التاريخ.' : 'بعض الأيام انتهى وقتها.');
     if (F.form && F.deadline && list.length && F.deadline > list.map(s => s.date).sort()[0]) out.push('آخر أجل للتسجيل بعد أول يوم للنشاط، تأكد منه.');
     list.forEach(s => others.forEach(r => {
-      if (r.date === s.date && similar_(s.title || F.title, r.title)) out.push('يبدو مسجلا من قبل: ' + r.title + ' (' + dayAr(r.date) + ')');
-      else if (wanted(r) && overlap(r, s)) out.push('يتعارض مع: ' + r.title + ' (' + dayAr(r.date) + '، ' + hours(r) + ')');
+      if (wanted(r) && overlap(r, s)) out.push('يتعارض مع: ' + r.title + ' (' + dayAr(r.date) + '، ' + hours(r) + ')');
     }));
     const all = [...new Set(out)].slice(0, 6);
     warns.replaceChildren(...all.map(x => h('p', { class: 'note' }, x)));
-    see.textContent = all.length ? 'راجع ' + some(all.length, 'تنبيها واحدا', 'تنبيهين', 'تنبيهات', 'تنبيها') + ' قبل الحفظ' : '';
+    see.textContent = found.some(x => x.hard) ? 'قد يكون مضافا من قبل، راجعه' : all.length ? 'راجع ' + some(all.length, 'تنبيها واحدا', 'تنبيهين', 'تنبيهات', 'تنبيها') + ' قبل الحفظ' : '';
     if (!busy) save.textContent = list.length > 1 ? 'حفظ ' + countGen_(list.length) : 'حفظ';
   }
   async function submit() {
     const list = solved(), bad = !F.title.trim() ? ['اكتب عنوان النشاط.', I.title] : F.form && F.form !== '1' && !isUrl(F.form) ? ['رابط الاستمارة يبدأ بـ https', form1.url] : F.live && F.live !== '1' && !isUrl(F.live) ? ['رابط البث يبدأ بـ https', live1.url] : list.some(s => !s.date) ? ['اختر التاريخ.', when.querySelector('input[type=date]')]
       : list.some(s => s.end && !s.start) ? ['اختر وقت البداية أيضا.', when.querySelector('input[type=time]')] : list.some(s => s.end && s.end <= s.start) ? ['وقت النهاية قبل وقت البداية.', when.querySelector('input[type=time]')] : null;
     if (bad) { err.textContent = bad[0]; bad[1].focus(); return; }
+    if (!ed) {
+      save.disabled = true;
+      await Promise.race([looking, new Promise(z => setTimeout(z, 2500))]);
+      save.disabled = false;
+      const hit = twins().filter(x => x.hard);
+      if (!dlg.isConnected || busy) return;
+      if (hit.length) return confirmTwin(hit);
+    }
     busy = true; save.disabled = true; save.textContent = 'جارٍ الحفظ في الجدول والتقويم…'; err.textContent = '';
     try {
-      const d = await call('save', Object.assign({}, F, { deadline: F.form ? F.deadline : '', caption: text.value.trim(), sessions: list, photos: pics.map(p => p.id ? { id: p.id } : { full: p.full, thumb: p.thumb }), replace: (ed || []).map(x => x.id) }));
+      const d = await call('save', Object.assign({}, F, { deadline: F.form ? F.deadline : '', caption: text.value.trim(), sessions: list, photos: pics.map(p => p.id ? { id: p.id } : { full: p.full, thumb: p.thumb }), replace: (ed || []).map(x => x.id), check: ed ? 0 : 1, seen: scan.value.slice(0, 5000), skip: skip.concat(from || []) }));
+      if (d.twins) { busy = false; save.disabled = false; take(d); return confirmTwin(d.twins); }
       /* الصور عندنا أصلا، فلا داعي لجلبها من جديد */
       String(d.photo || '').split(',').forEach((id, i) => { const p = pics[i]; if (!id || !p || p.id) return; S.thumbs[id] = p.thumb; full[id] = p.full; disk.put('t:' + id, p.thumb); disk.put('f:' + id, p.full); });
       close(dlg, true); take(d);
@@ -1566,12 +1669,15 @@ function openForm(o) {
     h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!F.priv), onclick: e => { F.priv = F.priv ? '' : '1'; dirty = true; e.currentTarget.setAttribute('aria-checked', String(!!F.priv)); } }, h('span', { class: 'grow' }, 'إخفاؤه عن الصفحة العامة وصورة الأسبوع'), h('u', {})));
   const typeF = h('label', { class: 'f' }, h('span', {}, 'النوع'), I.type = h('select', { onchange: e => { F.type = e.target.value; touched.type = 1; dirty = true; e.target.classList.remove('auto'); } }, TYPES.map(t => h('option', { value: t }, t))));
   I.type.value = F.type;
-  dlg.append(head(dlg, ed ? 'تعديل الإعلان' : 'إعلان جديد'), h('div', { class: 'db' }, src, embed, input('title', 'العنوان', { maxlength: 200 }), typeF, when, warns, suggest('place', 'المكان'), suggest('speaker', 'المتحدث (اختياري)'), aud, form1.el, live1.el, more), h('div', { class: 'df' }, see, err, save));
+  dlg.append(head(dlg, ed ? 'تعديل الإعلان' : 'إعلان جديد'), h('div', { class: 'db' }, twin, src, embed, input('title', 'العنوان', { maxlength: 200 }), typeF, when, warns, suggest('place', 'المكان'), suggest('speaker', 'المتحدث (اختياري)'), aud, form1.el, live1.el, more), h('div', { class: 'df' }, see, err, save));
   draw(); drawAud(); drawShot(); info();
   if (cp) { ['title', 'type', 'place', 'speaker', 'organizer', 'registration', 'audience', 'form', 'live', 'link'].forEach(k => { touched[k] = 1; }); hint.textContent = 'نسخة من إعلان سابق. اختر التاريخ الجديد، وراجع الصور والنص فقد يحملان التاريخ القديم.'; }
   if (ed) Object.assign(touched, { title: 1, type: 1, place: 1, speaker: 1, date: 1, time: 1, organizer: 1, registration: 1, audience: 1, form: 1, live: 1, link: F.link ? 1 : 0 });
   dlg.onclose = () => { if (form && form.dlg === dlg) form = null; };
-  form = { dlg, addImages, addLink: (u, quiet) => { F.link = u; I.link.value = u; touched.link = 1; dirty = true; more.open = true; return quiet ? null : fetchLink(); }, addText: t => { text.value = t.slice(0, 5000); dirty = true; read(); } };
+  form = { dlg, again: () => { if (dlg.isConnected && !busy) { info(); look(); } }, addImages, addLink: (u, quiet) => { F.link = u; I.link.value = u; touched.link = 1; dirty = true; more.open = true; return quiet ? null : fetchLink(); }, addText: t => { text.value = t.slice(0, 5000); dirty = true; read(); } };
+  /* قد يكون غيرك أضاف شيئا منذ فُتحت القائمة */
+  const seenAt = loadedAt;
+  if (!ed && Date.now() - loadedAt > 15000) call('state').then(d => { if (loadedAt === seenAt && dlg.isConnected && !busy) take(d); }).catch(() => {});
   if (ed || cp) loadThumbs().then(drawShot);
   open(dlg, () => {
     if (busy) return true;
@@ -1580,6 +1686,35 @@ function openForm(o) {
     return true;
   });
   if (!ed && !cp && matchMedia('(min-width:900px)').matches) text.focus();
+}
+
+/* بصمة الصورة: نسخة رمادية صغيرة، تُقارن ولو تغيّر حجمها أو جودتها أو كانت داخل لقطة شاشة */
+const sigs = {};
+function sigOf(src) {
+  return new Promise(ok => {
+    const i = new Image(); i.onerror = () => ok(null);
+    i.onload = () => {
+      const w = 40, hh = Math.max(8, Math.min(140, Math.round(w * i.naturalHeight / i.naturalWidth))), k = 4, c = document.createElement('canvas'); c.width = w * k; c.height = hh * k;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height);
+      const d = x.getImageData(0, 0, c.width, c.height).data, v = new Float32Array(w * hh);
+      for (let y = 0; y < c.height; y++) for (let q = 0; q < c.width; q++) { const p = (y * c.width + q) * 4; v[(y / k | 0) * w + (q / k | 0)] += (d[p] * .3 + d[p + 1] * .59 + d[p + 2] * .11) / (k * k); }
+      ok(v);
+    };
+    i.src = src;
+  });
+}
+function alike(a, b) {
+  if (!a || !b) return 0;
+  if (a.length > b.length) [a, b] = [b, a];
+  const n = a.length; let best = 0;
+  if (n < b.length / 4) return 0;
+  for (let o = 0; o + n <= b.length; o += 40) {
+    let sa = 0, sb = 0, aa = 0, bb = 0, ab = 0;
+    for (let i = 0; i < n; i++) { const p = a[i], q = b[i + o]; sa += p; sb += q; aa += p * p; bb += q * q; ab += p * q; }
+    const va = aa - sa * sa / n, vb = bb - sb * sb / n;
+    if (va > n * 20 && vb > n * 20) best = Math.max(best, (ab - sa * sb / n) / Math.sqrt(va * vb));
+  }
+  return best;
 }
 
 /* يصغّر الصورة في الهاتف قبل إرسالها */
