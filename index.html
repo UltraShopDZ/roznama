@@ -79,8 +79,9 @@ svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .dayh small{font-size:13px;font-weight:500;text-align:end}
 .dayh.now{background:var(--main);color:var(--on);border-color:var(--sun)}
 .cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));align-items:start}
-.card{display:flex;gap:12px;width:100%;background:var(--card);border-radius:14px;padding:12px;align-items:flex-start;border:1px solid var(--line)}
+.card{display:flex;gap:8px;width:100%;background:var(--card);border-radius:14px;padding:12px;align-items:flex-start;border:1px solid var(--line)}
 .card:hover{border-color:var(--main)}
+.card .hit{display:flex;gap:12px;align-items:flex-start;flex:1;min-width:0}.card>.ico{width:42px;height:42px;margin:-6px;margin-inline-start:-8px;color:var(--soft)}
 .card h3{font-size:16px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
 .card p{font-size:14px;color:var(--soft);line-height:1.6;overflow-wrap:anywhere}
 .card.past{opacity:.7}
@@ -232,12 +233,13 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 .ses .two{margin-top:10px}
 summary{cursor:pointer;color:var(--main);font-weight:500;font-size:14px;padding:6px 0}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.hints{margin:-6px 0 14px}.hints .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .quick .chip{min-height:36px;padding:4px 12px;font-size:13px}
 .note{background:var(--warn);color:var(--warnink);border-radius:11px;padding:10px 14px;margin-bottom:10px;font-size:14px}
 .err:empty,.see:empty{display:none}.see{width:100%;color:var(--warnink);background:var(--warn);border-radius:9px;padding:6px 12px;font-size:14px;font-weight:500}
 .err{color:var(--bad);font-size:14px;font-weight:500;width:100%}
 .toast{position:fixed;z-index:20;inset:auto 16px 104px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 18px;font-size:15px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
-.toast.on{opacity:1;transform:none}
+.toast.on{opacity:1;transform:none}.toast.on.act{pointer-events:auto}.toast button{text-decoration:underline;text-underline-offset:4px;font-weight:600;margin-inline-start:14px;padding:6px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -432,15 +434,27 @@ function parseOrganizer_(text) {
   return l.find(s => /^(?:مؤسسة|جمعية|لجنة|نادي|مركز|معهد|عشيرة|مكتبة|مكتب|هيئة|اتحاد|مديرية|بلدية|إدارة|ادارة)\s\S/.test(s) && s.length < 90) || '';
 }
 
+/** آخر أجل للتسجيل: {date, rest} حيث rest هو النص دون جملة الأجل، حتى لا يُحسب تاريخها موعدا للنشاط. */
+function parseDeadline_(text, today) {
+  const t = lite_(text), REG = '(?:ال|لل)?تسجيل(?:ات)?', M = '(?:' + Object.keys(MONTH_WORDS).join('|') + ')' + NA;
+  const m = t.match(new RegExp('(?:' + NB + '(?:اخر|اقصي) (?:اجل|موعد|تاريخ|يوم)|' + NB + 'اجل ' + REG + '|' + REG + '(?: (?!يوم)[^\\s:]+){0,2} (?:الي غايه|لغايه|حتي|قبل|الي)' + NA + '|(?:يغلق|ينتهي|تنتهي|تغلق|غلق) (?:باب |اجال )?' + REG + ')[ :]*\\n?[^\\n؛]{0,70}'));
+  if (!m) return null;
+  let part = m[0];
+  const d = part.match(new RegExp('\\d{1,2}\\s*' + M + '(?:\\s*20\\d\\d)?|\\d{1,2}/\\d{1,2}(?:/20\\d\\d)?|20\\d\\d-\\d{1,2}-\\d{1,2}'));
+  part = d ? part.slice(0, d.index + d[0].length) : part.split(/[،,.]/)[0];
+  const got = parseDates_(d ? d[0] : part, today);
+  return got && got.dates ? { date: got.dates[0], rest: t.slice(0, m.index) + ' ' + t.slice(m.index + part.length) } : null;
+}
+
 /** يفهم ما يستطيع من نص حر، ويترك الباقي فارغا ليسأل عنه. */
 function parseText_(text, today) {
   const f = fold_(text), type = TYPE_WORDS.find(w => new RegExp(NB + '(?:ال|ل|لل|ب)?' + w[0] + NA).test(f));
   const phones = (lite_(text).match(/(?<!\d)0[5-7](?:[ .-]?\d{2}){4}(?!\d)|(?<!\d)0[1-4]\d(?:[ .-]?\d{2}){3}(?!\d)/g) || []);
-  const clean = text.replace(/(?<!\d)0[1-7][\d .-]{7,13}\d/g, ' ');
+  const bare = text.replace(/(?<!\d)0[1-7][\d .-]{7,13}\d/g, ' '), due = parseDeadline_(bare, today), clean = due ? due.rest : bare;
   const s = Object.assign({ title: null, speaker: parseSpeaker_(text) || null, place: parsePlace_(text) }, parseTimes_(clean) || {});
   const d = parseDates_(clean, today);
   return {
-    is_announcement: true, title: parseTitle_(text), type: type ? type[1] : 'أخرى', organizer: parseOrganizer_(text), audience: parseAudience_(text), city: parseCity_(text, parsePlace_(text)), form: parseForm_(text), live: parseLive_(text),
+    is_announcement: true, title: parseTitle_(text), type: type ? type[1] : 'أخرى', organizer: parseOrganizer_(text), audience: parseAudience_(text), city: parseCity_(text, parsePlace_(text)), form: !!due || parseForm_(text), deadline: due ? due.date : '', live: parseLive_(text),
     registration: phones.length ? 'الهاتف ' + phones.join('، ') : '', notes: '', doubts: [], sessions: withDates_([s], d),
   };
 }
@@ -568,7 +582,8 @@ window.SHELL = (() => {
       if (old && old.join() !== key.join()) { await s.unsubscribe(); s = null; }
       try { s = s || await pm.subscribe({ userVisibleOnly: true, applicationServerKey: key }); } catch (e) { console.warn(e); throw new Error('تعذر تفعيل التنبيهات في هذا المتصفح. تأكد من الاتصال، وأن خدمات Google تعمل في هاتفك.'); }
       const was = box.get(localStorage, BELL), c = { tag: tag(), ep: s.endpoint, leads: o.leads, only: o.only ? 1 : 0 };
-      await call('push', { ep: c.ep, leads: c.leads, only: c.only });
+      ['reg', 'fresh', 'week'].forEach(k => { c[k] = o[k] === undefined || o[k] ? 1 : 0; });
+      await call('push', { ep: c.ep, leads: c.leads, only: c.only, reg: c.reg, fresh: c.fresh, week: c.week });
       if (was && was.ep !== c.ep && was.tag === c.tag) call('push', { ep: was.ep, off: 1 }).catch(() => {});
       await (await caches.open('rz-push')).put('link', new Response(JSON.stringify({ id: link.id, key: link.key, ep: c.ep })));
       box.set(localStorage, BELL, c);
@@ -651,6 +666,7 @@ try { S.seen = JSON.parse(localStorage.getItem('rz.seen')) || {}; } catch (e) { 
 const HUE = { 'محاضرة': 195, 'ندوة': 262, 'ندوة عرس': 335, 'دورة': 150, 'معرض': 38, 'حفل': 12, 'مسابقة': 80, 'لقاء': 222, 'ملتقى': 285, 'ورشة': 172, 'درس': 205, 'أمسية': 245, 'رحلة': 100, 'حملة تطوعية': 130, 'اجتماع': 215, 'دعوة': 320, 'جنازة': 200, 'أخرى': 200 };
 const ICON = {
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', hide: '<path d="M4 4l16 16M9.900 5.700A9.600 9.600 0 0 1 12 5.500c5 0 8.300 4 9.500 6.500a13 13 0 0 1-2.700 3.700M6.300 7.500A13.500 13.500 0 0 0 2.500 12c1.200 2.500 4.500 6.500 9.500 6.500a9.600 9.600 0 0 0 4.200-1M10 10a2.800 2.800 0 0 0 4 4"/>', eye: '<path d="M2.500 12C3.700 9.500 7 5.500 12 5.500s8.300 4 9.500 6.500c-1.200 2.500-4.500 6.500-9.500 6.500S3.700 14.500 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>', ban: '<circle cx="12" cy="12" r="8.500"/><path d="m6 6 12 12"/>', notme: '<circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 12-5M16.500 16.500l4.500 4.500M21 16.500 16.500 21"/>',
+  copy: '<rect x="8" y="8" width="12" height="13" rx="2.500"/><path d="M16 8V5.500A2.500 2.500 0 0 0 13.500 3h-7A2.500 2.500 0 0 0 4 5.500v9A2.500 2.500 0 0 0 6.500 17H8"/>', save: '<path d="M4 7c0-2 16-2 16 0v10c0 2-16 2-16 0zM4 7c0 2 16 2 16 0M4 12c0 2 16 2 16 0"/>',
   mine: '<path d="M6 3.500h12V21l-6-4-6 4z"/><path d="m9 10 2.200 2.200L15.200 8"/>', star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>', more: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>',
   live: '<circle cx="12" cy="12" r="2.500"/><path d="M7.500 7.500a6.400 6.400 0 0 0 0 9M16.500 7.500a6.400 6.400 0 0 1 0 9M4.600 4.600a10.500 10.500 0 0 0 0 14.800M19.400 4.600a10.500 10.500 0 0 1 0 14.800"/>',
   share: '<circle cx="18" cy="5" r="2.800"/><circle cx="6" cy="12" r="2.800"/><circle cx="18" cy="19" r="2.800"/><path d="m8.500 10.600 7-4.200M8.500 13.400l7 4.200"/>',
@@ -686,7 +702,10 @@ const logo = () => { const t = document.createElement('template'); t.innerHTML =
 const photos = r => String(r.photo || '').split(',').filter(Boolean);
 const canEdit = () => D.role === 'edit' || D.role === 'owner', isOwner = () => D.role === 'owner', isOpen = () => D.role === 'public';
 let toastT;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 4200); }
+function toast(msg, undo) {
+  const t = $('toast'), off = () => t.classList.remove('on');
+  t.replaceChildren(msg, undo ? h('button', { type: 'button', onclick: () => { off(); undo(); } }, 'تراجع') : ''); t.classList.toggle('act', !!undo); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(off, undo ? 7000 : 4200);
+}
 function call(action, arg) {
   return new Promise((ok, no) => {
     const t = setTimeout(() => no(new Error('لم يصل رد من Google. حدّث الصفحة وتأكد قبل أن تعيد المحاولة.')), 90000);
@@ -736,9 +755,11 @@ function mark(ids, patch) {
   return markLine;
 }
 const group = r => D.events.filter(x => x.id === r.id || (r.group && x.group === r.group));
+const regLeft = r => r.deadline ? diffDays_(r.deadline, today()) : null, regOver = r => !!r.deadline && regLeft(r) < 0;
+function regText(r) { const d = regLeft(r); return d === null || d > 7 ? 'يحتاج تسجيلا' : d < 0 ? 'انتهى التسجيل' : d === 0 ? 'آخر يوم للتسجيل' : d === 1 ? 'آخر أجل للتسجيل غدا' : 'التسجيل ينتهي بعد ' + some(d, '', 'يومين', 'أيام', 'يوما'); }
 function badges(r) {
   const b = (cls, icon, t) => h('span', { class: cls }, ic(icon), t);
-  return [r.audience && b('mk', 'people', r.audience), r.form && (r.reg ? b('mk', 'ok', 'تم التسجيل') : isUp(r) && b('clash', 'form', 'يحتاج تسجيلا')), r.live && b('mk live', 'live', 'بث مباشر'), r.my && b('mk ' + (wanted({ my: r.my }) ? 'on' : 'off'), MY[r.my][0], myName(r.my, r)), r.hid && b('mk off', 'hide', 'مخفي')];
+  return [r.audience && b('mk', 'people', r.audience), r.form && (r.reg ? b('mk', 'ok', 'تم التسجيل') : isUp(r) && b(regOver(r) ? 'mk off' : 'clash', 'form', regText(r))), r.live && b('mk live', 'live', 'بث مباشر'), r.my && b('mk ' + (wanted({ my: r.my }) ? 'on' : 'off'), MY[r.my][0], myName(r.my, r)), r.hid && b('mk off', 'hide', 'مخفي')];
 }
 
 /* ───── الصور المصغرة ───── */
@@ -837,9 +858,16 @@ function filters() {
 /* ───── القادمة ───── */
 function card(r, pool) {
   const clash = isUp(r) && wanted(r) && pool.some(o => o.id !== r.id && wanted(o) && overlap(o, r));
-  return h('button', { type: 'button', class: 'card' + (isUp(r) ? '' : ' past') + (r.hid ? ' gone' : ''), onclick: () => openEvent(r.id) }, r.photo && pic(r), h('div', { class: 'grow' },
+  return h('div', { class: 'card' + (isUp(r) ? '' : ' past') + (r.hid ? ' gone' : '') }, h('button', { type: 'button', class: 'hit', onclick: () => openEvent(r.id) }, r.photo && pic(r), h('div', { class: 'grow' },
     h('div', { class: 'tags' }, h('span', { class: 'tag', hue: r.type }, r.type), clash && h('span', { class: 'clash' }, ic('warn'), 'تعارض'), badges(r)),
-    h('h3', {}, r.title), h('p', {}, hours(r)), r.speaker && h('p', {}, r.speaker), r.place && h('p', {}, r.place), r.by && r.by !== D.name && h('p', { class: 'sm' }, 'أضافه: ' + r.by)));
+    h('h3', {}, r.title), h('p', {}, hours(r)), r.speaker && h('p', {}, r.speaker), r.place && h('p', {}, r.place), r.by && r.by !== D.name && h('p', { class: 'sm' }, 'أضافه: ' + r.by))),
+    !isOpen() && h('button', { type: 'button', class: 'ico', 'aria-label': 'علّم أو أخفِ: ' + r.title, onclick: () => quick(r) }, ic('more')));
+}
+/* العلامة والإخفاء من القائمة مباشرة */
+function quick(r) {
+  const dlg = h('dialog', { class: 'small', 'aria-label': r.title }), sib = group(r).filter(x => x.id !== r.id).sort(byTime);
+  dlg.append(head(dlg, r.title), h('div', { class: 'db' }, h('p', { class: 'soft sm' }, dayAr(r.date) + '، ' + hours(r)), follow(r, sib, dlg, true)));
+  open(dlg);
 }
 /* زر يظهر فقط عندما يكون هناك ما أخفيته */
 function hidButton(n) { return n ? h('button', { type: 'button', class: 'btn', 'aria-pressed': String(S.hid), onclick: () => { S.hid = !S.hid; render(); } }, ic(S.hid ? 'hide' : 'eye'), S.hid ? 'إعادة إخفاء ما أخفيته' : 'إظهار المخفية (' + n + ')') : ''; }
@@ -896,7 +924,7 @@ function tableView() {
   const list = inTime.filter(r => (S.hid || shown(r)) && match(r)).sort(byTime);
   const chip = (v, name) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.all === v), onclick: () => { S.all = v; render(); } }, name);
   return [
-    h('div', { class: 'row', style: 'margin-bottom:10px;flex-wrap:wrap' }, chip(false, 'القادمة'), chip(true, 'كل المواعيد'), gone > 0 && h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.hid), onclick: () => { S.hid = !S.hid; render(); } }, 'مع المخفية (' + gone + ')'), h('span', { class: 'soft sm grow', style: 'white-space:nowrap' }, list.length ? countAr_(list.length) : ''), D.sheet && h('a', { class: 'sm', href: D.sheet, rel: 'noopener' }, 'فتح جدول Google')),
+    h('div', { class: 'row', style: 'margin-bottom:10px;flex-wrap:wrap' }, chip(false, 'القادمة'), chip(true, 'كل المواعيد'), gone > 0 && h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.hid), onclick: () => { S.hid = !S.hid; render(); } }, 'مع المخفية (' + gone + ')'), h('span', { class: 'soft sm grow', style: 'white-space:nowrap' }, list.length ? countAr_(list.length) : ''), isOwner() && h('button', { type: 'button', class: 'chip', onclick: openBackup }, ic('save'), 'النسخ الاحتياطية'), D.sheet && h('a', { class: 'sm', href: D.sheet, rel: 'noopener' }, 'فتح جدول Google')),
     ...filters(),
     list.length ? h('div', { class: 'tw', tabindex: 0, role: 'region', 'aria-label': 'جدول النشاطات' }, h('table', {}, h('thead', {}, h('tr', {}, ['اليوم', 'الوقت', 'النشاط', 'النوع', 'المتحدث', 'المكان', 'الفئة', 'المنظّم', !isOpen() && 'أضافه'].filter(Boolean).map(x => h('th', { scope: 'col' }, x)))),
       h('tbody', {}, list.map(r => h('tr', { class: isUp(r) ? null : 'past' }, h('td', { class: 'nw' }, dayAr(r.date)), h('td', { class: 'nw' }, hours(r)), h('td', {}, h('button', { onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'tags' }, badges(r).slice(1))), h('td', { class: 'nw' }, h('span', { class: 'tag', hue: r.type }, r.type)), h('td', {}, r.speaker), h('td', {}, r.place), h('td', {}, r.audience), h('td', {}, r.organizer), !isOpen() && h('td', { class: 'nw' }, r.by))))))
@@ -904,23 +932,37 @@ function tableView() {
   ];
 }
 
+/* ───── النسخ الاحتياطية ───── */
+function openBackup() {
+  const dlg = h('dialog', { 'aria-label': 'النسخ الاحتياطية' }), body = h('div', { class: 'db' });
+  const at = b => dayAr(isoOf_(b.at)) + '، ' + clockOf_(b.at);
+  const draw = () => {
+    const list = D.backups || [], err = h('p', { class: 'err', role: 'alert' });
+    const now = h('button', { type: 'button', class: 'btn go', onclick: async () => { now.disabled = true; now.lastChild.textContent = 'جارٍ الحفظ…'; try { take(await call('backup')); draw(); toast('حُفظت نسخة في Google Drive.'); } catch (e) { err.textContent = e.message; now.disabled = false; now.lastChild.textContent = 'احفظ نسخة الآن'; } } }, ic('save'), h('span', {}, 'احفظ نسخة الآن'));
+    body.replaceChildren(h('p', { style: 'margin-bottom:14px' }, 'تُحفظ مواعيدك وعلاماتها في Google Drive مرة كل أسبوع، ويبقى آخر 8 نسخ.'), h('div', { class: 'row', style: 'flex-wrap:wrap' }, now, D.backupDir && h('a', { class: 'btn', rel: 'noopener', href: D.backupDir }, 'فتح المجلد')), err,
+      list.length ? h('h3', { style: 'margin-top:24px;font-size:16px' }, 'النسخ المحفوظة') : h('p', { class: 'soft', style: 'margin-top:20px' }, 'لا توجد نسخة بعد.'),
+      ...list.map(b => h('div', { class: 'who row' }, h('div', { class: 'grow' }, at(b), h('div', { class: 'soft sm' }, countAr_(b.n))), h('button', { type: 'button', class: 'btn', onclick: () => ask('استعادة المحذوف من نسخة ' + at(b) + '؟ يعود كل إعلان لم يعد موجودا، ولو حذفته عمدا. الموجود الآن لا يتغير.', [['استعادة', 'go', async () => { const d = await call('restore', { id: b.id }); take(d); toast(d.restored ? 'عاد ' + countAr_(d.restored) + '.' : 'لا يوجد محذوف في هذه النسخة.'); }]]) }, 'استعادة'))));
+  };
+  dlg.append(head(dlg, 'النسخ الاحتياطية'), body); draw(); open(dlg);
+}
+
 /* ───── متابعتي ───── */
 function mineView() {
   const all = D.events.filter(shown).sort(byTime), up = all.filter(isUp), past = all.filter(r => !isUp(r)).reverse(), once = l => l.filter((r, i, a) => !r.group || a.findIndex(x => x.group === r.group) === i);
   const sets = {
-    going: ['سأحضرها', up.filter(r => r.my === 'going')], interested: ['مهتم بها', up.filter(r => r.my === 'interested')], reg: ['تنتظر تسجيلي', once(up.filter(r => r.form && !r.reg && wanted(r)))],
+    going: ['سأحضرها', up.filter(r => r.my === 'going')], interested: ['مهتم بها', up.filter(r => r.my === 'interested')], reg: ['تنتظر تسجيلي', once(up.filter(r => r.form && !r.reg && !regOver(r) && wanted(r))).sort((a, b) => (a.deadline || a.date).localeCompare(b.deadline || b.date))],
     went: ['حضرتها', all.filter(r => r.my === 'went').reverse()], missed: ['لم أحضرها', all.filter(r => begun(r) && r.my === 'missed').reverse()], open: ['انتهت بلا علامة', past.filter(r => !r.my)],
     no: ['غير مهتم بها', all.filter(r => r.my === 'no')], notme: ['غير موجّهة إليّ', all.filter(r => r.my === 'notme')], hid: ['مخفية', D.events.filter(r => r.hid).sort(byTime)],
   };
   const out = [h('div', { class: 'tiles' }, Object.keys(sets).map(k => h('button', { type: 'button', class: 'tile', 'aria-pressed': String(S.mine === k), onclick: () => { S.mine = k; render(); } }, h('b', {}, String(sets[k][1].length)), sets[k][0])))];
-  const title = r => h('div', { class: 'grow' }, h('button', { type: 'button', onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'soft sm' }, dayAr(r.date) + '، ' + hours(r)));
+  const title = r => h('div', { class: 'grow' }, h('button', { type: 'button', onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'soft sm' }, dayAr(r.date) + '، ' + hours(r) + (r.deadline && !r.reg && !regOver(r) ? '. آخر أجل للتسجيل: ' + dayAr(r.deadline) : '')));
   const reg = sets.reg[1].filter(r => group(r).some(x => x.my === 'going' || x.my === 'interested')), sure = past.filter(r => r.my === 'going' || r.my === 'interested');
   if (reg.length || sure.length) out.push(h('section', { class: 'box', style: 'margin-top:0' }, h('h2', { style: 'margin-bottom:8px' }, 'ينتظر جوابك'),
     reg.slice(0, 5).map(r => h('div', { class: 'todo' }, title(r), h('div', { class: 'row' }, isUrl(r.form) && h('a', { class: 'btn', rel: 'noopener', href: r.form }, 'فتح الاستمارة'), h('button', { type: 'button', class: 'btn go', onclick: () => mark(group(r).map(x => x.id), { reg: '1' }) }, 'سجّلت فيه')))),
     sure.slice(0, 5).map(r => h('div', { class: 'todo' }, title(r), h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn go', onclick: () => mark([r.id], { my: 'went' }) }, 'حضرته'), h('button', { type: 'button', class: 'btn', onclick: () => mark([r.id], { my: 'missed' }) }, 'لم أحضره'))))));
   const [name, list] = sets[S.mine], went = sets.went[1], n = went.length + sets.missed[1].length;
   out.push(h('h2', { class: 'sel' }, name), list.length ? h('div', { class: 'cards' }, list.map(r => h('div', {}, h('p', { class: 'soft sm', style: 'margin:0 4px 3px' }, dayAr(r.date) + (r.date.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + r.date.slice(0, 4))), card(r, up))))
-    : h('p', { class: 'soft' }, { reg: 'لا يوجد نشاط ينتظر تسجيلك.', open: 'علّمت كل ما انتهى.', went: 'بعد انتهاء أي نشاط افتحه وعلّم «حضرته».', missed: 'لا شيء هنا.', no: 'لا شيء هنا.', notme: 'لا شيء هنا.', hid: 'لم تُخفِ شيئا. لإخفاء إعلان افتحه واضغط «إخفاء».' }[S.mine] || 'افتح أي نشاط قادم وعلّمه، فيظهر هنا.'));
+    : h('p', { class: 'soft' }, { reg: 'لا يوجد نشاط ينتظر تسجيلك.', open: 'علّمت كل ما انتهى.', went: 'بعد انتهاء أي نشاط افتحه وعلّم «حضرته».', missed: 'لا شيء هنا.', no: 'لا شيء هنا.', notme: 'لا شيء هنا.', hid: 'لم تُخفِ شيئا. لإخفاء إعلان اضغط النقاط الثلاث على بطاقته.' }[S.mine] || 'اضغط النقاط الثلاث على بطاقة أي نشاط قادم وعلّمه، فيظهر هنا.'));
   if (n) {
     const by = TYPES.map(t => [t, went.filter(r => r.type === t).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), top = by.length ? by[0][1] : 1, pct = Math.round(went.length / n * 100);
     out.push(h('section', { class: 'box', style: 'margin-top:26px' }, h('h2', {}, 'حضرت ' + went.length + ' من ' + n), h('div', { class: 'meter' }, h('i', { style: 'width:' + pct + '%' })), h('p', { class: 'soft sm' }, pct + '% من النشاطات التي علّمتها.'),
@@ -1040,7 +1082,7 @@ async function weekSheets(list, from, to) {
   const cards = list.map(r => {
     const pic = pics[photos(r)[0]], room = inner - (pic ? PW + 24 : 0);
     m.direction = 'rtl'; m.font = font(600, 35); const title = wrapText(m, r.title, room, 2);
-    m.font = font(400, 27); const lines = [r.speaker, [r.place, r.city].filter(Boolean).join('، '), [r.audience, r.form && 'يحتاج تسجيلا', r.live && 'بث مباشر'].filter(Boolean).join('، ')].filter(Boolean).map(t => cutText(m, t, room)), th = 28 + 46 + title.length * 50 + lines.length * 40 + 24;
+    m.font = font(400, 27); const lines = [r.speaker, [r.place, r.city].filter(Boolean).join('، '), [r.audience, r.form && (!r.deadline ? 'يحتاج تسجيلا' : r.deadline >= today() ? 'التسجيل حتى ' + dateAr_(r.deadline).slice(0, -5) : 'انتهى التسجيل'), r.live && 'بث مباشر'].filter(Boolean).join('، ')].filter(Boolean).map(t => cutText(m, t, room)), th = 28 + 46 + title.length * 50 + lines.length * 40 + 24;
     return { r, title, lines, pic, th, h: Math.max(th, pic ? PH + 36 : 0) };
   });
   const SEP = 22, gap = (set, i) => i && set[i].r.date !== set[i - 1].r.date ? SEP : 0; /* خط يفصل بين يومين */
@@ -1142,12 +1184,13 @@ function openEvent(id) {
   if (ids.length) body.append(gallery(ids));
   body.append(h('div', { class: 'tags' }, h('span', { class: 'tag', hue: r.type }, r.type)), h('h2', { style: 'font-size:21px;font-weight:600;line-height:1.5' }, r.title));
   busy.forEach(x => body.append(h('p', { class: 'note', style: 'margin-top:10px' }, 'يتعارض مع: ' + x.title + ' (' + hours(x) + ')')));
-  body.append(h('div', { class: 'info' }, line('cal', dayAr(r.date) + ' ' + r.date.slice(0, 4) + (up ? '، ' + until(r) : '، انتهى')), line('clock', hours(r)), line('mic', r.speaker), line('pin', [r.place, r.city].filter(Boolean).join('، ')),
-    line('book', r.program), line('org', r.organizer), line('people', r.audience), r.form && line('form', ['يحتاج تسجيلا مسبقا', isUrl(r.form) && ['، ', h('a', { href: r.form, rel: 'noopener' }, 'فتح الاستمارة')]].filter(Boolean)), line(r.form ? 'info' : 'form', tel(r.registration)), r.live && line('live', ['فيه بث مباشر', isUrl(r.live) && ['، ', h('a', { href: r.live, rel: 'noopener' }, 'فتح البث')]].filter(Boolean)), line('info', tel(r.notes)), line('user', r.by && 'أضافه: ' + r.by), r.priv && line('people', 'مخفي عن الصفحة العامة وصورة الأسبوع'), /^https?:/i.test(r.link) && line('link', h('a', { href: r.link, rel: 'noopener' }, 'فتح الإعلان الأصلي')),
+  body.append(h('div', { class: 'info' }, line('cal', dayAr(r.date) + ' ' + r.date.slice(0, 4) + (up ? '، ' + until(r) : '، انتهى')), line('clock', hours(r)), line('mic', r.speaker), (r.place || r.city) && line('pin', [[r.place, r.city].filter(Boolean).join('، '), r.place && ['، ', h('a', { href: mapUrl(r), rel: 'noopener' }, 'ابحث عنه في الخريطة')]].filter(Boolean)),
+    line('book', r.program), line('org', r.organizer), line('people', r.audience), r.form && line('form', ['يحتاج تسجيلا مسبقا', isUrl(r.form) && ['، ', h('a', { href: r.form, rel: 'noopener' }, 'فتح الاستمارة')]].filter(Boolean)), r.deadline && line('clock', 'آخر أجل للتسجيل: ' + dayAr(r.deadline) + (up ? { '-1': '، انتهى', 0: '، اليوم', 1: '، غدا' }[Math.max(-1, regLeft(r))] || '' : '')), line(r.form ? 'info' : 'form', tel(r.registration)), r.live && line('live', ['فيه بث مباشر', isUrl(r.live) && ['، ', h('a', { href: r.live, rel: 'noopener' }, 'فتح البث')]].filter(Boolean)), line('info', tel(r.notes)), line('user', r.by && 'أضافه: ' + r.by), r.priv && line('people', 'مخفي عن الصفحة العامة وصورة الأسبوع'), /^https?:/i.test(r.link) && line('link', h('a', { href: r.link, rel: 'noopener' }, 'فتح الإعلان الأصلي')),
     up && !isOwner() && line('plus', h('a', { href: gcal(r), rel: 'noopener' }, 'أضفه إلى تقويمي'))));
   if (r.caption) body.append(captionBox(r.caption));
   if (!isOpen()) body.append(follow(r, sib, dlg));
   if (sib.length) body.append(h('div', { class: 'sib' }, h('h3', {}, 'باقي أيام هذا الإعلان'), sib.map(x => h('button', { type: 'button', onclick: () => { close(dlg, true); openEvent(x.id); } }, h('span', { class: 'soft', style: 'flex:none;width:130px' }, dayAr(x.date)), h('span', { class: 'grow' }, x.title)))));
+  if (canEdit()) body.append(h('button', { type: 'button', class: 'btn wide', style: 'margin-top:18px', onclick: () => { close(dlg, true); openForm({ copy: sib.concat(r).sort(byTime) }); } }, ic('copy'), 'نسخه إلى إعلان جديد'));
   const del = ids => async () => { take(await call('remove', { ids })); close(dlg, true); toast('حُذف من الجدول والتقويم.'); };
   const live = sib.concat(r).filter(isUp).sort(byTime);
   const wa = waButton(live.length ? live : [r], ids);
@@ -1156,6 +1199,7 @@ function openEvent(id) {
     h('button', { type: 'button', class: 'btn bad', onclick: () => ask(sib.length ? 'ماذا تريد أن تحذف؟' : 'حذف «' + r.title + '» من الجدول والتقويم؟', sib.length ? [['يوم ' + dayAr(r.date) + ' فقط', 'bad', del([r.id])], ['كل أيام الإعلان (' + (sib.length + 1) + ')', 'bad', del(sib.concat(r).map(x => x.id))]] : [['حذف', 'bad', del([r.id])]]) }, 'حذف')));
   open(dlg);
 }
+function mapUrl(r) { const f = fold_(r.place), add = [r.city, 'الجزائر'].filter((x, i, l) => x && !f.includes(fold_(x)) && l.indexOf(x) === i); return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([r.place].concat(add).join('، ')); }
 function captionBox(t) {
   const p = h('p', { class: 'cap cut' }, t), long = t.length > 220 || t.split('\n').length > 4;
   const more = long && h('button', { type: 'button', class: 'btn', onclick: () => { more.textContent = p.classList.toggle('cut') ? 'عرض النص كاملا' : 'طيّ النص'; } }, 'عرض النص كاملا');
@@ -1163,15 +1207,15 @@ function captionBox(t) {
   return h('div', { class: 'box' }, h('h3', {}, 'نص المنشور'), p, h('div', { class: 'row', style: 'flex-wrap:wrap' }, more, h('button', { type: 'button', class: 'btn', onclick: () => copy(t, 'نُسخ النص.') }, 'نسخ النص')));
 }
 /* علامة الشخص على الموعد. التسجيل والإخفاء يشملان كل أيام الإعلان، والحضور لكل يوم وحده. */
-function follow(r, sib, dlg) {
+function follow(r, sib, dlg, fast) {
   const box = h('div', { class: 'box' });
   const draw = () => {
-    const now = begun(r), rest = sib.filter(x => begun(x) === now && x.my !== r.my), set = (ids, p) => { mark(ids, p).then(() => { if (box.isConnected) draw(); }); draw(); };
+    const now = begun(r), up = isUp(r), rest = sib.filter(x => begun(x) === now && x.my !== r.my), set = (ids, p) => { mark(ids, p).then(() => { if (box.isConnected) draw(); }); draw(); };
     const sw = r.form && h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!r.reg), style: 'margin-top:14px', onclick: () => set(sib.concat(r).map(x => x.id), { reg: r.reg ? '' : '1' }) }, h('span', { class: 'grow' }, r.reg ? 'تم التسجيل' : 'لم أسجّل بعد'), h('u', {}));
     box.replaceChildren(h('h3', { style: 'margin-bottom:10px' }, now ? 'هل حضرته؟' : 'هل ستحضره؟'),
-      h('div', { class: 'pick' }, (now ? ['went', 'missed', 'no', 'notme'] : ['interested', 'going', 'missed', 'no', 'notme']).map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(r.my === k), onclick: () => set([r.id], { my: r.my === k ? '' : k }) }, ic(MY[k][0]), myName(k, r)))),
+      h('div', { class: 'pick' }, (now ? ['went', 'missed', 'no', 'notme'] : ['interested', 'going', 'missed', 'no', 'notme']).map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(r.my === k), onclick: () => { const v = r.my === k ? '' : k; set([r.id], { my: v }); if (fast && v && !(r.form && !r.reg && up) && !sib.some(x => begun(x) === now && x.my !== v)) { close(dlg, true); toast('علّمته: ' + myName(v, r) + '.'); } } }, ic(MY[k][0]), myName(k, r)))),
       ...[r.my && rest.length > 0 && h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => set(rest.map(x => x.id), { my: r.my }) }, 'طبّقه على باقي الأيام (' + rest.length + ')'), sw,
-        h('button', { type: 'button', class: 'btn wide', style: 'margin-top:14px', onclick: () => { const on = !r.hid; mark(sib.concat(r).map(x => x.id), { hid: on ? '1' : '' }); close(dlg, true); toast(on ? 'أُخفي الإعلان. تجده في «متابعتي» تحت «مخفية».' : 'عاد الإعلان إلى القائمة.'); } }, ic(r.hid ? 'eye' : 'hide'), r.hid ? 'إظهاره من جديد' : sib.length ? 'إخفاء الإعلان بكل أيامه' : 'إخفاء الإعلان')].filter(Boolean));
+        h('button', { type: 'button', class: 'btn wide', style: 'margin-top:14px', onclick: () => { const on = !r.hid, ids = sib.concat(r).map(x => x.id); mark(ids, { hid: on ? '1' : '' }); close(dlg, true); toast(on ? 'أُخفي الإعلان. تجده في «متابعتي» تحت «مخفية».' : 'عاد الإعلان إلى القائمة.', on && (() => mark(ids, { hid: '' }))); } }, ic(r.hid ? 'eye' : 'hide'), r.hid ? 'إظهاره من جديد' : sib.length ? 'إخفاء الإعلان بكل أيامه' : 'إخفاء الإعلان')].filter(Boolean));
   };
   draw(); return box;
 }
@@ -1223,14 +1267,14 @@ function waText(list) {
   else out.push(...list.map(r => '📅 ' + [dayAr(r.date), time(r), r.program && r.title, !eq('speaker') && r.speaker, !eq('place') && r.place].filter(Boolean).join('، ')));
   if (eq('speaker') && a.speaker) out.push('🎤 ' + a.speaker);
   if (eq('place') && (a.place || a.city)) out.push('📍 ' + [a.place, a.city].filter(Boolean).join('، '));
-  out.push(a.organizer && '🏛️ ' + a.organizer, a.audience && '👥 ' + a.audience, a.form && '📝 يحتاج تسجيلا مسبقا' + (isUrl(a.form) ? ': ' + a.form : ''), a.registration && (a.form ? '☎️ ' : '📝 التسجيل: ') + tel(a.registration), a.live && '🔴 بث مباشر' + (isUrl(a.live) ? ': ' + a.live : ''), /^https?:/i.test(a.link) && '🔗 ' + a.link);
+  out.push(a.organizer && '🏛️ ' + a.organizer, a.audience && '👥 ' + a.audience, a.form && '📝 يحتاج تسجيلا مسبقا' + (isUrl(a.form) ? ': ' + a.form : ''), a.deadline && '⏳ آخر أجل للتسجيل: ' + dayAr(a.deadline), a.registration && (a.form ? '☎️ ' : '📝 التسجيل: ') + tel(a.registration), a.live && '🔴 بث مباشر' + (isUrl(a.live) ? ': ' + a.live : ''), /^https?:/i.test(a.link) && '🔗 ' + a.link);
   return out.filter((x, i) => x || i === 2).join('\n');
 }
 /* رابط يضيف الموعد إلى تقويم من شاركته، لأن تذكيرات التقويم الأصلي تصل إلى صاحبه فقط */
 function gcal(r) {
   const s = span_(r), z = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''), d = iso => iso.replace(/-/g, '');
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(r.title) + '&dates=' + (s.allDay ? d(r.date) + '/' + d(addDays_(r.date, 1)) : z(s.start) + '/' + z(s.end)) +
-    '&location=' + encodeURIComponent([r.place, r.city].filter(Boolean).join('، ')) + '&details=' + encodeURIComponent([r.program, r.speaker, r.organizer, r.form && 'يحتاج تسجيلا مسبقا' + (isUrl(r.form) ? ': ' + r.form : ''), r.registration, r.live && 'بث مباشر' + (isUrl(r.live) ? ': ' + r.live : ''), r.notes, r.link].filter(Boolean).join('\n'));
+    '&location=' + encodeURIComponent([r.place, r.city].filter(Boolean).join('، ')) + '&details=' + encodeURIComponent([r.program, r.speaker, r.organizer, r.form && 'يحتاج تسجيلا مسبقا' + (isUrl(r.form) ? ': ' + r.form : ''), r.deadline && 'آخر أجل للتسجيل: ' + dateAr_(r.deadline), r.registration, r.live && 'بث مباشر' + (isUrl(r.live) ? ': ' + r.live : ''), r.notes, r.link].filter(Boolean).join('\n'));
 }
 const full = {}, asked = {}; /* الصور الكبيرة التي جُلبت، والتي في الطريق */
 function big(id) {
@@ -1258,7 +1302,8 @@ function zoom(ids, at) { const d = h('dialog', { class: 'zoom', 'aria-label': '�
 /* ───── التنبيهات ───── */
 function openBell() {
   const dlg = h('dialog', { 'aria-label': 'التنبيهات' }), body = h('div', { class: 'db' }), B = window.SHELL && SHELL.bell, had = B && B.cfg();
-  const o = { leads: had ? had.leads : [4320, 1440, 120], only: had ? had.only : 0 }, msg = h('p', { class: 'err', role: 'alert' });
+  const o = { leads: had ? had.leads : [4320, 1440, 120], only: had ? had.only : 0 }, more = [['reg', 'آخر أجل للتسجيل'], ['fresh', 'إعلان جديد يضيفه غيرك'], ['week', 'ملخص الأسبوع']], msg = h('p', { class: 'err', role: 'alert' });
+  more.forEach(([k]) => { o[k] = had && had[k] === 0 ? 0 : 1; });
   let busy = false;
   const act = async (fn, done) => { if (busy) return; busy = true; msg.textContent = ''; draw(); try { await fn(); if (done) toast(done); } catch (e) { msg.textContent = e.message; } busy = false; if (dlg.isConnected) draw(); };
   const sw = (on, name, fn) => h('button', { type: 'button', class: 'sw', role: 'switch', disabled: busy, 'aria-checked': String(!!on), onclick: fn }, h('span', { class: 'grow' }, name), h('u', {}));
@@ -1273,6 +1318,8 @@ function openBell() {
         h('span', { class: 'lab' }, 'متى أنبّهك؟'), h('div', { class: 'pick', style: 'margin-bottom:20px' }, [[4320, 'قبل 3 أيام'], [1440, 'قبل يوم'], [120, 'قبل ساعتين'], [30, 'قبل نصف ساعة']].map(([v, t]) => chip(t, o.leads.includes(v), () => { o.leads = o.leads.includes(v) ? o.leads.filter(x => x !== v) : o.leads.concat(v); }))),
         h('span', { class: 'lab' }, 'لأي نشاطات؟'), h('div', { class: 'pick' }, chip('كل النشاطات', !o.only, () => { o.only = 0; }), chip('ما علّمته «مهتم» أو «سأحضره»', o.only, () => { o.only = 1; })),
         h('p', { class: 'soft sm', style: 'margin:10px 0 18px' }, 'لا تنبيه لما أخفيته، ولا لما علّمته «لن أحضره» أو «غير مهتم» أو «غير موجّه إليّ». قد يتأخر التنبيه حتى 5 دقائق.'),
+        h('span', { class: 'lab' }, 'ونبّهني أيضا إلى'), h('div', { class: 'pick' }, more.map(([k, t]) => chip(t, o[k], () => { o[k] = o[k] ? 0 : 1; }))),
+        h('p', { class: 'soft sm', style: 'margin:10px 0 18px' }, 'آخر أجل: مساء اليوم السابق على 18:00، وصباح يومه على 9:00، ما لم تسجّل. ملخص الأسبوع: كل سبت على 18:00.'),
         on && h('button', { type: 'button', class: 'btn', disabled: busy, onclick: () => act(() => B.test(), 'أُرسل. يصل خلال ثوان.') }, ic('bell'), 'إرسال تنبيه تجريبي'));
       if (isOwner() && !(D.tick && D.now - D.tick < 1800000)) out.push(h('p', { class: 'note', style: 'margin-top:14px' }, 'مؤقت التنبيهات في Google متوقف، فلن تصل تنبيهات النشاطات حتى يعمل.'));
     }
@@ -1287,17 +1334,18 @@ let form = null; /* الاستمارة المفتوحة، حتى يصل إليه
 
 function openForm(o) {
   o = o || {};
-  const ed = o.edit, F = { title: '', type: 'محاضرة', place: '', speaker: '', city: 'القرارة', organizer: '', audience: '', registration: '', notes: '', link: '', priv: '', form: '', live: '' };
+  const ed = o.edit, cp = o.copy, F = { title: '', type: 'محاضرة', place: '', speaker: '', city: 'القرارة', organizer: '', audience: '', registration: '', notes: '', link: '', priv: '', form: '', live: '', deadline: '' };
   const T = { start: '', end: '', sp: null, ep: null };   /* الوقت المشترك لكل الأيام */
   let ses = [{ date: o.date || '' }], same = true, pics = [], dirty = false, busy = false;
   const touched = o.date ? { date: 1 } : {};
-  if (ed) {
-    const a = ed[0], eq = k => ed.every(x => x[k] === a[k]);
-    ['type', 'city', 'organizer', 'audience', 'registration', 'notes', 'link', 'priv', 'form', 'live'].forEach(k => { F[k] = a[k] || ''; });
+  if (ed || cp) {
+    const from = ed || cp, a = from[0], eq = k => from.every(x => x[k] === a[k]);
+    ['type', 'city', 'organizer', 'audience', 'registration', 'notes', 'link', 'priv', 'form', 'live', 'deadline'].forEach(k => { F[k] = a[k] || ''; });
     F.title = a.program || a.title;
     ['place', 'speaker'].forEach(k => { F[k] = eq(k) ? a[k] : ''; });
     same = eq('start') && eq('end'); T.start = a.start; T.end = a.end;
-    ses = ed.map(x => ({ id: x.id, date: x.date, start: x.start, end: x.end, title: x.program ? x.title : '', place: eq('place') ? '' : x.place, speaker: eq('speaker') ? '' : x.speaker }));
+    if (cp) { F.deadline = ''; if (!same) { same = true; T.end = ''; } }
+    else ses = ed.map(x => ({ id: x.id, date: x.date, start: x.start, end: x.end, title: x.program ? x.title : '', place: eq('place') ? '' : x.place, speaker: eq('speaker') ? '' : x.speaker }));
     pics = photos(a).map(id => ({ id }));
   }
   /* الوقت المرتبط بالصلاة يُحسب لكل يوم على حدة */
@@ -1311,11 +1359,25 @@ function openForm(o) {
   };
   const put = (k, v) => { if (!v || touched[k] || F[k] === v) return; F[k] = v; I[k].value = v; I[k].classList.add('auto'); };
 
+  /* خانة تقترح ما كُتب فيها من قبل، والأكثر استعمالا أولا */
+  function suggest(k, label) {
+    const el = input(k, label), seen = {}, box = h('div', { class: 'quick hints', role: 'group', 'aria-label': 'من إعلاناتك السابقة', hidden: true });
+    D.events.slice().sort(byTime).forEach(r => { const id = fold_(r[k]); if (!id) return; const s = seen[id] = seen[id] || { id, n: 0 }; s.n++; s.v = r[k]; s.city = r.city; });
+    const all = Object.values(seen).sort((a, b) => b.n - a.n);
+    const show = () => {
+      const q = fold_(F[k]), hit = all.filter(s => s.id !== q && s.id.includes(q)).slice(0, 4);
+      box.replaceChildren(...hit.map(s => h('button', { type: 'button', class: 'chip', onmousedown: e => e.preventDefault(), onclick: () => { F[k] = I[k].value = s.v; touched[k] = 1; dirty = true; I[k].classList.remove('auto'); if (k === 'place' && s.city && !touched.city) F.city = I.city.value = s.city; box.hidden = true; info(); } }, s.v)));
+      box.hidden = !hit.length;
+    };
+    I[k].addEventListener('focus', show); I[k].addEventListener('input', show); I[k].addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 200));
+    return h('div', {}, el, box);
+  }
+
   /* المصدر: صورة أو نص أو رابط */
   const file = h('input', { type: 'file', accept: 'image/*', multiple: true, class: 'sr', tabindex: -1, 'aria-hidden': 'true', onchange: () => { const l = [...file.files]; file.value = ''; addImages(l); } });
   const shot = h('div', { class: 'shots' }), embed = h('div', { class: 'embed', hidden: true }), hint = h('p', { class: 'soft sm', role: 'status' });
   const area = props => { const a = h('textarea', Object.assign({ oninput: () => { dirty = true; clearTimeout(a.t); a.t = setTimeout(read, 250); } }, props)); return a; };
-  const text = area({ rows: 4, maxlength: 5000, value: ed ? ed[0].caption || '' : '', placeholder: 'ألصق هنا نص المنشور كما هو. يُحفظ مع الإعلان، وتمتلئ منه الخانات وحدها' });
+  const text = area({ rows: 4, maxlength: 5000, value: (ed || cp || [{}])[0].caption || '', placeholder: 'ألصق هنا نص المنشور كما هو. يُحفظ مع الإعلان، وتمتلئ منه الخانات وحدها' });
   const scan = area({ rows: 5 }), scanF = h('label', { hidden: true }, h('span', { class: 'lab' }, 'ما قُرئ من الصورة (لا يُحفظ)'), scan);
   const pick = h('button', { type: 'button', class: 'btn', onclick: () => file.click() }, ic('img'), h('span', {}, 'صور الإعلان'));
   const order = h('p', { class: 'soft sm', style: 'margin-bottom:12px', hidden: true }, 'رتّب الصور بالسهمين. الأولى هي التي تظهر في القائمة.');
@@ -1370,6 +1432,7 @@ function openForm(o) {
       if (p.type !== 'أخرى') put('type', p.type);
       if (p.audience && !touched.audience && F.audience !== p.audience) { F.audience = p.audience; drawAud(); }
       if (p.form) form1.fill('1');
+      if (p.deadline && !touched.deadline && F.deadline !== p.deadline) { F.deadline = due.value = p.deadline; due.classList.add('auto'); }
       if (p.live) live1.fill('1');
       if (p.organizer || p.registration) more.open = true;
       if (!touched.time && (s.start || s.start_prayer || s.end || s.end_prayer)) { Object.assign(T, { start: s.start || '', sp: s.start_prayer, end: s.end || '', ep: s.end_prayer }); same = true; }
@@ -1421,14 +1484,15 @@ function openForm(o) {
     aud.replaceChildren(h('span', { class: 'lab' }, 'موجّه إلى'), h('div', { class: 'pick' }, chip('الجميع', !l.length, () => set([], '')), AUDIENCE.map(x => chip(x, l.includes(x), () => set(l.includes(x) ? l.filter(y => y !== x) : l.concat(x), other.value)))), other);
   }
   /* مفتاح مع رابط اختياري: القيمة '' أو '1' أو الرابط */
-  function flag(k, name, ph) {
-    const url = h('input', { type: 'url', dir: 'ltr', placeholder: 'https://', 'aria-label': ph, value: isUrl(F[k]) ? F[k] : '', oninput: () => { F[k] = url.value.trim() || '1'; touched[k] = 1; dirty = true; } }), wrap = h('label', { style: 'display:block;margin-top:10px' }, h('span', { class: 'lab' }, ph), url);
+  function flag(k, name, ph, extra) {
+    const url = h('input', { type: 'url', dir: 'ltr', placeholder: 'https://', 'aria-label': ph, value: isUrl(F[k]) ? F[k] : '', oninput: () => { F[k] = url.value.trim() || '1'; touched[k] = 1; dirty = true; } }), wrap = h('div', {}, h('label', { style: 'display:block;margin-top:10px' }, h('span', { class: 'lab' }, ph), url), extra);
     const sw = h('button', { type: 'button', class: 'sw', role: 'switch', onclick: () => { F[k] = F[k] ? '' : url.value.trim() || '1'; touched[k] = 1; dirty = true; show(); } }, h('span', { class: 'grow' }, name), h('u', {}));
     const show = () => { sw.setAttribute('aria-checked', String(!!F[k])); wrap.hidden = !F[k]; };
     show();
     return { el: h('div', { class: 'box', style: 'margin:0 0 10px' }, sw, wrap), url, fill: v => { if (touched[k] || isUrl(F[k]) || F[k] === v) return; F[k] = v; if (isUrl(v)) { url.value = v; url.classList.add('auto'); } show(); } };
   }
-  const form1 = flag('form', 'يحتاج تسجيلا أو ملء استمارة', 'رابط الاستمارة (اختياري)'), live1 = flag('live', 'فيه بث مباشر', 'رابط البث (اختياري)');
+  const due = h('input', { type: 'date', value: F.deadline, onchange: () => { F.deadline = due.value; touched.deadline = 1; dirty = true; due.classList.remove('auto'); info(); } });
+  const form1 = flag('form', 'يحتاج تسجيلا أو ملء استمارة', 'رابط الاستمارة (اختياري)', h('label', { style: 'display:block;margin-top:10px' }, h('span', { class: 'lab' }, 'آخر أجل للتسجيل (اختياري)'), due)), live1 = flag('live', 'فيه بث مباشر', 'رابط البث (اختياري)');
 
   /* التواريخ والأوقات */
   const when = h('div', {});
@@ -1465,6 +1529,7 @@ function openForm(o) {
     const list = solved().filter(s => s.date), out = notes.slice(), others = D.events.filter(r => isUp(r) && !(ed || []).some(x => x.id === r.id));
     const past = list.filter(s => span_(s).end <= Date.now());
     if (past.length) out.push(past.length === list.length ? 'هذا الموعد انتهى وقته، فتأكد من التاريخ.' : 'بعض الأيام انتهى وقتها.');
+    if (F.form && F.deadline && list.length && F.deadline > list.map(s => s.date).sort()[0]) out.push('آخر أجل للتسجيل بعد أول يوم للنشاط، تأكد منه.');
     list.forEach(s => others.forEach(r => {
       if (r.date === s.date && similar_(s.title || F.title, r.title)) out.push('يبدو مسجلا من قبل: ' + r.title + ' (' + dayAr(r.date) + ')');
       else if (wanted(r) && overlap(r, s)) out.push('يتعارض مع: ' + r.title + ' (' + dayAr(r.date) + '، ' + hours(r) + ')');
@@ -1480,7 +1545,7 @@ function openForm(o) {
     if (bad) { err.textContent = bad[0]; bad[1].focus(); return; }
     busy = true; save.disabled = true; save.textContent = 'جارٍ الحفظ في الجدول والتقويم…'; err.textContent = '';
     try {
-      const d = await call('save', Object.assign({}, F, { caption: text.value.trim(), sessions: list, photos: pics.map(p => p.id ? { id: p.id } : { full: p.full, thumb: p.thumb }), replace: (ed || []).map(x => x.id) }));
+      const d = await call('save', Object.assign({}, F, { deadline: F.form ? F.deadline : '', caption: text.value.trim(), sessions: list, photos: pics.map(p => p.id ? { id: p.id } : { full: p.full, thumb: p.thumb }), replace: (ed || []).map(x => x.id) }));
       /* الصور عندنا أصلا، فلا داعي لجلبها من جديد */
       String(d.photo || '').split(',').forEach((id, i) => { const p = pics[i]; if (!id || !p || p.id) return; S.thumbs[id] = p.thumb; full[id] = p.full; disk.put('t:' + id, p.thumb); disk.put('f:' + id, p.full); });
       close(dlg, true); take(d);
@@ -1492,23 +1557,24 @@ function openForm(o) {
   const linkF = input('link', 'رابط الإعلان', { type: 'url', dir: 'ltr', placeholder: 'https://' });
   linkF.append(h('span', { class: 'row', style: 'margin-top:0' }, I.link, get));
   const more = h('details', { class: 'f', open: !!ed }, h('summary', {}, 'تفاصيل أكثر: المنظّم، التسجيل، الرابط'), h('div', { style: 'height:8px' }),
-    input('city', 'المدينة', { list: 'cities' }), h('datalist', { id: 'cities' }, CITIES.map(c => h('option', { value: c }))), input('organizer', 'المنظّم'), input('registration', 'معلومات التسجيل والاتصال', { placeholder: 'هاتف أو بريد أو آخر أجل' }), input('notes', 'ملاحظات', { rows: 3 }, 'textarea'), linkF,
+    input('city', 'المدينة', { list: 'cities' }), h('datalist', { id: 'cities' }, CITIES.map(c => h('option', { value: c }))), suggest('organizer', 'المنظّم'), input('registration', 'معلومات التسجيل والاتصال', { placeholder: 'هاتف أو بريد' }), input('notes', 'ملاحظات', { rows: 3 }, 'textarea'), linkF,
     h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!F.priv), onclick: e => { F.priv = F.priv ? '' : '1'; dirty = true; e.currentTarget.setAttribute('aria-checked', String(!!F.priv)); } }, h('span', { class: 'grow' }, 'إخفاؤه عن الصفحة العامة وصورة الأسبوع'), h('u', {})));
   const typeF = h('label', { class: 'f' }, h('span', {}, 'النوع'), I.type = h('select', { onchange: e => { F.type = e.target.value; touched.type = 1; dirty = true; e.target.classList.remove('auto'); } }, TYPES.map(t => h('option', { value: t }, t))));
   I.type.value = F.type;
-  dlg.append(head(dlg, ed ? 'تعديل الإعلان' : 'إعلان جديد'), h('div', { class: 'db' }, src, embed, input('title', 'العنوان', { maxlength: 200 }), typeF, when, warns, input('place', 'المكان'), input('speaker', 'المتحدث (اختياري)'), aud, form1.el, live1.el, more), h('div', { class: 'df' }, see, err, save));
+  dlg.append(head(dlg, ed ? 'تعديل الإعلان' : 'إعلان جديد'), h('div', { class: 'db' }, src, embed, input('title', 'العنوان', { maxlength: 200 }), typeF, when, warns, suggest('place', 'المكان'), suggest('speaker', 'المتحدث (اختياري)'), aud, form1.el, live1.el, more), h('div', { class: 'df' }, see, err, save));
   draw(); drawAud(); drawShot(); info();
+  if (cp) { ['title', 'type', 'place', 'speaker', 'organizer', 'registration', 'audience', 'form', 'live', 'link'].forEach(k => { touched[k] = 1; }); hint.textContent = 'نسخة من إعلان سابق. اختر التاريخ الجديد، وراجع الصور والنص فقد يحملان التاريخ القديم.'; }
   if (ed) Object.assign(touched, { title: 1, type: 1, place: 1, speaker: 1, date: 1, time: 1, organizer: 1, registration: 1, audience: 1, form: 1, live: 1, link: F.link ? 1 : 0 });
   dlg.onclose = () => { if (form && form.dlg === dlg) form = null; };
   form = { dlg, addImages, addLink: (u, quiet) => { F.link = u; I.link.value = u; touched.link = 1; dirty = true; more.open = true; return quiet ? null : fetchLink(); }, addText: t => { text.value = t.slice(0, 5000); dirty = true; read(); } };
-  if (ed) loadThumbs().then(drawShot);
+  if (ed || cp) loadThumbs().then(drawShot);
   open(dlg, () => {
     if (busy) return true;
     if (!dirty) return false;
     ask('إغلاق دون حفظ؟ سيضيع ما كتبته.', [['إغلاق دون حفظ', 'bad', async () => close(dlg, true)]]);
     return true;
   });
-  if (!ed && matchMedia('(min-width:900px)').matches) text.focus();
+  if (!ed && !cp && matchMedia('(min-width:900px)').matches) text.focus();
 }
 
 /* يصغّر الصورة في الهاتف قبل إرسالها */

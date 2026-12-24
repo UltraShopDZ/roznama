@@ -1,5 +1,5 @@
 /* يفتح التطبيق دون اتصال، ويستقبل ما يُشارك إليه من تطبيقات الهاتف، ويعرض التنبيهات. */
-const V = 'rz-b4caec3173', SHARED = 'rz-shared', FONTS = 'rz-fonts', PUSH = 'rz-push';
+const V = 'rz-231a222b9d', SHARED = 'rz-shared', FONTS = 'rz-fonts', PUSH = 'rz-push';
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(k => k.startsWith('rz-') && ![V, SHARED, FONTS, PUSH].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -23,7 +23,7 @@ async function notify() {
     } catch (err) { await new Promise(r => setTimeout(r, 2000)); }
   }
   list = list || [{ id: '', title: 'رزنامة', body: 'لديك تنبيه عن نشاط قريب. افتح التطبيق لتراه.' }];
-  await Promise.all(list.map(n => self.registration.showNotification(n.title, { body: n.body, tag: n.id || 'rz', renotify: true, icon: 'icon-192.png', lang: 'ar', dir: 'rtl', data: { id: n.id } })));
+  await Promise.all(list.map(n => self.registration.showNotification(n.title, { body: n.body, tag: n.tag || n.id || 'rz', renotify: true, icon: 'icon-192.png', lang: 'ar', dir: 'rtl', data: { id: n.id } })));
 }
 self.addEventListener('notificationclick', e => {
   const id = (e.notification.data || {}).id || '';
