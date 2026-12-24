@@ -174,7 +174,7 @@ tr.past td{color:var(--soft)}
 
 /* المشاركة */
 .who{padding:12px 0;border-bottom:1px solid var(--line)}
-.who .row{flex-wrap:wrap;margin-top:8px}.who .btn{min-height:42px;padding:6px 14px;font-size:14px}
+.who .row{flex-wrap:wrap;margin-top:8px}.who .role{display:flex;align-items:center;gap:12px}.who .role b{flex:1;min-width:0;overflow-wrap:anywhere}.who .role select{width:auto;max-width:62%;min-height:44px;padding:6px 12px;font-size:15px}.who .btn{min-height:42px;padding:6px 14px;font-size:14px}
 .brand{display:flex;align-items:center;gap:10px}.brand svg{width:36px;height:36px;stroke:none}
 [hidden]{display:none!important}
 body.guest{padding-bottom:88px}.open .nav{grid-template-columns:repeat(3,1fr)}
@@ -1024,10 +1024,15 @@ async function copy(text, done) {
 function openShare() {
   const dlg = h('dialog', { 'aria-label': 'المشاركة' }), body = h('div', { class: 'db' });
   dlg.append(head(dlg, 'المشاركة'), body);
-  const roleAr = r => r === 'edit' ? 'يضيف ويعدّل ويحذف' : 'يشاهد فقط';
+  const roles = now => [['view', 'يشاهد فقط'], ['edit', 'يضيف ويعدّل ويحذف']].map(([v, t]) => h('option', { value: v, selected: v === now }, t));
+  const setRole = async (p, role, sel) => {
+    if (sel) sel.disabled = true;
+    try { take(await call('personRole', { key: p.key, role })); draw(); toast('صلاحية «' + p.name + '» الآن: ' + (role === 'edit' ? 'يضيف ويعدّل ويحذف.' : 'يشاهد فقط.'), sel && (() => setRole(p, p.role))); }
+    catch (e) { draw(); toast(e.message); }
+  };
   const draw = () => {
     const name = h('input', { placeholder: 'مثلا: أخي' }), err = h('p', { class: 'err', role: 'alert' });
-    const role = h('select', {}, h('option', { value: 'view' }, 'يشاهد فقط'), h('option', { value: 'edit' }, 'يضيف ويعدّل ويحذف'));
+    const role = h('select', {}, roles('view'));
     const add = h('button', { type: 'button', class: 'btn go wide', onclick: async () => { add.disabled = true; err.textContent = ''; try { take(await call('personAdd', { name: name.value, role: role.value })); draw(); } catch (e) { err.textContent = e.message; add.disabled = false; } } }, 'إنشاء رابط له');
     const mine = h('input', { value: D.name === 'صاحب الصفحة' ? '' : D.name, placeholder: 'صاحب الصفحة', maxlength: 40 }), errMine = h('p', { class: 'err', role: 'alert' });
     const flip = on => async () => { take(await call('settings', { open: on })); draw(); toast(on ? 'الصفحة العامة مفتوحة.' : 'أُغلقت الصفحة العامة.'); };
@@ -1039,7 +1044,7 @@ function openShare() {
     body.replaceChildren(
       h('label', { class: 'f' }, h('span', {}, 'اسم الشخص'), name), h('label', { class: 'f' }, h('span', {}, 'صلاحيته'), role), err, add,
       D.people.length ? h('h3', { style: 'margin-top:24px;font-size:16px' }, 'لديهم رابط') : '',
-      ...D.people.map(p => h('div', { class: 'who' }, h('b', {}, p.name), h('span', { class: 'soft sm' }, '، ' + roleAr(p.role)), h('div', { class: 'row' },
+      ...D.people.map(p => h('div', { class: 'who' }, h('label', { class: 'role' }, h('b', {}, p.name), h('select', { 'aria-label': 'صلاحية ' + p.name, onchange: e => setRole(p, e.currentTarget.value, e.currentTarget) }, roles(p.role))), h('div', { class: 'row' },
         p.link && h('button', { type: 'button', class: 'btn go', onclick: () => copy(p.link) }, 'نسخ الرابط'),
         p.link && h('a', { class: 'btn', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent('هذا رابطك الخاص إلى «' + APP + '» لمتابعة النشاطات:\n' + p.link) }, 'واتساب'),
         h('button', { type: 'button', class: 'btn bad', onclick: () => ask('إلغاء رابط «' + p.name + '»؟ لن يفتح الصفحة بعد الآن.', [['إلغاء الرابط', 'bad', async () => { take(await call('personDel', { key: p.key })); draw(); toast('أُلغي الرابط.'); }]]) }, 'إلغاء')))),
