@@ -1,5 +1,5 @@
 /* يفتح التطبيق دون اتصال، ويستقبل ما يُشارك إليه من تطبيقات الهاتف، ويعرض التنبيهات. */
-const V = 'rz-16fdcb865c', SHARED = 'rz-shared', FONTS = 'rz-fonts', PUSH = 'rz-push';
+const V = 'rz-1ab71f1ca8', SHARED = 'rz-shared', FONTS = 'rz-fonts', PUSH = 'rz-push';
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(k => k.startsWith('rz-') && ![V, SHARED, FONTS, PUSH].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())));

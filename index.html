@@ -10,11 +10,24 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#edf2f3" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0d181c" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script>
+/* المظهر: نهاري أو ليلي أو حسب الجهاز. يُطبّق قبل الرسم حتى لا تومض الصفحة. */
+const theme = { sys: matchMedia('(prefers-color-scheme:dark)'), pick: '',
+  dark() { return this.pick ? this.pick === 'dark' : this.sys.matches; },
+  apply() {
+    const d = this.dark(); document.documentElement.dataset.theme = d ? 'dark' : 'light';
+    document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.content = d ? '#0d181c' : '#edf2f3'; });
+    if (this.show) this.show();
+  },
+  set(p) { this.pick = p; try { if (p) localStorage.setItem('rz.theme', p); else localStorage.removeItem('rz.theme'); } catch (e) { /* الذاكرة ممنوعة */ } this.apply(); } };
+try { theme.pick = { light: 'light', dark: 'dark' }[localStorage.getItem('rz.theme')] || ''; } catch (e) { /* الذاكرة ممنوعة */ }
+theme.sys.addEventListener('change', () => theme.apply()); theme.apply();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;--bg:#edf2f3;--card:#fff;--ink:#12262c;--soft:#4f6871;--line:#d3dfe2;--main:#0f5c6e;--on:#fff;--tint:#dcebee;--sun:#b8660a;--hero:#0f5c6e;--warn:#fff0d6;--warnink:#774700;--bad:#b3261e;--tl:92%;--ts:55%;--til:27%;--shade:rgba(10,30,36,.45)}
-@media (prefers-color-scheme:dark){:root{--bg:#0d181c;--card:#15252b;--ink:#e6eff1;--soft:#9eb5bc;--line:#2b4048;--main:#74cbde;--on:#06252d;--tint:#1c3840;--sun:#f0b057;--hero:#17495a;--warn:#3a2c10;--warnink:#f6d08c;--bad:#ff9a90;--tl:21%;--ts:35%;--til:80%;--shade:rgba(0,0,0,.6)}}
+:root{color-scheme:light;--bg:#edf2f3;--card:#fff;--ink:#12262c;--soft:#4f6871;--line:#d3dfe2;--main:#0f5c6e;--on:#fff;--tint:#dcebee;--sun:#b8660a;--hero:#0f5c6e;--warn:#fff0d6;--warnink:#774700;--bad:#b3261e;--tl:92%;--ts:55%;--til:27%;--shade:rgba(10,30,36,.45)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d181c;--card:#15252b;--ink:#e6eff1;--soft:#9eb5bc;--line:#2b4048;--main:#74cbde;--on:#06252d;--tint:#1c3840;--sun:#f0b057;--hero:#17495a;--warn:#3a2c10;--warnink:#f6d08c;--bad:#ff9a90;--tl:21%;--ts:35%;--til:80%;--shade:rgba(0,0,0,.6)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 "Readex Pro","Segoe UI",Tahoma,sans-serif;padding-bottom:160px}
@@ -39,6 +52,7 @@ svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 16px}
 .top .in{max-width:1060px;margin:auto;display:flex;align-items:center;gap:8px}
 .top h1{font-size:22px;font-weight:600;flex:1}
+@media (max-width:480px){.top .in{gap:2px}.top .ico{width:42px}}
 #view{max-width:1060px;margin:auto;padding:4px 16px 24px}
 .nav{position:fixed;inset:auto 0 0 0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:12px;font-size:12px;color:var(--soft)}
@@ -174,7 +188,7 @@ tr.past td{color:var(--soft)}
 
 /* المشاركة */
 .who{padding:12px 0;border-bottom:1px solid var(--line)}
-.who .row{flex-wrap:wrap;margin-top:8px}.who .role{display:flex;align-items:center;gap:12px}.who .role b{flex:1;min-width:0;overflow-wrap:anywhere}.who .role select{width:auto;max-width:62%;min-height:44px;padding:6px 12px;font-size:15px}.who .btn{min-height:42px;padding:6px 14px;font-size:14px}
+.who .row{flex-wrap:wrap;margin-top:8px}.who .role{display:flex;align-items:center;gap:12px}.who .role b{flex:1;min-width:0;overflow-wrap:anywhere}.who .role .ico{width:40px;height:40px;vertical-align:middle;color:var(--soft)}.who .role select{width:auto;max-width:62%;min-height:44px;padding:6px 12px;font-size:15px}.who .btn{min-height:42px;padding:6px 14px;font-size:14px}
 .brand{display:flex;align-items:center;gap:10px}.brand svg{width:36px;height:36px;stroke:none}
 [hidden]{display:none!important}
 body.guest{padding-bottom:88px}.open .nav{grid-template-columns:repeat(3,1fr)}
@@ -245,7 +259,7 @@ summary{cursor:pointer;color:var(--main);font-weight:500;font-size:14px;padding:
 </style>
 </head>
 <body>
-<header class="top"><div class="in"><h1 id="ttl"></h1><button class="ico" id="bell" aria-label="التنبيهات" hidden></button><button class="ico" id="share" aria-label="مشاركة" hidden></button><button class="ico" id="find" aria-label="بحث وترشيح"></button><button class="ico" id="reload" aria-label="تحديث"></button></div></header>
+<header class="top"><div class="in"><h1 id="ttl"></h1><button class="ico" id="bell" aria-label="التنبيهات" hidden></button><button class="ico" id="share" aria-label="مشاركة" hidden></button><button class="ico" id="theme" aria-label="المظهر: نهاري أو ليلي"></button><button class="ico" id="find" aria-label="بحث وترشيح"></button><button class="ico" id="reload" aria-label="تحديث"></button></div></header>
 <main id="view"></main>
 <nav class="nav" id="nav" aria-label="الأقسام"></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -726,6 +740,7 @@ const ICON = {
   share: '<circle cx="18" cy="5" r="2.800"/><circle cx="6" cy="12" r="2.800"/><circle cx="18" cy="19" r="2.800"/><path d="m8.500 10.600 7-4.200M8.500 13.400l7 4.200"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   table: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 10v10"/>', web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>', moon: '<path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', find: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', reload: '<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>',
   prev: '<path d="m9 5 7 7-7 7"/>', next: '<path d="m15 5-7 7 7 7"/>', warn: '<path d="M12 4 2.5 20h19zM12 10v4M12 17h.01"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pin: '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -876,6 +891,7 @@ function frame() {
   $('nav').replaceChildren(...(canEdit() ? [h('button', { type: 'button', class: 'add', onclick: () => openForm() }, ic('plus'), h('span', {}, 'أضف إعلانا'))] : []), ...TABS.filter(t => !isOpen() || !PRIVATE.includes(t[0])).map(b));
   $('bell').replaceChildren(ic('bell')); $('bell').hidden = isOpen(); $('bell').onclick = openBell;
   $('share').replaceChildren(ic('share')); $('share').hidden = !isOwner(); $('share').onclick = openShare;
+  theme.show = () => $('theme').replaceChildren(ic(theme.dark() ? 'moon' : 'sun')); theme.show(); $('theme').onclick = openTheme;
   $('find').replaceChildren(ic('find')); $('reload').replaceChildren(ic('reload'));
   $('find').onclick = () => { S.find = !S.find; if (!S.find) S.q = S.aud = ''; if (S.tab !== 'table') S.tab = 'list'; render(); if (S.find) document.querySelector('.search').focus(); };
   $('reload').onclick = () => refresh(true);
@@ -1069,6 +1085,13 @@ function webView() {
   return out;
 }
 
+/* ───── المظهر ───── */
+function openTheme() {
+  const dlg = h('dialog', { class: 'small', 'aria-label': 'المظهر' }), box = h('div', { class: 'pick' });
+  const draw = () => box.replaceChildren(...[['light', 'sun', 'نهاري'], ['dark', 'moon', 'ليلي'], ['', '', 'حسب الجهاز']].map(([k, i, t]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(theme.pick === k), onclick: () => { theme.set(k); draw(); } }, i && ic(i), t)));
+  draw(); dlg.append(head(dlg, 'المظهر'), h('div', { class: 'db' }, box)); open(dlg);
+}
+
 /* ───── المشاركة ───── */
 async function copy(text, done) {
   try { await navigator.clipboard.writeText(text); }
@@ -1084,6 +1107,12 @@ function openShare() {
     try { take(await call('personRole', { key: p.key, role })); draw(); toast('صلاحية «' + p.name + '» الآن: ' + (role === 'edit' ? 'يضيف ويعدّل ويحذف.' : 'يشاهد فقط.'), sel && (() => setRole(p, p.role))); }
     catch (e) { draw(); toast(e.message); }
   };
+  const rename = p => {
+    const d = h('dialog', { class: 'small', 'aria-label': 'تغيير الاسم' }), i = h('input', { value: p.name, maxlength: 40 }), e = h('p', { class: 'err', role: 'alert' });
+    const ok = h('button', { type: 'submit', class: 'btn go wide' }, 'حفظ الاسم');
+    const go = async ev => { ev.preventDefault(); ok.disabled = true; e.textContent = ''; try { take(await call('personRename', { key: p.key, name: i.value })); close(d, true); draw(); toast('تغيّر الاسم. رابطه وعلاماته كما هي.'); } catch (x) { e.textContent = x.message; ok.disabled = false; } };
+    d.append(head(d, 'تغيير الاسم'), h('form', { class: 'db', onsubmit: go }, h('label', { class: 'f' }, h('span', {}, 'اسم الشخص'), i), e, ok)); open(d, () => ok.disabled); i.select();
+  };
   const draw = () => {
     const name = h('input', { placeholder: 'مثلا: أخي' }), err = h('p', { class: 'err', role: 'alert' });
     const role = h('select', {}, roles('view'));
@@ -1098,7 +1127,7 @@ function openShare() {
     body.replaceChildren(
       h('label', { class: 'f' }, h('span', {}, 'اسم الشخص'), name), h('label', { class: 'f' }, h('span', {}, 'صلاحيته'), role), err, add,
       D.people.length ? h('h3', { style: 'margin-top:24px;font-size:16px' }, 'لديهم رابط') : '',
-      ...D.people.map(p => h('div', { class: 'who' }, h('label', { class: 'role' }, h('b', {}, p.name), h('select', { 'aria-label': 'صلاحية ' + p.name, onchange: e => setRole(p, e.currentTarget.value, e.currentTarget) }, roles(p.role))), h('div', { class: 'row' },
+      ...D.people.map(p => h('div', { class: 'who' }, h('div', { class: 'role' }, h('b', {}, p.name, h('button', { type: 'button', class: 'ico', 'aria-label': 'تغيير اسم ' + p.name, onclick: () => rename(p) }, ic('pen'))), h('select', { 'aria-label': 'صلاحية ' + p.name, onchange: e => setRole(p, e.currentTarget.value, e.currentTarget) }, roles(p.role))), h('div', { class: 'row' },
         p.link && h('button', { type: 'button', class: 'btn go', onclick: () => copy(p.link) }, 'نسخ الرابط'),
         p.link && h('a', { class: 'btn', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent('هذا رابطك الخاص إلى «' + APP + '» لمتابعة النشاطات:\n' + p.link) }, 'واتساب'),
         h('button', { type: 'button', class: 'btn bad', onclick: () => ask('إلغاء رابط «' + p.name + '»؟ لن يفتح الصفحة بعد الآن.', [['إلغاء الرابط', 'bad', async () => { take(await call('personDel', { key: p.key })); draw(); toast('أُلغي الرابط.'); }]]) }, 'إلغاء')))),
@@ -1274,7 +1303,7 @@ function follow(r, sib, dlg, fast) {
     box.replaceChildren(h('h3', { style: 'margin-bottom:10px' }, now ? 'هل حضرته؟' : 'هل ستحضره؟'),
       h('div', { class: 'pick' }, (now ? ['went', 'missed', 'no', 'notme'] : ['interested', 'going', 'missed', 'no', 'notme']).map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(r.my === k), onclick: () => { const v = r.my === k ? '' : k; set([r.id], { my: v }); if (fast && v && !(r.form && !r.reg && up) && !sib.some(x => begun(x) === now && x.my !== v)) { close(dlg, true); toast('علّمته: ' + myName(v, r) + '.'); } } }, ic(MY[k][0]), myName(k, r)))),
       ...[r.my && rest.length > 0 && h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => set(rest.map(x => x.id), { my: r.my }) }, 'طبّقه على باقي الأيام (' + rest.length + ')'), sw,
-        h('button', { type: 'button', class: 'btn wide', style: 'margin-top:14px', onclick: () => { const on = !r.hid, ids = sib.concat(r).map(x => x.id); mark(ids, { hid: on ? '1' : '' }); close(dlg, true); toast(on ? 'أُخفي الإعلان. تجده في «متابعتي» تحت «مخفية».' : 'عاد الإعلان إلى القائمة.', on && (() => mark(ids, { hid: '' }))); } }, ic(r.hid ? 'eye' : 'hide'), r.hid ? 'إظهاره من جديد' : sib.length ? 'إخفاء الإعلان بكل أيامه' : 'إخفاء الإعلان')].filter(Boolean));
+        h('button', { type: 'button', class: 'btn wide', style: 'margin-top:14px', onclick: () => { const on = !r.hid, ids = sib.concat(r).map(x => x.id); mark(ids, { hid: on ? '1' : '' }); close(dlg, true); toast(on ? 'أُخفي الإعلان. تجده في «متابعتي» تحت «مخفية».' : 'عاد الإعلان إلى القائمة.', on && (() => mark(ids, { hid: '' }))); } }, ic(r.hid ? 'eye' : 'hide'), r.hid ? 'إظهاره من جديد' : sib.length ? 'إخفاؤه عندي بكل أيامه' : 'إخفاؤه عندي')].filter(Boolean));
   };
   draw(); return box;
 }
