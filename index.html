@@ -740,7 +740,7 @@ const ICON = {
   share: '<circle cx="18" cy="5" r="2.800"/><circle cx="6" cy="12" r="2.800"/><circle cx="18" cy="19" r="2.800"/><path d="m8.500 10.600 7-4.200M8.500 13.400l7 4.200"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   table: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 10v10"/>', web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3z"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>', moon: '<path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>', moon: '<path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', find: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', reload: '<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>',
   prev: '<path d="m9 5 7 7-7 7"/>', next: '<path d="m15 5-7 7 7 7"/>', warn: '<path d="M12 4 2.5 20h19zM12 10v4M12 17h.01"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pin: '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -828,7 +828,7 @@ const regLeft = r => r.deadline ? diffDays_(r.deadline, today()) : null, regOver
 function regText(r) { const d = regLeft(r); return d === null || d > 7 ? 'يحتاج تسجيلا' : d < 0 ? 'انتهى التسجيل' : d === 0 ? 'آخر يوم للتسجيل' : d === 1 ? 'آخر أجل للتسجيل غدا' : 'التسجيل ينتهي بعد ' + some(d, '', 'يومين', 'أيام', 'يوما'); }
 function badges(r) {
   const b = (cls, icon, t) => h('span', { class: cls }, ic(icon), t);
-  return [r.audience && b('mk', 'people', r.audience), r.form && (r.reg ? b('mk', 'ok', 'تم التسجيل') : isUp(r) && b(regOver(r) ? 'mk off' : 'clash', 'form', regText(r))), r.live && b('mk live', 'live', 'بث مباشر'), r.my && b('mk ' + (wanted({ my: r.my }) ? 'on' : 'off'), MY[r.my][0], myName(r.my, r)), r.hid && b('mk off', 'hide', 'مخفي')];
+  return [r.audience && b('mk', 'people', r.audience), r.form && (r.reg ? b('mk', 'ok', 'تم التسجيل') : isUp(r) && b(regOver(r) ? 'mk off' : 'clash', 'form', regText(r))), r.live && b('mk live', 'live', 'بث مباشر'), r.my && b('mk ' + (wanted({ my: r.my }) ? 'on' : 'off'), MY[r.my][0], myName(r.my, r)), r.hid && b('mk off', 'hide', 'مخفي'), r.priv === '2' && b('mk', 'lock', 'لي فقط')];
 }
 
 /* ───── الصور المصغرة ───── */
@@ -1273,7 +1273,7 @@ function openEvent(id) {
   body.append(h('div', { class: 'tags' }, h('span', { class: 'tag', hue: r.type }, r.type)), h('h2', { style: 'font-size:21px;font-weight:600;line-height:1.5' }, r.title));
   busy.forEach(x => body.append(h('p', { class: 'note', style: 'margin-top:10px' }, 'يتعارض مع: ' + x.title + ' (' + hours(x) + ')')));
   body.append(h('div', { class: 'info' }, line('cal', dayAr(r.date) + ' ' + r.date.slice(0, 4) + (up ? '، ' + until(r) : '، انتهى')), line('clock', hours(r)), line('mic', r.speaker), (r.place || r.city) && line('pin', [[r.place, r.city].filter(Boolean).join('، '), r.place && ['، ', h('a', { href: mapUrl(r), rel: 'noopener' }, 'ابحث عنه في الخريطة')]].filter(Boolean)),
-    line('book', r.program), line('org', r.organizer), line('people', r.audience), r.form && line('form', ['يحتاج تسجيلا مسبقا', isUrl(r.form) && ['، ', h('a', { href: r.form, rel: 'noopener' }, 'فتح الاستمارة')]].filter(Boolean)), r.deadline && line('clock', 'آخر أجل للتسجيل: ' + dayAr(r.deadline) + (up ? { '-1': '، انتهى', 0: '، اليوم', 1: '، غدا' }[Math.max(-1, regLeft(r))] || '' : '')), line(r.form ? 'info' : 'form', tel(r.registration)), r.live && line('live', ['فيه بث مباشر', isUrl(r.live) && ['، ', h('a', { href: r.live, rel: 'noopener' }, 'فتح البث')]].filter(Boolean)), line('info', tel(r.notes)), line('user', r.by && 'أضافه: ' + r.by), r.priv && line('people', 'مخفي عن الصفحة العامة وصورة الأسبوع'), /^https?:/i.test(r.link) && line('link', h('a', { href: r.link, rel: 'noopener' }, 'فتح الإعلان الأصلي')),
+    r.priv === '2' && line('lock', 'لا يراه غيرك في رزنامة'), line('book', r.program), line('org', r.organizer), line('people', r.audience), r.form && line('form', ['يحتاج تسجيلا مسبقا', isUrl(r.form) && ['، ', h('a', { href: r.form, rel: 'noopener' }, 'فتح الاستمارة')]].filter(Boolean)), r.deadline && line('clock', 'آخر أجل للتسجيل: ' + dayAr(r.deadline) + (up ? { '-1': '، انتهى', 0: '، اليوم', 1: '، غدا' }[Math.max(-1, regLeft(r))] || '' : '')), line(r.form ? 'info' : 'form', tel(r.registration)), r.live && line('live', ['فيه بث مباشر', isUrl(r.live) && ['، ', h('a', { href: r.live, rel: 'noopener' }, 'فتح البث')]].filter(Boolean)), line('info', tel(r.notes)), line('user', r.by && 'أضافه: ' + r.by), r.priv === '1' && line('people', 'مخفي عن الصفحة العامة وصورة الأسبوع'), /^https?:/i.test(r.link) && line('link', h('a', { href: r.link, rel: 'noopener' }, 'فتح الإعلان الأصلي')),
     up && !isOwner() && line('plus', h('a', { href: gcal(r), rel: 'noopener' }, 'أضفه إلى تقويمي'))));
   if (r.caption) body.append(captionBox(r.caption));
   if (!isOpen()) body.append(follow(r, sib, dlg));
@@ -1653,7 +1653,7 @@ function openForm(o) {
   const warns = h('div', { style: 'margin-bottom:14px' }), see = h('button', { type: 'button', class: 'see', 'aria-live': 'polite', onclick: () => (twin.firstChild ? twin : warns).scrollIntoView({ block: 'center' }) }), err = h('p', { class: 'err', role: 'alert' });
   const save = h('button', { type: 'button', class: 'btn go grow', onclick: submit });
   function info() {
-    err.textContent = '';
+    err.textContent = ''; drawSeen();
     const list = solved().filter(s => s.date), out = notes.slice(), found = twins(), others = D.events.filter(r => isUp(r) && !(ed || []).some(x => x.id === r.id) && !found.some(x => x.group === (r.group || r.id)));
     drawTwin(found);
     const past = list.filter(s => span_(s).end <= Date.now());
@@ -1694,11 +1694,17 @@ function openForm(o) {
   const linkF = input('link', 'رابط الإعلان', { type: 'url', dir: 'ltr', placeholder: 'https://' });
   linkF.append(h('span', { class: 'row', style: 'margin-top:0' }, I.link, get));
   const more = h('details', { class: 'f', open: !!ed }, h('summary', {}, 'تفاصيل أكثر: المنظّم، التسجيل، الرابط'), h('div', { style: 'height:8px' }),
-    input('city', 'المدينة', { list: 'cities' }), h('datalist', { id: 'cities' }, CITIES.map(c => h('option', { value: c }))), suggest('organizer', 'المنظّم'), input('registration', 'معلومات التسجيل والاتصال', { placeholder: 'هاتف أو بريد' }), input('notes', 'ملاحظات', { rows: 3 }, 'textarea'), linkF,
-    h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!F.priv), onclick: e => { F.priv = F.priv ? '' : '1'; dirty = true; e.currentTarget.setAttribute('aria-checked', String(!!F.priv)); } }, h('span', { class: 'grow' }, 'إخفاؤه عن الصفحة العامة وصورة الأسبوع'), h('u', {})));
-  const typeF = h('label', { class: 'f' }, h('span', {}, 'النوع'), I.type = h('select', { onchange: e => { F.type = e.target.value; touched.type = 1; dirty = true; e.target.classList.remove('auto'); } }, TYPES.map(t => h('option', { value: t }, t))));
+    input('city', 'المدينة', { list: 'cities' }), h('datalist', { id: 'cities' }, CITIES.map(c => h('option', { value: c }))), suggest('organizer', 'المنظّم'), input('registration', 'معلومات التسجيل والاتصال', { placeholder: 'هاتف أو بريد' }), input('notes', 'ملاحظات', { rows: 3 }, 'textarea'), linkF,);
+  const seenBy = h('div', { class: 'f' }), mineTo = !ed || (ed[0].by ? ed[0].by === D.name : isOwner());
+  function drawSeen() {
+    const all = [['', '', 'الجميع'], ['1', 'people', isOwner() ? 'من أضفتهم فقط' : 'المشاركون فقط'], ['2', 'lock', 'أنا فقط']].filter(x => x[0] !== '2' || mineTo);
+    seenBy.replaceChildren(h('span', {}, 'من يراه؟'), h('div', { class: 'pick', role: 'group', 'aria-label': 'من يراه؟' }, all.map(([k, i, t]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(F.priv === k), onclick: () => { F.priv = k; dirty = true; drawSeen(); } }, i && ic(i), t))),
+      h('p', { class: 'soft sm', style: 'margin:6px 0 0' }, F.priv === '2' ? 'لا يراه غيرك في رزنامة، ولا يصل عنه تنبيه إلى أحد غيرك.' + (isOwner() ? '' : ' لكن صاحب الصفحة يستطيع رؤيته في جدول Google.')
+        : F.priv ? 'يراه من لديه رابط باسمه. لا يظهر في الصفحة العامة ولا في صورة الأسبوع.' : (F.type === 'دعوة' || /دعوة/.test(F.title)) && mineTo ? 'يراه الجميع. إن كانت دعوة خاصة بك فاختر «أنا فقط».' : 'يراه من لديه رابط باسمه، وزوار الصفحة العامة إن كانت مفتوحة.'));
+  }
+  const typeF = h('label', { class: 'f' }, h('span', {}, 'النوع'), I.type = h('select', { onchange: e => { F.type = e.target.value; touched.type = 1; dirty = true; e.target.classList.remove('auto'); drawSeen(); } }, TYPES.map(t => h('option', { value: t }, t))));
   I.type.value = F.type;
-  dlg.append(head(dlg, ed ? 'تعديل الإعلان' : 'إعلان جديد'), h('div', { class: 'db' }, twin, src, embed, input('title', 'العنوان', { maxlength: 200 }), typeF, when, warns, suggest('place', 'المكان'), suggest('speaker', 'المتحدث (اختياري)'), aud, form1.el, live1.el, more), h('div', { class: 'df' }, see, err, save));
+  dlg.append(head(dlg, ed ? 'تعديل الإعلان' : 'إعلان جديد'), h('div', { class: 'db' }, twin, src, embed, input('title', 'العنوان', { maxlength: 200 }), typeF, when, warns, suggest('place', 'المكان'), suggest('speaker', 'المتحدث (اختياري)'), aud, seenBy, form1.el, live1.el, more), h('div', { class: 'df' }, see, err, save));
   draw(); drawAud(); drawShot(); info();
   if (cp) { ['title', 'type', 'place', 'speaker', 'organizer', 'registration', 'audience', 'form', 'live', 'link'].forEach(k => { touched[k] = 1; }); hint.textContent = 'نسخة من إعلان سابق. اختر التاريخ الجديد، وراجع الصور والنص فقد يحملان التاريخ القديم.'; }
   if (ed) Object.assign(touched, { title: 1, type: 1, place: 1, speaker: 1, date: 1, time: 1, organizer: 1, registration: 1, audience: 1, form: 1, live: 1, link: F.link ? 1 : 0 });
