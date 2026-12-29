@@ -12,15 +12,21 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <script>
 /* المظهر: نهاري أو ليلي أو حسب الجهاز. يُطبّق قبل الرسم حتى لا تومض الصفحة. */
-const theme = { sys: matchMedia('(prefers-color-scheme:dark)'), pick: '',
+const theme = { sys: matchMedia('(prefers-color-scheme:dark)'), pick: '', color: '',
+  /* الاسم، درجة اللون، قوته، لون الإبراز المقابل */
+  COLORS: { '': ['فيروزي', 192, 1], green: ['أخضر', 150, .8], olive: ['زيتوني', 82, .65], sand: ['رملي', 32, .85, 200], red: ['عنابي', 356, .8, 200], pink: ['وردي', 328, .8], violet: ['بنفسجي', 266, .75], blue: ['أزرق', 218, .95], gray: ['رمادي', 210, .12] },
   dark() { return this.pick ? this.pick === 'dark' : this.sys.matches; },
   apply() {
-    const d = this.dark(); document.documentElement.dataset.theme = d ? 'dark' : 'light';
-    document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.content = d ? '#0d181c' : '#edf2f3'; });
+    const d = this.dark(); el = document.documentElement, c = this.color && this.COLORS[this.color]; el.dataset.theme = d ? 'dark' : 'light';
+    if (c) { el.dataset.color = this.color; el.style.setProperty('--H', c[1]); el.style.setProperty('--C', c[2]); if (c[3]) el.style.setProperty('--sun', 'hsl(' + c[3] + (d ? ' 75% 65%)' : ' 80% 32%)')); else el.style.removeProperty('--sun'); }
+    else { delete el.dataset.color; ['--H', '--C', '--sun'].forEach(k => el.style.removeProperty(k)); }
+    document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.content = c ? 'hsl(' + c[1] + ' ' + Math.round((d ? 36 : 20) * c[2]) + '% ' + (d ? 8 : 94) + '%)' : d ? '#0d181c' : '#edf2f3'; });
     if (this.show) this.show();
   },
-  set(p) { this.pick = p; try { if (p) localStorage.setItem('rz.theme', p); else localStorage.removeItem('rz.theme'); } catch (e) { /* الذاكرة ممنوعة */ } this.apply(); } };
-try { theme.pick = { light: 'light', dark: 'dark' }[localStorage.getItem('rz.theme')] || ''; } catch (e) { /* الذاكرة ممنوعة */ }
+  save(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* الذاكرة ممنوعة */ } this.apply(); },
+  set(p) { this.pick = p; this.save('rz.theme', p); },
+  paint(c) { this.color = c; this.save('rz.color', c); } };
+try { theme.pick = { light: 'light', dark: 'dark' }[localStorage.getItem('rz.theme')] || ''; const c = localStorage.getItem('rz.color'); if (c && Object.prototype.hasOwnProperty.call(theme.COLORS, c)) theme.color = c; } catch (e) { /* الذاكرة ممنوعة */ }
 theme.sys.addEventListener('change', () => theme.apply()); theme.apply();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +34,9 @@ theme.sys.addEventListener('change', () => theme.apply()); theme.apply();
 <style>
 :root{color-scheme:light;--bg:#edf2f3;--card:#fff;--ink:#12262c;--soft:#4f6871;--line:#d3dfe2;--main:#0f5c6e;--on:#fff;--tint:#dcebee;--sun:#b8660a;--hero:#0f5c6e;--warn:#fff0d6;--warnink:#774700;--bad:#b3261e;--tl:92%;--ts:55%;--til:27%;--shade:rgba(10,30,36,.45)}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0d181c;--card:#15252b;--ink:#e6eff1;--soft:#9eb5bc;--line:#2b4048;--main:#74cbde;--on:#06252d;--tint:#1c3840;--sun:#f0b057;--hero:#17495a;--warn:#3a2c10;--warnink:#f6d08c;--bad:#ff9a90;--tl:21%;--ts:35%;--til:80%;--shade:rgba(0,0,0,.6)}
+/* ألوان أخرى: الدرجات نفسها، ويتغير اللون --H وقوته --C */
+:root[data-color]{--bg:hsl(var(--H) calc(20%*var(--C)) 94%);--ink:hsl(var(--H) calc(42%*var(--C)) 12%);--soft:hsl(var(--H) calc(17%*var(--C)) 35%);--line:hsl(var(--H) calc(20%*var(--C)) 85%);--main:hsl(var(--H) calc(76%*var(--C)) 25%);--tint:hsl(var(--H) calc(38%*var(--C)) 90%);--hero:hsl(var(--H) calc(76%*var(--C)) 25%)}
+:root[data-color][data-theme=dark]{--bg:hsl(var(--H) calc(36%*var(--C)) 8%);--card:hsl(var(--H) calc(34%*var(--C)) 12.500%);--ink:hsl(var(--H) calc(28%*var(--C)) 92%);--soft:hsl(var(--H) calc(17%*var(--C)) 68%);--line:hsl(var(--H) calc(26%*var(--C)) 23%);--main:hsl(var(--H) calc(62%*var(--C)) 72%);--on:hsl(var(--H) calc(76%*var(--C)) 10%);--tint:hsl(var(--H) calc(38%*var(--C)) 18%);--hero:hsl(var(--H) calc(58%*var(--C)) 23%)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 "Readex Pro","Segoe UI",Tahoma,sans-serif;padding-bottom:160px}
@@ -47,6 +56,20 @@ svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .btn.wide{width:100%}
 .ico{width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;flex:none}
 .ico:hover,.nav button:hover{background:var(--tint)}
+
+.lab>svg,.f>span>svg{width:17px;height:17px;vertical-align:-3px;margin-inline-end:6px;color:var(--main)}
+.dh h2>svg,.box h3>svg,.box h2>svg,.sib h3>svg{width:20px;height:20px;vertical-align:-4px;margin-inline-end:8px;color:var(--main)}
+.tag svg{width:13px;height:13px;vertical-align:-2px;margin-inline-end:4px}
+.card p>svg,.next p>svg,.next .in>svg{width:15px;height:15px;vertical-align:-3px;margin-inline-end:6px;opacity:.85}
+.swatch{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-inline-end:7px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
+.live1{display:inline-block;width:9px;height:9px;border-radius:50%;background:#1f9d57;margin-inline-end:2px}
+.cols{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:150px;border-bottom:1px solid var(--line);margin-top:14px}
+.cols button{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--soft)}
+.cols i{display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;background:var(--main)}
+.cols button[aria-pressed=false] i{opacity:.55}.cols button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.colx{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:11px;color:var(--soft);text-align:center;margin-top:4px}
+.zoom .strip>button.big{overflow:auto;display:block;cursor:zoom-out}.zoom .strip>button.big img{width:250%;height:auto;min-height:100%;max-width:none}
+.zoom .strip>button{cursor:zoom-in}.shot .im button{display:block}
 
 /* الهيكل */
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 16px}
@@ -259,7 +282,7 @@ summary{cursor:pointer;color:var(--main);font-weight:500;font-size:14px;padding:
 </style>
 </head>
 <body>
-<header class="top"><div class="in"><h1 id="ttl"></h1><button class="ico" id="bell" aria-label="التنبيهات" hidden></button><button class="ico" id="share" aria-label="مشاركة" hidden></button><button class="ico" id="theme" aria-label="المظهر: نهاري أو ليلي"></button><button class="ico" id="find" aria-label="بحث وترشيح"></button><button class="ico" id="reload" aria-label="تحديث"></button></div></header>
+<header class="top"><div class="in"><h1 id="ttl"></h1><button class="ico" id="bell" aria-label="التنبيهات" hidden></button><button class="ico" id="share" aria-label="مشاركة" hidden></button><button class="ico" id="theme" aria-label="المظهر: اللون والإضاءة"></button><button class="ico" id="find" aria-label="بحث وترشيح"></button><button class="ico" id="reload" aria-label="تحديث"></button></div></header>
 <main id="view"></main>
 <nav class="nav" id="nav" aria-label="الأقسام"></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -277,6 +300,11 @@ const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربع�
 const MONTHS = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const PRAYERS = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
 const TYPES = ['محاضرة', 'ندوة', 'ندوة عرس', 'دورة', 'معرض', 'حفل', 'مسابقة', 'لقاء', 'ملتقى', 'ورشة', 'درس', 'أمسية', 'رحلة', 'حملة تطوعية', 'اجتماع', 'دعوة', 'جنازة', 'أخرى'];
+/** نوع كتبه المستخدم: النوع الجاهز نفسه إن كان يشبهه، وإلا فاسم قصير نظيف. */
+function typeName_(t) {
+  t = String(t || '').replace(/[\s<>|]+/g, ' ').trim().slice(0, 30).trim();
+  return TYPES.find(x => fold_(x) === fold_(t)) || (fold_(t) ? t : 'أخرى');
+}
 const AUDIENCE = ['ذكور', 'إناث', 'أطفال', 'تلاميذ', 'طلبة', 'شباب', 'أولياء', 'عائلات'];
 
 // ───────── فهم نص الإعلان ─────────
@@ -793,7 +821,21 @@ let KEY = SHELL.key;
 const S = { tab: 'list', type: '', aud: '', q: '', find: false, hid: false, month: '', day: '', all: false, thumbs: {}, mine: 'going', logos: {}, seen: {} };
 try { S.seen = JSON.parse(localStorage.getItem('rz.seen')) || {}; } catch (e) { /* الذاكرة ممنوعة */ }
 const HUE = { 'محاضرة': 195, 'ندوة': 262, 'ندوة عرس': 335, 'دورة': 150, 'معرض': 38, 'حفل': 12, 'مسابقة': 80, 'لقاء': 222, 'ملتقى': 285, 'ورشة': 172, 'درس': 205, 'أمسية': 245, 'رحلة': 100, 'حملة تطوعية': 130, 'اجتماع': 215, 'دعوة': 320, 'جنازة': 200, 'أخرى': 200 };
+/* أيقونة كل نوع. ما يضيفه المستخدم له وسم ولون من اسمه */
+const TI = { 'محاضرة': 'mic', 'ندوة': 'chat', 'ندوة عرس': 'ring', 'دورة': 'cap', 'معرض': 'img', 'حفل': 'spark', 'مسابقة': 'cup', 'لقاء': 'people', 'ملتقى': 'org', 'ورشة': 'tool', 'درس': 'book', 'أمسية': 'moon', 'رحلة': 'way', 'حملة تطوعية': 'heart', 'اجتماع': 'people', 'دعوة': 'mail', 'جنازة': 'leaf' };
+const typeIc = t => ic(TI[t] || 'tag'), hueOf = t => HUE[t] == null ? [...String(t || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7) : HUE[t];
+const typeTag = r => h('span', { class: 'tag', hue: r.type }, typeIc(r.type), r.type);
+/* كل الأنواع: الجاهزة، ثم ما ورد في الإعلانات، و«أخرى» آخرا */
+const allTypes = more => { const mine = [...new Set(D.events.map(r => r.type).concat(more || []))].filter(t => t && !TYPES.includes(t)).sort((a, b) => a.localeCompare(b, 'ar')); return TYPES.slice(0, -1).concat(mine, TYPES.slice(-1)); };
+/* عنوان خانة مع أيقونته */
+const LABI = { 'العنوان': 'pen', 'النوع': 'tag', 'التاريخ': 'cal', 'التواريخ': 'cal', 'من': 'clock', 'إلى (اختياري)': 'clock', 'هل يتكرر؟': 'rep', 'يتوقف بعد يوم (اختياري)': 'cal', 'المكان': 'pin', 'المتحدث (اختياري)': 'mic', 'موجّه إلى': 'people', 'من يراه؟': 'eye', 'المدينة': 'pin', 'المنظّم': 'org', 'معلومات التسجيل والاتصال': 'phone', 'ملاحظات': 'info', 'رابط الإعلان': 'link', 'نص المنشور (الكابشن)': 'form', 'ما قُرئ من الصورة (لا يُحفظ)': 'img', 'اسم الشخص': 'user', 'صلاحيته': 'lock', 'اسمك الذي يراه من تشاركه': 'user', 'اسم الصفحة': 'web', 'متى أنبّهك؟': 'clock', 'لأي نشاطات؟': 'list', 'ونبّهني أيضا إلى': 'bell', 'اللون': 'paint', 'الإضاءة': 'sun', 'اسم النوع الجديد': 'tag',
+  'التنبيهات': 'bell', 'المشاركة': 'share', 'المظهر': 'paint', 'النسخ الاحتياطية': 'save', 'تفاصيل النشاط': 'info', 'نشاط انتهى': 'ok', 'إعلان جديد': 'plus', 'تعديل الإعلان': 'pen', 'تغيير الاسم': 'pen', 'إرسال إلى واتساب': 'chat', 'نص المنشور': 'form', 'مواعيده التالية': 'rep', 'باقي أيام هذا الإعلان': 'cal', 'هل حضرته؟': 'ok', 'هل ستحضره؟': 'star', 'الزوار والمشاهدات': 'chart', 'نوع جديد': 'tag', 'زوار آخر 14 يوما': 'chart', 'الأكثر مشاهدة': 'eye', 'لديهم رابط': 'people', 'رابطك أنت': 'link', 'ينتظر جوابك': 'info', 'النسخ المحفوظة': 'save' };
+const named = t => LABI[t] ? [ic(LABI[t]), t] : t, lab = t => h('span', { class: 'lab' }, named(t));
 const ICON = {
+  tag: '<path d="M4 4h8l8.500 8.500a2 2 0 0 1 0 2.800l-5.200 5.200a2 2 0 0 1-2.800 0L4 12z"/><path d="M8.500 8.500h.01" stroke-width="3"/>', ring: '<circle cx="9" cy="14.500" r="5.500"/><circle cx="15.500" cy="14.500" r="5.500"/><path d="m9 6 -2-2.500h4z"/>', cap: '<path d="m2.500 9.500 9.500-4.500 9.500 4.500-9.500 4.500zM6.500 11.500v5c3 2.500 8 2.500 11 0v-5M21.500 9.500v5"/>',
+  spark: '<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>', cup: '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.500c0 3 1.500 5 4 5M17 6h3.500c0 3-1.500 5-4 5M12 15v3M8 20.500h8"/>', tool: '<path d="M14.500 6.500a4.200 4.200 0 0 1 5.300-2.800l-2.600 2.600 1 2.500 2.500 1 .1-.1a4.200 4.200 0 0 1-5.600 4L8 21l-4-4 7.300-7.200a4.200 4.200 0 0 1 3.200-3.300z"/>',
+  way: '<path d="M4 6.500 9 4l6 2.500L20 4v13.500L15 20l-6-2.500L4 20zM9 4v13.500M15 6.500V20"/>', heart: '<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m3.500 7.500 8.500 6 8.500-6"/>', leaf: '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-13 13M5 19c2-4 5-7 9-9"/>',
+  phone: '<path d="M6 3.500h3.500l1.500 4.500-2.200 1.600a11 11 0 0 0 5.600 5.600L16 13l4.500 1.500V18a2.500 2.500 0 0 1-2.700 2.500C10.500 20 4 13.500 3.500 6.200A2.500 2.500 0 0 1 6 3.500z"/>', paint: '<path d="M12 3a9 9 0 1 0 0 18c1.700 0 2.200-1.200 1.500-2.500-.8-1.500 0-3 2-3H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><path d="M8 9h.01M12 7h.01M16 9h.01M7 13h.01" stroke-width="2.800"/>', chart: '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" stroke-width="2.200"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', hide: '<path d="M4 4l16 16M9.900 5.700A9.600 9.600 0 0 1 12 5.500c5 0 8.300 4 9.500 6.500a13 13 0 0 1-2.700 3.700M6.300 7.500A13.500 13.500 0 0 0 2.500 12c1.200 2.500 4.500 6.500 9.500 6.500a9.600 9.600 0 0 0 4.200-1M10 10a2.800 2.800 0 0 0 4 4"/>', eye: '<path d="M2.500 12C3.700 9.500 7 5.500 12 5.500s8.300 4 9.500 6.500c-1.200 2.500-4.500 6.500-9.500 6.500S3.700 14.500 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>', ban: '<circle cx="12" cy="12" r="8.500"/><path d="m6 6 12 12"/>', notme: '<circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 12-5M16.500 16.500l4.500 4.500M21 16.500 16.500 21"/>',
   copy: '<rect x="8" y="8" width="12" height="13" rx="2.500"/><path d="M16 8V5.500A2.500 2.500 0 0 0 13.500 3h-7A2.500 2.500 0 0 0 4 5.500v9A2.500 2.500 0 0 0 6.500 17H8"/>', save: '<path d="M4 7c0-2 16-2 16 0v10c0 2-16 2-16 0zM4 7c0 2 16 2 16 0M4 12c0 2 16 2 16 0"/>',
   mine: '<path d="M6 3.500h12V21l-6-4-6 4z"/><path d="m9 10 2.200 2.200L15.200 8"/>', star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>', more: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>',
@@ -820,7 +862,7 @@ function h(tag, props, ...kids) {
     if (v == null || v === false) continue;
     if (k.startsWith('on')) el[k] = v;
     else if (k === 'value') el.value = v;
-    else if (k === 'hue') { el.style.setProperty('--h', HUE[v] == null ? 200 : HUE[v]); if (v === 'جنازة') { el.style.setProperty('--ts', '0%'); el.style.setProperty('--hs', '0%'); } }
+    else if (k === 'hue') { el.style.setProperty('--h', hueOf(v)); if (v === 'جنازة') { el.style.setProperty('--ts', '0%'); el.style.setProperty('--hs', '0%'); } }
     else el.setAttribute(k, v === true ? '' : v);
   }
   el.append(...kids.flat(3).filter(x => x != null && x !== false && x !== ''));
@@ -954,7 +996,7 @@ function frame() {
   $('nav').replaceChildren(...(canEdit() ? [h('button', { type: 'button', class: 'add', onclick: () => openForm() }, ic('plus'), h('span', {}, 'أضف إعلانا'))] : []), ...TABS.filter(t => !isOpen() || !PRIVATE.includes(t[0])).map(b));
   $('bell').replaceChildren(ic('bell')); $('bell').hidden = isOpen(); $('bell').onclick = openBell;
   $('share').replaceChildren(ic('share')); $('share').hidden = !isOwner(); $('share').onclick = openShare;
-  theme.show = () => $('theme').replaceChildren(ic(theme.dark() ? 'moon' : 'sun')); theme.show(); $('theme').onclick = openTheme;
+  theme.show = () => $('theme').replaceChildren(ic('paint')); theme.show(); $('theme').onclick = openTheme;
   $('find').replaceChildren(ic('find')); $('reload').replaceChildren(ic('reload'));
   $('find').onclick = () => { S.find = !S.find; if (!S.find) S.q = S.aud = ''; if (S.tab !== 'table') S.tab = 'list'; render(); if (S.find) document.querySelector('.search').focus(); };
   $('reload').onclick = () => refresh(true);
@@ -976,9 +1018,9 @@ function render() {
   loadThumbs();
 }
 function filters() {
-  const types = TYPES.filter(t => D.events.some(r => r.type === t && (S.hid || shown(r)) && (isUp(r) || S.tab === 'table')));
+  const types = allTypes().filter(t => D.events.some(r => r.type === t && (S.hid || shown(r)) && (isUp(r) || S.tab === 'table')));
   if (S.type && !types.includes(S.type)) S.type = '';
-  const chip = (t, name) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.type === t), onclick: () => { S.type = t; render(); } }, name);
+  const chip = (t, name) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.type === t), onclick: () => { S.type = t; render(); } }, t && typeIc(t), name);
   const out = [];
   if (S.find) out.push(h('input', { class: 'search', type: 'search', placeholder: 'ابحث عن عنوان أو متحدث أو مكان', 'aria-label': 'بحث', value: S.q, oninput: e => { S.q = e.target.value; render(); const i = document.querySelector('.search'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }));
   if (types.length > 1) out.push(h('div', { class: 'chips' }, chip('', 'الكل'), types.map(t => chip(t, t))));
@@ -992,8 +1034,8 @@ function filters() {
 function card(r, pool) {
   const clash = isUp(r) && wanted(r) && pool.some(o => o.id !== r.id && wanted(o) && overlap(o, r));
   return h('div', { class: 'card' + (isUp(r) ? '' : ' past') + (r.hid ? ' gone' : '') }, h('button', { type: 'button', class: 'hit', onclick: () => openEvent(r.id) }, r.photo && pic(r), h('div', { class: 'grow' },
-    h('div', { class: 'tags' }, h('span', { class: 'tag', hue: r.type }, r.type), clash && h('span', { class: 'clash' }, ic('warn'), 'تعارض'), badges(r)),
-    h('h3', {}, r.title), h('p', {}, hours(r)), r.speaker && h('p', {}, r.speaker), r.place && h('p', {}, r.place), r.by && r.by !== D.name && h('p', { class: 'sm' }, 'أضافه: ' + r.by))),
+    h('div', { class: 'tags' }, typeTag(r), clash && h('span', { class: 'clash' }, ic('warn'), 'تعارض'), badges(r)),
+    h('h3', {}, r.title), h('p', {}, ic('clock'), hours(r)), r.speaker && h('p', {}, ic('mic'), r.speaker), r.place && h('p', {}, ic('pin'), r.place), r.by && r.by !== D.name && h('p', { class: 'sm' }, ic('user'), 'أضافه: ' + r.by), viewsOf(r) > 0 && h('p', { class: 'sm' }, ic('eye'), seenAr(viewsOf(r))))),
     !isOpen() && h('button', { type: 'button', class: 'ico', 'aria-label': 'علّم أو أخفِ: ' + r.title, onclick: () => quick(r) }, ic('more')));
 }
 /* العلامة والإخفاء من القائمة مباشرة */
@@ -1010,10 +1052,10 @@ function listView() {
   const up = S.hid ? every : every.filter(shown), list = up.filter(match), n = up.find(wanted);
   if (n && !S.q && !S.type && !S.find) {
     out.push(h('button', { type: 'button', class: 'next', onclick: () => openEvent(n.id) }, n.photo && pic(n), h('div', { class: 'grow' },
-      h('div', { class: 'in', id: 'count' }, until(n)), h('h2', {}, n.title), h('p', {}, dayAr(n.date) + '، ' + hours(n)), n.place && h('p', {}, n.place))));
+      h('div', { class: 'in', id: 'count' }, until(n)), h('h2', {}, n.title), h('p', {}, ic('cal'), dayAr(n.date) + '، ' + hours(n)), n.place && h('p', {}, ic('pin'), n.place))));
   }
   const inst = window.SHELL && SHELL.install;
-  if (!S.find && ((up.length && !isOpen()) || inst)) out.push(h('div', { class: 'tools' }, inst && h('button', { type: 'button', class: 'btn go', onclick: () => SHELL.doInstall() }, ic('down'), 'ثبّت التطبيق'), up.length && !isOpen() && h('button', { type: 'button', class: 'btn', onclick: openWeek }, ic('img'), 'ملخص الأسبوع كصورة')));
+  if (!S.find && ((up.length && !isOpen()) || inst || (isOwner() && D.stats))) out.push(h('div', { class: 'tools' }, inst && h('button', { type: 'button', class: 'btn go', onclick: () => SHELL.doInstall() }, ic('down'), 'ثبّت التطبيق'), up.length && !isOpen() && h('button', { type: 'button', class: 'btn', onclick: openWeek }, ic('img'), 'ملخص الأسبوع كصورة'), isOwner() && D.stats && h('button', { type: 'button', class: 'btn', onclick: openStats }, ic('chart'), h('span', { 'data-live': '1' }, liveText()))));
   out.push(...filters());
   if (!list.length) {
     out.push(h('div', { class: 'empty' }, h('p', {}, up.length ? 'لا يوجد نشاط يطابق بحثك.' : 'لا يوجد نشاط قادم.'), !up.length && canEdit() && h('button', { class: 'btn go', onclick: () => openForm() }, ic('plus'), 'أضف إعلانا')), h('div', { class: 'row', style: 'justify-content:center' }, hidButton(gone)));
@@ -1060,7 +1102,7 @@ function tableView() {
     h('div', { class: 'row', style: 'margin-bottom:10px;flex-wrap:wrap' }, chip(false, 'القادمة'), chip(true, 'كل المواعيد'), gone > 0 && h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.hid), onclick: () => { S.hid = !S.hid; render(); } }, 'مع المخفية (' + gone + ')'), h('span', { class: 'soft sm grow', style: 'white-space:nowrap' }, list.length ? countAr_(list.length) : ''), isOwner() && h('button', { type: 'button', class: 'chip', onclick: openBackup }, ic('save'), 'النسخ الاحتياطية'), D.sheet && h('a', { class: 'sm', href: D.sheet, rel: 'noopener' }, 'فتح جدول Google')),
     ...filters(),
     list.length ? h('div', { class: 'tw', tabindex: 0, role: 'region', 'aria-label': 'جدول النشاطات' }, h('table', {}, h('thead', {}, h('tr', {}, ['اليوم', 'الوقت', 'النشاط', 'النوع', 'المتحدث', 'المكان', 'الفئة', 'المنظّم', !isOpen() && 'أضافه'].filter(Boolean).map(x => h('th', { scope: 'col' }, x)))),
-      h('tbody', {}, list.map(r => h('tr', { class: isUp(r) ? null : 'past' }, h('td', { class: 'nw' }, dayAr(r.date)), h('td', { class: 'nw' }, hours(r)), h('td', {}, h('button', { onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'tags' }, badges(r).slice(1))), h('td', { class: 'nw' }, h('span', { class: 'tag', hue: r.type }, r.type)), h('td', {}, r.speaker), h('td', {}, r.place), h('td', {}, r.audience), h('td', {}, r.organizer), !isOpen() && h('td', { class: 'nw' }, r.by))))))
+      h('tbody', {}, list.map(r => h('tr', { class: isUp(r) ? null : 'past' }, h('td', { class: 'nw' }, dayAr(r.date)), h('td', { class: 'nw' }, hours(r)), h('td', {}, h('button', { onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'tags' }, badges(r).slice(1))), h('td', { class: 'nw' }, typeTag(r)), h('td', {}, r.speaker), h('td', {}, r.place), h('td', {}, r.audience), h('td', {}, r.organizer), !isOpen() && h('td', { class: 'nw' }, r.by))))))
       : h('p', { class: 'empty' }, 'لا توجد مواعيد هنا.'),
   ];
 }
@@ -1073,7 +1115,7 @@ function openBackup() {
     const list = D.backups || [], err = h('p', { class: 'err', role: 'alert' });
     const now = h('button', { type: 'button', class: 'btn go', onclick: async () => { now.disabled = true; now.lastChild.textContent = 'جارٍ الحفظ…'; try { take(await call('backup')); draw(); toast('حُفظت نسخة في Google Drive.'); } catch (e) { err.textContent = e.message; now.disabled = false; now.lastChild.textContent = 'احفظ نسخة الآن'; } } }, ic('save'), h('span', {}, 'احفظ نسخة الآن'));
     body.replaceChildren(h('p', { style: 'margin-bottom:14px' }, 'تُحفظ مواعيدك وعلاماتها في Google Drive مرة كل أسبوع، ويبقى آخر 8 نسخ.'), h('div', { class: 'row', style: 'flex-wrap:wrap' }, now, D.backupDir && h('a', { class: 'btn', rel: 'noopener', href: D.backupDir }, 'فتح المجلد')), err,
-      list.length ? h('h3', { style: 'margin-top:24px;font-size:16px' }, 'النسخ المحفوظة') : h('p', { class: 'soft', style: 'margin-top:20px' }, 'لا توجد نسخة بعد.'),
+      list.length ? h('h3', { style: 'margin-top:24px;font-size:16px' }, named('النسخ المحفوظة')) : h('p', { class: 'soft', style: 'margin-top:20px' }, 'لا توجد نسخة بعد.'),
       ...list.map(b => h('div', { class: 'who row' }, h('div', { class: 'grow' }, at(b), h('div', { class: 'soft sm' }, countAr_(b.n))), h('button', { type: 'button', class: 'btn', onclick: () => ask('استعادة المحذوف من نسخة ' + at(b) + '؟ يعود كل إعلان لم يعد موجودا، ولو حذفته عمدا. الموجود الآن لا يتغير.', [['استعادة', 'go', async () => { const d = await call('restore', { id: b.id }); take(d); toast(d.restored ? 'عاد ' + countAr_(d.restored) + '.' : 'لا يوجد محذوف في هذه النسخة.'); }]]) }, 'استعادة'))));
   };
   dlg.append(head(dlg, 'النسخ الاحتياطية'), body); draw(); open(dlg);
@@ -1090,14 +1132,14 @@ function mineView() {
   const out = [h('div', { class: 'tiles' }, Object.keys(sets).map(k => h('button', { type: 'button', class: 'tile', 'aria-pressed': String(S.mine === k), onclick: () => { S.mine = k; render(); } }, h('b', {}, String(sets[k][1].length)), sets[k][0])))];
   const title = r => h('div', { class: 'grow' }, h('button', { type: 'button', onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'soft sm' }, dayAr(r.date) + '، ' + hours(r) + (r.deadline && !r.reg && !regOver(r) ? '. آخر أجل للتسجيل: ' + dayAr(r.deadline) : '')));
   const reg = sets.reg[1].filter(r => group(r).some(x => x.my === 'going' || x.my === 'interested')), sure = past.filter(r => r.my === 'going' || r.my === 'interested');
-  if (reg.length || sure.length) out.push(h('section', { class: 'box', style: 'margin-top:0' }, h('h2', { style: 'margin-bottom:8px' }, 'ينتظر جوابك'),
+  if (reg.length || sure.length) out.push(h('section', { class: 'box', style: 'margin-top:0' }, h('h2', { style: 'margin-bottom:8px' }, named('ينتظر جوابك')),
     reg.slice(0, 5).map(r => h('div', { class: 'todo' }, title(r), h('div', { class: 'row' }, isUrl(r.form) && h('a', { class: 'btn', rel: 'noopener', href: r.form }, 'فتح الاستمارة'), h('button', { type: 'button', class: 'btn go', onclick: () => mark(group(r).map(x => x.id), { reg: '1' }) }, 'سجّلت فيه')))),
     sure.slice(0, 5).map(r => h('div', { class: 'todo' }, title(r), h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn go', onclick: () => mark([r.id], { my: 'went' }) }, 'حضرته'), h('button', { type: 'button', class: 'btn', onclick: () => mark([r.id], { my: 'missed' }) }, 'لم أحضره'))))));
   const [name, list] = sets[S.mine], went = sets.went[1], n = went.length + sets.missed[1].length;
   out.push(h('h2', { class: 'sel' }, name), list.length ? h('div', { class: 'cards' }, list.map(r => h('div', {}, h('p', { class: 'soft sm', style: 'margin:0 4px 3px' }, dayAr(r.date) + (r.date.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + r.date.slice(0, 4))), card(r, up))))
     : h('p', { class: 'soft' }, { reg: 'لا يوجد نشاط ينتظر تسجيلك.', open: 'علّمت كل ما انتهى.', went: 'بعد انتهاء أي نشاط افتحه وعلّم «حضرته».', missed: 'لا شيء هنا.', no: 'لا شيء هنا.', notme: 'لا شيء هنا.', hid: 'لم تُخفِ شيئا. لإخفاء إعلان اضغط النقاط الثلاث على بطاقته.' }[S.mine] || 'اضغط النقاط الثلاث على بطاقة أي نشاط قادم وعلّمه، فيظهر هنا.'));
   if (n) {
-    const by = TYPES.map(t => [t, went.filter(r => r.type === t).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), top = by.length ? by[0][1] : 1, pct = Math.round(went.length / n * 100);
+    const by = allTypes().map(t => [t, went.filter(r => r.type === t).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), top = by.length ? by[0][1] : 1, pct = Math.round(went.length / n * 100);
     out.push(h('section', { class: 'box', style: 'margin-top:26px' }, h('h2', {}, 'حضرت ' + went.length + ' من ' + n), h('div', { class: 'meter' }, h('i', { style: 'width:' + pct + '%' })), h('p', { class: 'soft sm' }, pct + '% من النشاطات التي علّمتها.'),
       by.length ? [h('h3', { style: 'margin-top:20px' }, 'ما حضرته حسب النوع'), h('dl', { class: 'bars' }, by.map(([t, c]) => [h('dt', {}, t), h('dd', { title: t + ': ' + c }, h('i', { style: 'width:' + c / top * 100 + '%' })), h('dd', {}, String(c))]))] : ''));
   }
@@ -1144,15 +1186,58 @@ function webView() {
   const err = h('p', { class: 'err', role: 'alert' }), name = h('input', { id: 'pn', placeholder: 'مثلا: دار الثقافة غرداية' }), url = h('input', { id: 'pu', type: 'url', dir: 'ltr', placeholder: 'https://www.facebook.com/…' });
   const add = h('button', { class: 'btn go', onclick: async () => { add.disabled = true; err.textContent = ''; try { const d = await call('pageAdd', { name: name.value, url: url.value }); take(d); toast('أضيفت الصفحة.'); } catch (e) { err.textContent = e.message; add.disabled = false; } } }, 'إضافة');
   const sw = h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(D.weekly), onclick: async () => { const on = !D.weekly; sw.disabled = true; sw.setAttribute('aria-checked', String(on)); try { take(await call('weekly', { on })); toast(on ? 'سيذكّرك التقويم كل جمعة على 9:00.' : 'أُوقف التذكير الأسبوعي.'); } catch (e) { toast(e.message); render(); } } }, h('span', { class: 'grow' }, 'ذكّرني بتصفحها كل جمعة صباحا'), h('u', {}));
-  out.push(h('div', { class: 'box' }, h('label', { class: 'f' }, h('span', {}, 'اسم الصفحة'), name), h('label', { class: 'f' }, h('span', {}, 'رابطها في فيسبوك أو إنستغرام'), url), err, add), h('div', { class: 'box' }, sw));
+  out.push(h('div', { class: 'box' }, h('label', { class: 'f' }, lab('اسم الصفحة'), name), h('label', { class: 'f' }, lab('رابطها في فيسبوك أو إنستغرام'), url), err, add), h('div', { class: 'box' }, sw));
   return out;
 }
 
 /* ───── المظهر ───── */
 function openTheme() {
-  const dlg = h('dialog', { class: 'small', 'aria-label': 'المظهر' }), box = h('div', { class: 'pick' });
-  const draw = () => box.replaceChildren(...[['light', 'sun', 'نهاري'], ['dark', 'moon', 'ليلي'], ['', '', 'حسب الجهاز']].map(([k, i, t]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(theme.pick === k), onclick: () => { theme.set(k); draw(); } }, i && ic(i), t)));
-  draw(); dlg.append(head(dlg, 'المظهر'), h('div', { class: 'db' }, box)); open(dlg);
+  const dlg = h('dialog', { class: 'small', 'aria-label': 'المظهر' }), box = h('div', { class: 'db' });
+  const draw = () => box.replaceChildren(lab('الإضاءة'), h('div', { class: 'pick', style: 'margin-bottom:18px' }, [['light', 'sun', 'نهاري'], ['dark', 'moon', 'ليلي'], ['', '', 'حسب الجهاز']].map(([k, i, t]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(theme.pick === k), onclick: () => { theme.set(k); draw(); } }, i && ic(i), t))),
+    lab('اللون'), h('div', { class: 'pick' }, Object.entries(theme.COLORS).map(([k, [name, hue, c]]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(theme.color === k), onclick: () => { theme.paint(k); draw(); } }, h('span', { class: 'swatch', style: 'background:hsl(' + hue + ' ' + Math.round(66 * c) + '% 45%)' }), name))),
+    h('p', { class: 'soft sm', style: 'margin-top:14px' }, 'يخص هذا الجهاز وحده.'));
+  draw(); dlg.append(head(dlg, 'المظهر'), box); open(dlg);
+}
+
+/* ───── الزوار والمشاهدات ───── */
+const viewsOf = r => (D.views || {})[r.group] || 0, seenAr = n => some(n, 'مشاهدة واحدة', 'مشاهدتان', 'مشاهدات', 'مشاهدة'), visAr = n => n ? some(n, 'زائر واحد', 'زائران', 'زوار', 'زائرا') : 'لا زوار';
+/* نبضة كل دقيقتين ما دامت الصفحة ظاهرة. تحمل ما فتحه هذا الجهاز أول مرة، ولا تحمل اسما ولا نصا */
+const pulse = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* الذاكرة ممنوعة */ } },
+  id: '', at: 0, busy: false, soon: 0, wait: new Set(),
+  saw(r) { if (isOwner() || !r.group || (r.by && r.by === D.name) || (this.get('rz.viewed') || []).includes(r.group)) return; this.wait.add(r.group); clearTimeout(this.soon); this.soon = setTimeout(() => this.go(), 4000); },
+  async go() {
+    if (this.busy || !D.role || D.error || document.hidden) return;
+    if (!this.id) { this.id = this.get('rz.dev') || crypto.randomUUID(); }
+    const day = today(), known = !!this.get('rz.dev'), seen = [...this.wait].slice(0, 30), x = { d: this.id };
+    if (!isOwner()) { if (this.get('rz.day') !== day) x.day = 1; if (x.day && !known) x.first = 1; if (seen.length) x.seen = seen; }
+    this.busy = true; this.at = Date.now();
+    try {
+      const d = await call('ping', x);
+      this.put('rz.dev', this.id); if (x.day) this.put('rz.day', day);
+      if (seen.length) { this.put('rz.viewed', (this.get('rz.viewed') || []).concat(seen).slice(-400)); seen.forEach(g => this.wait.delete(g)); }
+      if (d.stats && isOwner()) { D.stats = d.stats; D.views = d.views; document.querySelectorAll('[data-live]').forEach(e => e.replaceChildren(liveText())); if (this.show) this.show(); }
+    } catch (e) { /* نعيد في النبضة التالية */ }
+    this.busy = false;
+  },
+};
+setTimeout(() => pulse.go(), 5000); setInterval(() => pulse.go(), 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - pulse.at > 100000) pulse.go(); });
+const onNow = () => (D.stats && D.stats.on || [0, 0]).reduce((a, b) => a + b, 0), dayN = d => ((D.stats && D.stats.days[d]) || [0, 0]).reduce((a, b) => a + b, 0), liveText = () => visAr(dayN(today())) + ' اليوم، ' + (onNow() ? onNow() + ' متصل الآن' : 'لا متصل الآن');
+function openStats() {
+  const dlg = h('dialog', { 'aria-label': 'الزوار والمشاهدات' }), body = h('div', { class: 'db' }), t = today(), days = Array.from({ length: 14 }, (_, i) => addDays_(t, i - 13)); let at = t;
+  const draw = () => {
+    const s = D.stats || { all: [0, 0], days: {}, on: [0, 0], since: t }, top = Math.max(1, ...days.map(dayN)), tile = (n, name) => h('div', { class: 'tile' }, h('b', {}, String(n)), name), two = s.days[at] || [0, 0];
+    const best = Object.values(D.events.reduce((o, r) => { if (viewsOf(r) && (!o[r.group] || r.date > o[r.group].date)) o[r.group] = r; return o; }, {})).sort((a, b) => viewsOf(b) - viewsOf(a)).slice(0, 5);
+    body.replaceChildren(h('div', { class: 'tiles', style: 'grid-template-columns:repeat(2,minmax(0,1fr))' }, tile(onNow(), [h('span', { class: 'live1' }), ' متصل الآن']), tile(dayN(t), 'زوار اليوم'), tile(days.slice(-7).reduce((a, d) => a + dayN(d), 0), 'زيارات آخر 7 أيام'), tile(s.all[0] + s.all[1], 'إجمالي الزوار')),
+      h('section', { class: 'box', style: 'margin-top:0' }, h('h3', {}, named('زوار آخر 14 يوما')),
+        h('div', { class: 'cols' }, days.map(d => h('button', { type: 'button', 'aria-pressed': String(d === at), 'aria-label': dayAr(d) + ': ' + visAr(dayN(d)), title: dayAr(d) + ': ' + visAr(dayN(d)), onclick: () => { at = d; draw(); } }, (d === at || dayN(d) === top) && dayN(d) > 0 ? String(dayN(d)) : '', h('i', { style: 'height:' + (dayN(d) ? Math.max(3, dayN(d) / top * 82) : 0) + '%' })))), h('div', { class: 'colx', 'aria-hidden': 'true' }, days.map(d => h('span', {}, String(+d.slice(8))))),
+        h('p', { class: 'sm', role: 'status', style: 'margin-top:12px' }, dayAr(at) + ': ' + visAr(dayN(at)) + (dayN(at) ? ' (' + two[0] + ' بروابط خاصة، ' + two[1] + ' من الصفحة العامة)' : '') + '.')),
+      h('section', { class: 'box' }, h('h3', {}, named('الأكثر مشاهدة')), best.length ? best.map(r => h('div', { class: 'todo' }, h('div', { class: 'grow' }, h('button', { type: 'button', onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'soft sm' }, seenAr(viewsOf(r)))))) : h('p', { class: 'soft sm', style: 'margin-top:8px' }, 'لم يفتح أحد تفاصيل إعلان بعد.')),
+      h('p', { class: 'soft sm', style: 'margin-top:16px' }, 'العدّ بالأجهزة منذ ' + dateAr_(s.since) + '، ولا يشملك. الزائر يُحسب مرة في اليوم، والإعلان يُحسب مرة لكل جهاز فتح تفاصيله. «متصل الآن» من ظهرت عنده الصفحة خلال آخر 5 دقائق. لا نحفظ أسماء الزوار.'));
+  };
+  pulse.show = () => { if (dlg.isConnected) draw(); else pulse.show = null; };
+  dlg.append(head(dlg, 'الزوار والمشاهدات'), body); draw(); open(dlg); pulse.go();
 }
 
 /* ───── المشاركة ───── */
@@ -1174,7 +1259,7 @@ function openShare() {
     const d = h('dialog', { class: 'small', 'aria-label': 'تغيير الاسم' }), i = h('input', { value: p.name, maxlength: 40 }), e = h('p', { class: 'err', role: 'alert' });
     const ok = h('button', { type: 'submit', class: 'btn go wide' }, 'حفظ الاسم');
     const go = async ev => { ev.preventDefault(); ok.disabled = true; e.textContent = ''; try { take(await call('personRename', { key: p.key, name: i.value })); close(d, true); draw(); toast('تغيّر الاسم. رابطه وعلاماته كما هي.'); } catch (x) { e.textContent = x.message; ok.disabled = false; } };
-    d.append(head(d, 'تغيير الاسم'), h('form', { class: 'db', onsubmit: go }, h('label', { class: 'f' }, h('span', {}, 'اسم الشخص'), i), e, ok)); open(d, () => ok.disabled); i.select();
+    d.append(head(d, 'تغيير الاسم'), h('form', { class: 'db', onsubmit: go }, h('label', { class: 'f' }, lab('اسم الشخص'), i), e, ok)); open(d, () => ok.disabled); i.select();
   };
   const draw = () => {
     const name = h('input', { placeholder: 'مثلا: أخي' }), err = h('p', { class: 'err', role: 'alert' });
@@ -1188,15 +1273,15 @@ function openShare() {
       else ask('فتح الصفحة العامة؟ سيرى كل من يصله رابطها ' + (n ? countGen_(n) + ' من نشاطاتك القادمة' : 'نشاطاتك القادمة عندما تضيفها') + '، ومنها معلومات التسجيل كأرقام الهاتف.', [['فتحها للناس', 'go', flip(true)]]);
     } }, h('span', { class: 'grow' }, 'صفحة عامة للمشاهدة فقط'), h('u', {}));
     body.replaceChildren(
-      h('label', { class: 'f' }, h('span', {}, 'اسم الشخص'), name), h('label', { class: 'f' }, h('span', {}, 'صلاحيته'), role), err, add,
-      D.people.length ? h('h3', { style: 'margin-top:24px;font-size:16px' }, 'لديهم رابط') : '',
+      h('label', { class: 'f' }, lab('اسم الشخص'), name), h('label', { class: 'f' }, lab('صلاحيته'), role), err, add,
+      D.people.length ? h('h3', { style: 'margin-top:24px;font-size:16px' }, named('لديهم رابط')) : '',
       ...D.people.map(p => h('div', { class: 'who' }, h('div', { class: 'role' }, h('b', {}, p.name, h('button', { type: 'button', class: 'ico', 'aria-label': 'تغيير اسم ' + p.name, onclick: () => rename(p) }, ic('pen'))), h('select', { 'aria-label': 'صلاحية ' + p.name, onchange: e => setRole(p, e.currentTarget.value, e.currentTarget) }, roles(p.role))), h('div', { class: 'row' },
         p.link && h('button', { type: 'button', class: 'btn go', onclick: () => copy(p.link) }, 'نسخ الرابط'),
         p.link && h('a', { class: 'btn', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent('هذا رابطك الخاص إلى «' + APP + '» لمتابعة النشاطات:\n' + p.link) }, 'واتساب'),
         h('button', { type: 'button', class: 'btn bad', onclick: () => ask('إلغاء رابط «' + p.name + '»؟ لن يفتح الصفحة بعد الآن.', [['إلغاء الرابط', 'bad', async () => { take(await call('personDel', { key: p.key })); draw(); toast('أُلغي الرابط.'); }]]) }, 'إلغاء')))),
       h('div', { class: 'box', style: 'margin-top:24px' }, openSw, h('p', { class: 'soft sm', style: 'margin:6px 0 0' }, 'يرى أي زائر النشاطات القادمة وصورها فقط. لا تظهر له الملاحظات ولا من أضاف الإعلان ولا ما أخفيته.'),
         D.open && D.openLink && h('div', { class: 'row', style: 'flex-wrap:wrap;margin-top:12px' }, h('button', { type: 'button', class: 'btn go', onclick: () => copy(D.openLink) }, 'نسخ رابطها'), h('a', { class: 'btn', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent('النشاطات القادمة في «' + APP + '»:\n' + D.openLink) }, 'واتساب'))),
-      h('div', { class: 'box' }, h('label', { class: 'f' }, h('span', {}, 'اسمك الذي يراه من تشاركه'), mine), errMine, h('button', { type: 'button', class: 'btn', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { take(await call('settings', { ownerName: mine.value })); toast('حُفظ اسمك.'); } catch (x) { errMine.textContent = x.message; } b.disabled = false; } }, 'حفظ الاسم')),
+      h('div', { class: 'box' }, h('label', { class: 'f' }, lab('اسمك الذي يراه من تشاركه'), mine), errMine, h('button', { type: 'button', class: 'btn', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { take(await call('settings', { ownerName: mine.value })); toast('حُفظ اسمك.'); } catch (x) { errMine.textContent = x.message; } b.disabled = false; } }, 'حفظ الاسم')),
       h('div', { class: 'box' }, h('b', { style: 'font-weight:600' }, 'رابطك أنت'), h('p', { class: 'soft sm', style: 'margin:4px 0 12px' }, 'يفتح الصفحة على هاتفك بصلاحياتك كاملة، دون تسجيل دخول. لا تعطه لأحد.'),
         h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('button', { type: 'button', class: 'btn go', disabled: !D.myLink, onclick: () => copy(D.myLink) }, 'نسخ رابطي'),
           h('button', { type: 'button', class: 'btn', onclick: () => ask('تغيير رابطك الخاص؟ سيتوقف الرابط القديم في كل أجهزتك.', [['تغيير الرابط', 'bad', async () => { const r = await call('myKey'); if (KEY) { KEY = r.key; if (window.SHELL) SHELL.rekey(r.key); } D.myLink = r.link; draw(); toast('تغيّر رابطك. انسخه وافتحه في أجهزتك.'); }]]) }, 'تغييره')),
@@ -1309,7 +1394,7 @@ function close(dlg, force) {
   const i = stack.indexOf(dlg); if (i >= 0) stack.splice(i, 1);
   dlg.close(); dlg.remove();
 }
-function head(dlg, title) { return h('div', { class: 'dh' }, h('h2', {}, title), h('button', { type: 'button', class: 'ico', 'aria-label': 'إغلاق', onclick: () => close(dlg) }, ic('x'))); }
+function head(dlg, title) { return h('div', { class: 'dh' }, h('h2', {}, named(title)), h('button', { type: 'button', class: 'ico', 'aria-label': 'إغلاق', onclick: () => close(dlg) }, ic('x'))); }
 /* سؤال قصير: كل زر [النص، الشكل، الفعل]. يبقى مفتوحا حتى ينجح الفعل. */
 function ask(text, acts) {
   const dlg = h('dialog', { class: 'small', 'aria-label': text }), err = h('p', { class: 'err', role: 'alert' });
@@ -1326,6 +1411,7 @@ function ask(text, acts) {
 function openEvent(id) {
   const r = D.events.find(x => x.id === id);
   if (!r) return;
+  pulse.saw(r);
   const dlg = h('dialog', { 'aria-label': r.title }), up = isUp(r);
   const sib = D.events.filter(x => r.group && x.group === r.group && x.id !== r.id).sort(byTime);
   const busy = up && wanted(r) ? D.events.filter(x => x.id !== r.id && wanted(x) && overlap(x, r)) : [];
@@ -1333,15 +1419,15 @@ function openEvent(id) {
   const body = h('div', { class: 'db' });
   const ids = photos(r);
   if (ids.length) body.append(gallery(ids));
-  body.append(h('div', { class: 'tags' }, h('span', { class: 'tag', hue: r.type }, r.type)), h('h2', { style: 'font-size:21px;font-weight:600;line-height:1.5' }, r.title));
+  body.append(h('div', { class: 'tags' }, typeTag(r)), h('h2', { style: 'font-size:21px;font-weight:600;line-height:1.5' }, r.title));
   busy.forEach(x => body.append(h('p', { class: 'note', style: 'margin-top:10px' }, 'يتعارض مع: ' + x.title + ' (' + hours(x) + ')')));
   body.append(h('div', { class: 'info' }, line('cal', dayAr(r.date) + ' ' + r.date.slice(0, 4) + (up ? '، ' + until(r) : '، انتهى')), line('clock', hours(r)), r.rep && line('rep', 'يتكرر ' + repAr_(repOf_(r.rep))), line('mic', r.speaker), (r.place || r.city) && line('pin', [[r.place, r.city].filter(Boolean).join('، '), r.place && ['، ', h('a', { href: mapUrl(r), rel: 'noopener' }, 'ابحث عنه في الخريطة')]].filter(Boolean)),
-    r.priv === '2' && line('lock', 'لا يراه غيرك في رزنامة'), line('book', r.program), line('org', r.organizer), line('people', r.audience), r.form && line('form', ['يحتاج تسجيلا مسبقا', isUrl(r.form) && ['، ', h('a', { href: r.form, rel: 'noopener' }, 'فتح الاستمارة')]].filter(Boolean)), r.deadline && line('clock', 'آخر أجل للتسجيل: ' + dayAr(r.deadline) + (up ? { '-1': '، انتهى', 0: '، اليوم', 1: '، غدا' }[Math.max(-1, regLeft(r))] || '' : '')), line(r.form ? 'info' : 'form', tel(r.registration)), r.live && line('live', ['فيه بث مباشر', isUrl(r.live) && ['، ', h('a', { href: r.live, rel: 'noopener' }, 'فتح البث')]].filter(Boolean)), line('info', tel(r.notes)), line('user', r.by && 'أضافه: ' + r.by), r.priv === '1' && line('people', 'مخفي عن الصفحة العامة وصورة الأسبوع'), /^https?:/i.test(r.link) && line('link', h('a', { href: r.link, rel: 'noopener' }, 'فتح الإعلان الأصلي')),
+    r.priv === '2' && line('lock', 'لا يراه غيرك في رزنامة'), line('book', r.program), line('org', r.organizer), line('people', r.audience), r.form && line('form', ['يحتاج تسجيلا مسبقا', isUrl(r.form) && ['، ', h('a', { href: r.form, rel: 'noopener' }, 'فتح الاستمارة')]].filter(Boolean)), r.deadline && line('clock', 'آخر أجل للتسجيل: ' + dayAr(r.deadline) + (up ? { '-1': '، انتهى', 0: '، اليوم', 1: '، غدا' }[Math.max(-1, regLeft(r))] || '' : '')), line(r.form ? 'info' : 'form', tel(r.registration)), r.live && line('live', ['فيه بث مباشر', isUrl(r.live) && ['، ', h('a', { href: r.live, rel: 'noopener' }, 'فتح البث')]].filter(Boolean)), line('info', tel(r.notes)), line('user', r.by && 'أضافه: ' + r.by), viewsOf(r) > 0 && line('eye', seenAr(viewsOf(r))), r.priv === '1' && line('people', 'مخفي عن الصفحة العامة وصورة الأسبوع'), /^https?:/i.test(r.link) && line('link', h('a', { href: r.link, rel: 'noopener' }, 'فتح الإعلان الأصلي')),
     up && !isOwner() && line('plus', h('a', { href: gcal(r), rel: 'noopener' }, 'أضفه إلى تقويمي'))));
   if (r.caption) body.append(captionBox(r.caption));
   if (!isOpen()) body.append(follow(r, sib, dlg));
   const more = r.rep ? sib.filter(x => isUp(x) && x.date > r.date).slice(0, 4) : sib;
-  if (more.length) body.append(h('div', { class: 'sib' }, h('h3', {}, r.rep ? 'مواعيده التالية' : 'باقي أيام هذا الإعلان'), more.map(x => h('button', { type: 'button', onclick: () => { close(dlg, true); openEvent(x.id); } }, h('span', { class: 'soft', style: 'flex:none;width:130px' }, dayAr(x.date)), h('span', { class: 'grow' }, x.title)))));
+  if (more.length) body.append(h('div', { class: 'sib' }, h('h3', {}, named(r.rep ? 'مواعيده التالية' : 'باقي أيام هذا الإعلان')), more.map(x => h('button', { type: 'button', onclick: () => { close(dlg, true); openEvent(x.id); } }, h('span', { class: 'soft', style: 'flex:none;width:130px' }, dayAr(x.date)), h('span', { class: 'grow' }, x.title)))));
   if (canEdit()) body.append(h('button', { type: 'button', class: 'btn wide', style: 'margin-top:18px', onclick: () => { close(dlg, true); openForm({ copy: sib.concat(r).sort(byTime) }); } }, ic('copy'), 'نسخه إلى إعلان جديد'));
   const del = (ids, stop) => async () => { take(await call('remove', r.rep ? { ids, stop: stop || 0 } : { ids })); close(dlg, true); toast(stop ? 'توقف التكرار.' : 'حُذف من الجدول والتقويم.'); };
   const live = sib.concat(r).filter(isUp).sort(byTime);
@@ -1351,8 +1437,8 @@ function openEvent(id) {
   const drop = () => r.rep ? ask('إعلان يتكرر. ماذا تريد أن تحذف؟', [[only, 'bad', del([r.id])], ...(up || live.length ? [[up ? 'هذا وكل ما بعده، فيتوقف التكرار' : 'كل القادم، فيتوقف التكرار', 'bad', del((up ? later : live).map(x => x.id), up ? r.date : today())]] : []), ['كل مواعيده، حتى السابقة', 'bad', del(everyId)]])
     : ask(sib.length ? 'ماذا تريد أن تحذف؟' : 'حذف «' + r.title + '» من الجدول والتقويم؟', sib.length ? [['يوم ' + dayAr(r.date) + ' فقط', 'bad', del([r.id])], ['كل أيام الإعلان (' + (sib.length + 1) + ')', 'bad', del(everyId)]] : [['حذف', 'bad', del([r.id])]]);
   dlg.append(head(dlg, up ? 'تفاصيل النشاط' : 'نشاط انتهى'), body, !canEdit() ? h('div', { class: 'df' }, wa) : h('div', { class: 'df' },
-    up && h('button', { type: 'button', class: 'btn go grow', onclick: edit }, 'تعديل'), wa,
-    h('button', { type: 'button', class: 'btn bad', onclick: drop }, 'حذف')));
+    up && h('button', { type: 'button', class: 'btn go grow', onclick: edit }, ic('pen'), 'تعديل'), wa,
+    h('button', { type: 'button', class: 'btn bad', onclick: drop }, ic('bin'), 'حذف')));
   open(dlg);
 }
 function mapUrl(r) { const f = fold_(r.place), add = [r.city, 'الجزائر'].filter((x, i, l) => x && !f.includes(fold_(x)) && l.indexOf(x) === i); return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([r.place].concat(add).join('، ')); }
@@ -1360,7 +1446,7 @@ function captionBox(t) {
   const p = h('p', { class: 'cap cut' }, t), long = t.length > 220 || t.split('\n').length > 4;
   const more = long && h('button', { type: 'button', class: 'btn', onclick: () => { more.textContent = p.classList.toggle('cut') ? 'عرض النص كاملا' : 'طيّ النص'; } }, 'عرض النص كاملا');
   if (!long) p.classList.remove('cut');
-  return h('div', { class: 'box' }, h('h3', {}, 'نص المنشور'), p, h('div', { class: 'row', style: 'flex-wrap:wrap' }, more, h('button', { type: 'button', class: 'btn', onclick: () => copy(t, 'نُسخ النص.') }, 'نسخ النص')));
+  return h('div', { class: 'box' }, h('h3', {}, named('نص المنشور')), p, h('div', { class: 'row', style: 'flex-wrap:wrap' }, more, h('button', { type: 'button', class: 'btn', onclick: () => copy(t, 'نُسخ النص.') }, 'نسخ النص')));
 }
 /* علامة الشخص على الموعد. التسجيل والإخفاء يشملان كل أيام الإعلان، والحضور لكل يوم وحده. */
 function follow(r, sib, dlg, fast) {
@@ -1368,7 +1454,7 @@ function follow(r, sib, dlg, fast) {
   const draw = () => {
     const now = begun(r), up = isUp(r), rest = sib.filter(x => begun(x) === now && x.my !== r.my), set = (ids, p) => { mark(ids, p).then(() => { if (box.isConnected) draw(); }); draw(); };
     const sw = r.form && h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!r.reg), style: 'margin-top:14px', onclick: () => set(sib.concat(r).map(x => x.id), { reg: r.reg ? '' : '1' }) }, h('span', { class: 'grow' }, r.reg ? 'تم التسجيل' : 'لم أسجّل بعد'), h('u', {}));
-    box.replaceChildren(h('h3', { style: 'margin-bottom:10px' }, now ? 'هل حضرته؟' : 'هل ستحضره؟'),
+    box.replaceChildren(h('h3', { style: 'margin-bottom:10px' }, named(now ? 'هل حضرته؟' : 'هل ستحضره؟')),
       h('div', { class: 'pick' }, (now ? ['went', 'missed', 'no', 'notme'] : ['interested', 'going', 'missed', 'no', 'notme']).map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(r.my === k), onclick: () => { const v = r.my === k ? '' : k; set([r.id], { my: v }); if (fast && v && !(r.form && !r.reg && up) && !sib.some(x => begun(x) === now && x.my !== v)) { close(dlg, true); toast('علّمته: ' + myName(v, r) + '.'); } } }, ic(MY[k][0]), myName(k, r)))),
       ...[r.my && rest.length > 0 && h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => set(rest.map(x => x.id), { my: r.my }) }, 'طبّقه على باقي الأيام (' + rest.length + ')'), sw,
         h('button', { type: 'button', class: 'btn wide', style: 'margin-top:14px', onclick: () => { const on = !r.hid, ids = sib.concat(r).map(x => x.id); mark(ids, { hid: on ? '1' : '' }); close(dlg, true); toast(on ? 'أُخفي الإعلان. تجده في «متابعتي» تحت «مخفية».' : 'عاد الإعلان إلى القائمة.', on && (() => mark(ids, { hid: '' }))); } }, ic(r.hid ? 'eye' : 'hide'), r.hid ? 'إظهاره من جديد' : sib.length ? 'إخفاؤه عندي بكل أيامه' : 'إخفاؤه عندي')].filter(Boolean));
@@ -1438,14 +1524,16 @@ function big(id) {
   const get = async () => { const had = await disk.get('f:' + id); if (had) return full[id] = had; const d = (await call('photo', { id })).data || ''; if (d) disk.put('f:' + id, d); return full[id] = d; };
   return asked[id] = asked[id] || get().finally(() => { delete asked[id]; });
 }
+/* صورة لم تُحفظ بعد: بياناتها نفسها بدل المعرّف */
+const raw = id => id.startsWith('data:');
 function gallery(ids, at, zoomed) {
   const strip = h('div', { class: 'strip' }), label = h('span', {}), n = ids.length;
   let i = at || 0;
   const step = k => { i = Math.max(0, Math.min(n - 1, i + k)); show(); strip.scrollLeft = strip.children[i].offsetLeft - strip.children[0].offsetLeft; };
   ids.forEach((id, k) => {
-    const img = h('img', { alt: n > 1 ? 'صورة ' + (k + 1) + ' من ' + n : 'صورة الإعلان', src: full[id] || S.thumbs[id] || null });
-    strip.append(h('button', { type: 'button', 'aria-label': zoomed ? 'صورة ' + (k + 1) : 'تكبير الصورة ' + (k + 1), onclick: () => { if (!zoomed) zoom(ids, k); } }, img));
-    if (!full[id]) big(id).then(d => { if (d) img.src = d; else if (!S.thumbs[id]) img.alt = 'الصورة غير متاحة'; }).catch(() => {});
+    const img = h('img', { alt: n > 1 ? 'صورة ' + (k + 1) + ' من ' + n : 'صورة الإعلان', src: raw(id) ? id : full[id] || S.thumbs[id] || null });
+    strip.append(h('button', { type: 'button', 'aria-label': zoomed ? 'صورة ' + (k + 1) : 'تكبير الصورة ' + (k + 1), onclick: e => { if (!zoomed) return zoom(ids, k); const b = e.currentTarget, r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (b.classList.toggle('big') && e.detail) { b.scrollTop = y * b.scrollHeight - r.height / 2; b.scrollLeft = -(1 - x) * b.scrollWidth + r.width / 2; } } }, img));
+    if (!raw(id) && !full[id]) big(id).then(d => { if (d) img.src = d; else if (!S.thumbs[id]) img.alt = 'الصورة غير متاحة'; }).catch(() => {});
   });
   const show = () => { label.textContent = (i + 1) + ' من ' + n; };
   strip.onscroll = () => { const k = Math.round(Math.abs(strip.scrollLeft) / strip.clientWidth); if (k < n) { i = k; show(); } };
@@ -1471,10 +1559,10 @@ function openBell() {
       const save = () => { if (B.cfg()) act(() => B.on(o)); else draw(); };
       const chip = (t, yes, fn) => h('button', { type: 'button', class: 'chip', disabled: busy, 'aria-pressed': String(!!yes), onclick: () => { fn(); save(); } }, t);
       out.push(h('div', { class: 'box', style: 'margin-top:0' }, sw(on, busy ? 'لحظة…' : 'تنبيهات رزنامة على هذا الجهاز', () => on ? act(() => B.off(), 'أُوقفت تنبيهات هذا الجهاز.') : act(() => B.on(o), 'ستصلك التنبيهات على هذا الجهاز.')), msg),
-        h('span', { class: 'lab' }, 'متى أنبّهك؟'), h('div', { class: 'pick', style: 'margin-bottom:20px' }, [[4320, 'قبل 3 أيام'], [1440, 'قبل يوم'], [120, 'قبل ساعتين'], [30, 'قبل نصف ساعة']].map(([v, t]) => chip(t, o.leads.includes(v), () => { o.leads = o.leads.includes(v) ? o.leads.filter(x => x !== v) : o.leads.concat(v); }))),
-        h('span', { class: 'lab' }, 'لأي نشاطات؟'), h('div', { class: 'pick' }, chip('كل النشاطات', !o.only, () => { o.only = 0; }), chip('ما علّمته «مهتم» أو «سأحضره»', o.only, () => { o.only = 1; })),
+        lab('متى أنبّهك؟'), h('div', { class: 'pick', style: 'margin-bottom:20px' }, [[4320, 'قبل 3 أيام'], [1440, 'قبل يوم'], [120, 'قبل ساعتين'], [30, 'قبل نصف ساعة']].map(([v, t]) => chip(t, o.leads.includes(v), () => { o.leads = o.leads.includes(v) ? o.leads.filter(x => x !== v) : o.leads.concat(v); }))),
+        lab('لأي نشاطات؟'), h('div', { class: 'pick' }, chip('كل النشاطات', !o.only, () => { o.only = 0; }), chip('ما علّمته «مهتم» أو «سأحضره»', o.only, () => { o.only = 1; })),
         h('p', { class: 'soft sm', style: 'margin:10px 0 18px' }, 'لا تنبيه لما أخفيته، ولا لما علّمته «لن أحضره» أو «غير مهتم» أو «غير موجّه إليّ». قد يتأخر التنبيه حتى 5 دقائق.'),
-        h('span', { class: 'lab' }, 'ونبّهني أيضا إلى'), h('div', { class: 'pick' }, more.map(([k, t]) => chip(t, o[k], () => { o[k] = o[k] ? 0 : 1; }))),
+        lab('ونبّهني أيضا إلى'), h('div', { class: 'pick' }, more.map(([k, t]) => chip(t, o[k], () => { o[k] = o[k] ? 0 : 1; }))),
         h('p', { class: 'soft sm', style: 'margin:10px 0 18px' }, 'آخر أجل: مساء اليوم السابق على 18:00، وصباح يومه على 9:00، ما لم تسجّل. ملخص الأسبوع: كل سبت على 18:00.'),
         on && h('button', { type: 'button', class: 'btn', disabled: busy, onclick: () => act(() => B.test(), 'أُرسل. يصل خلال ثوان.') }, ic('bell'), 'إرسال تنبيه تجريبي'));
       if (isOwner() && !(D.tick && D.now - D.tick < 1800000)) out.push(h('p', { class: 'note', style: 'margin-top:14px' }, 'مؤقت التنبيهات في Google متوقف، فلن تصل تنبيهات النشاطات حتى يعمل.'));
@@ -1515,7 +1603,7 @@ function openForm(o) {
   const dlg = h('dialog', { 'aria-label': ed ? 'تعديل إعلان' : 'إعلان جديد' }), I = {};
   const input = (k, label, props, tag) => {
     I[k] = h(tag || 'input', Object.assign({ value: F[k], oninput: e => { F[k] = e.target.value; touched[k] = 1; dirty = true; e.target.classList.remove('auto'); info(); } }, props));
-    return h('label', { class: 'f' }, h('span', {}, label), I[k]);
+    return h('label', { class: 'f' }, lab(label), I[k]);
   };
   const put = (k, v) => { if (!v || touched[k] || F[k] === v) return; F[k] = v; I[k].value = v; I[k].classList.add('auto'); };
 
@@ -1538,10 +1626,10 @@ function openForm(o) {
   const shot = h('div', { class: 'shots' }), embed = h('div', { class: 'embed', hidden: true }), hint = h('p', { class: 'soft sm', role: 'status' });
   const area = props => { const a = h('textarea', Object.assign({ oninput: () => { dirty = true; clearTimeout(a.t); a.t = setTimeout(read, 250); } }, props)); return a; };
   const text = area({ rows: 4, maxlength: 5000, value: (ed || cp || [{}])[0].caption || '', placeholder: 'ألصق هنا نص المنشور كما هو. يُحفظ مع الإعلان، وتمتلئ منه الخانات وحدها' });
-  const scan = area({ rows: 5 }), scanF = h('label', { hidden: true }, h('span', { class: 'lab' }, 'ما قُرئ من الصورة (لا يُحفظ)'), scan);
+  const scan = area({ rows: 5 }), scanF = h('label', { hidden: true }, lab('ما قُرئ من الصورة (لا يُحفظ)'), scan);
   const pick = h('button', { type: 'button', class: 'btn', onclick: () => file.click() }, ic('img'), h('span', {}, 'صور الإعلان'));
-  const order = h('p', { class: 'soft sm', style: 'margin-bottom:12px', hidden: true }, 'رتّب الصور بالسهمين. الأولى هي التي تظهر في القائمة.');
-  const src = h('div', { class: 'src' }, shot, order, h('div', { class: 'row', style: 'flex-wrap:wrap;margin-bottom:12px' }, pick, hint), h('label', {}, h('span', { class: 'lab' }, 'نص المنشور (الكابشن)'), text), scanF, file);
+  const order = h('p', { class: 'soft sm', style: 'margin-bottom:12px', hidden: true }, 'اضغط الصورة لتكبيرها. رتّب الصور بالسهمين، والأولى هي التي تظهر في القائمة.');
+  const src = h('div', { class: 'src' }, shot, order, h('div', { class: 'row', style: 'flex-wrap:wrap;margin-bottom:12px' }, pick, hint), h('label', {}, lab('نص المنشور (الكابشن)'), text), scanF, file);
   src.ondragover = e => { e.preventDefault(); src.classList.add('over'); };
   src.ondragleave = () => src.classList.remove('over');
   src.ondrop = e => { e.preventDefault(); src.classList.remove('over'); const l = [...e.dataTransfer.files].filter(x => x.type.startsWith('image/')); if (l.length) addImages(l); else { text.value += e.dataTransfer.getData('text'); dirty = true; read(); } };
@@ -1556,7 +1644,7 @@ function openForm(o) {
       const url = p.thumb || S.thumbs[p.id] || '', arrow = (k, to, icon, name) => h('button', { type: 'button', disabled: to < 0 || to >= pics.length, 'aria-label': name + ' الصورة ' + (i + 1), onclick: () => move(i, to, k) }, ic(icon));
       /* في الحاسوب يمكن السحب بالفأرة أيضا */
       return h('div', { class: 'shot', draggable: many ? 'true' : null, ondragstart: e => { held = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text', ''); e.currentTarget.classList.add('held'); }, ondragend: () => { held = -1; drawShot(); }, ondragover: e => { if (held >= 0) { e.preventDefault(); e.stopPropagation(); } }, ondrop: e => { if (held < 0) return; e.preventDefault(); e.stopPropagation(); const from = held; held = -1; if (from !== i) move(from, i); } },
-        h('span', { class: 'im' }, url ? h('img', { src: url, alt: 'الصورة ' + (i + 1), draggable: 'false' }) : h('span', { class: 'pic', hue: F.type, 'data-photo': p.id }, ic('img')), many && h('em', {}, i ? String(i + 1) : 'الأولى')),
+        h('span', { class: 'im' }, url ? h('button', { type: 'button', 'aria-label': 'معاينة الصورة ' + (i + 1), onclick: () => zoom(pics.map(x => x.full || x.id), i) }, h('img', { src: url, alt: 'الصورة ' + (i + 1), draggable: 'false' })) : h('span', { class: 'pic', hue: F.type, 'data-photo': p.id }, ic('img')), many && h('em', {}, i ? String(i + 1) : 'الأولى')),
         many && h('div', { class: 'mv' }, arrow(0, i - 1, 'prev', 'تقديم'), arrow(1, i + 1, 'next', 'تأخير')), h('button', { type: 'button', class: 'rm', 'aria-label': 'إزالة الصورة ' + (i + 1), onclick: () => { pics.splice(i, 1); dirty = true; drawShot(); info(); } }, ic('x')));
     }));
   }
@@ -1581,7 +1669,7 @@ function openForm(o) {
       try { const r = await call('ocr', { data: p.full }); if (r.text && pics.includes(p)) { got++; scan.value = [scan.value.trim(), r.text].filter(Boolean).join('\n'); scanF.hidden = false; read(); } }
       catch (e) { fail++; console.warn(e); }
     }
-    hint.textContent = (got ? 'قُرئ نص ' + (got > 1 ? 'الصور' : 'الصورة') + '. راجع الخانات قبل الحفظ، فقد تخطئ القراءة.' : fail ? 'تعذرت قراءة النص. انسخه بعدسة Google وألصقه هنا.' : 'لم أجد نصا واضحا. اكتب التفاصيل بيدك.') + tail;
+    hint.textContent = (got ? 'قُرئ نص ' + (got > 1 ? 'الصور' : 'الصورة') + '. راجع الخانات قبل الحفظ، فقد تخطئ القراءة. اضغط الصورة لتكبيرها.' : fail ? 'تعذرت قراءة النص. انسخه بعدسة Google وألصقه هنا.' : 'لم أجد نصا واضحا. اكتب التفاصيل بيدك.') + tail;
   }
   function read() {
     const v = [text.value, scan.value].join('\n').trim(), urls = v.match(/https?:\/\/\S+/g) || [], isForm = x => /forms\.gle\/|docs\.google\.com\/forms\//i.test(x), u = urls.find(x => !isForm(x)), clean = v.replace(/https?:\/\/\S+/g, ' ').trim();
@@ -1590,7 +1678,8 @@ function openForm(o) {
     if (clean) {
       const p = parseText_(clean, today()), s = p.sessions[0];
       put('title', p.title); put('place', s.place); put('speaker', s.speaker); put('organizer', p.organizer); put('registration', p.registration); put('city', p.city);
-      if (p.type !== 'أخرى') put('type', p.type);
+      const own = allTypes().find(t => !TYPES.includes(t) && fold_(t).length > 3 && (' ' + fold_(clean) + ' ').includes(' ' + fold_(t) + ' ')), kind = own || p.type;
+      if (kind !== 'أخرى') put('type', kind);
       if (p.audience && !touched.audience && F.audience !== p.audience) { F.audience = p.audience; drawAud(); }
       if (p.form) form1.fill('1');
       if (p.deadline && !touched.deadline && F.deadline !== p.deadline) { F.deadline = due.value = p.deadline; due.classList.add('auto'); }
@@ -1643,18 +1732,18 @@ function openForm(o) {
     const set = (picked, other) => { F.audience = AUDIENCE.filter(x => picked.includes(x)).concat(other.trim() || []).join('، '); touched.audience = 1; dirty = true; };
     const chip = (t, on, fn) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(on), onclick: () => { fn(); drawAud(); } }, t);
     const other = h('input', { value: own, placeholder: 'فئة أخرى (اختياري)', 'aria-label': 'فئة أخرى', style: 'margin-top:10px', oninput: () => set(l, other.value) });
-    aud.replaceChildren(h('span', { class: 'lab' }, 'موجّه إلى'), h('div', { class: 'pick' }, chip('الجميع', !l.length, () => set([], '')), AUDIENCE.map(x => chip(x, l.includes(x), () => set(l.includes(x) ? l.filter(y => y !== x) : l.concat(x), other.value)))), other);
+    aud.replaceChildren(lab('موجّه إلى'), h('div', { class: 'pick' }, chip('الجميع', !l.length, () => set([], '')), AUDIENCE.map(x => chip(x, l.includes(x), () => set(l.includes(x) ? l.filter(y => y !== x) : l.concat(x), other.value)))), other);
   }
   /* مفتاح مع رابط اختياري: القيمة '' أو '1' أو الرابط */
   function flag(k, name, ph, extra) {
-    const url = h('input', { type: 'url', dir: 'ltr', placeholder: 'https://', 'aria-label': ph, value: isUrl(F[k]) ? F[k] : '', oninput: () => { F[k] = url.value.trim() || '1'; touched[k] = 1; dirty = true; } }), wrap = h('div', {}, h('label', { style: 'display:block;margin-top:10px' }, h('span', { class: 'lab' }, ph), url), extra);
+    const url = h('input', { type: 'url', dir: 'ltr', placeholder: 'https://', 'aria-label': ph, value: isUrl(F[k]) ? F[k] : '', oninput: () => { F[k] = url.value.trim() || '1'; touched[k] = 1; dirty = true; } }), wrap = h('div', {}, h('label', { style: 'display:block;margin-top:10px' }, lab(ph), url), extra);
     const sw = h('button', { type: 'button', class: 'sw', role: 'switch', onclick: () => { F[k] = F[k] ? '' : url.value.trim() || '1'; touched[k] = 1; dirty = true; show(); } }, h('span', { class: 'grow' }, name), h('u', {}));
     const show = () => { sw.setAttribute('aria-checked', String(!!F[k])); wrap.hidden = !F[k]; };
     show();
     return { el: h('div', { class: 'box', style: 'margin:0 0 10px' }, sw, wrap), url, fill: v => { if (touched[k] || isUrl(F[k]) || F[k] === v) return; F[k] = v; if (isUrl(v)) { url.value = v; url.classList.add('auto'); } show(); } };
   }
   const due = h('input', { type: 'date', value: F.deadline, onchange: () => { F.deadline = due.value; touched.deadline = 1; dirty = true; due.classList.remove('auto'); info(); } });
-  const form1 = flag('form', 'يحتاج تسجيلا أو ملء استمارة', 'رابط الاستمارة (اختياري)', h('label', { style: 'display:block;margin-top:10px' }, h('span', { class: 'lab' }, 'آخر أجل للتسجيل (اختياري)'), due)), live1 = flag('live', 'فيه بث مباشر', 'رابط البث (اختياري)');
+  const form1 = flag('form', 'يحتاج تسجيلا أو ملء استمارة', 'رابط الاستمارة (اختياري)', h('label', { style: 'display:block;margin-top:10px' }, lab('آخر أجل للتسجيل (اختياري)'), due)), live1 = flag('live', 'فيه بث مباشر', 'رابط البث (اختياري)');
 
   /* التواريخ والأوقات */
   const when = h('div', {});
@@ -1665,7 +1754,7 @@ function openForm(o) {
     const b = h('input', { type: 'time', class: auto && (t.end || t.ep) ? 'auto' : null, value: en(t, date), 'aria-label': 'وقت النهاية', onchange: () => { hit(); t.ep = null; t.end = b.value; draw(); info(); } });
     const chip = (name, k, pr) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(!!t[k] && t[k].name === pr.name && t[k].when === pr.when), onclick: () => { hit(); t[k] = t[k] && t[k].name === pr.name && t[k].when === pr.when ? null : pr; t[k === 'sp' ? 'start' : 'end'] = ''; draw(); info(); } }, name);
     const says = [t.sp && 'البداية ' + prayerAr_(t.sp), t.ep && 'النهاية ' + prayerAr_(t.ep)].filter(Boolean);
-    return [h('div', { class: 'two' }, h('label', {}, h('span', { class: 'lab' }, 'من'), a), h('label', {}, h('span', { class: 'lab' }, 'إلى (اختياري)'), b)),
+    return [h('div', { class: 'two' }, h('label', {}, lab('من'), a), h('label', {}, lab('إلى (اختياري)'), b)),
       h('div', { class: 'quick' }, chip('بعد العصر', 'sp', { name: 'asr', when: 'after' }), chip('بعد المغرب', 'sp', { name: 'maghrib', when: 'after' }), chip('بعد العشاء', 'sp', { name: 'isha', when: 'after' }), chip('إلى المغرب', 'ep', { name: 'maghrib', when: 'at' }), chip('إلى العشاء', 'ep', { name: 'isha', when: 'at' })),
       says.length ? h('p', { class: 'soft sm', style: 'margin-top:6px' }, says.join('، ') + '. الوقت محسوب لمدينة القرارة وتقريبي.') : null];
   }
@@ -1677,7 +1766,7 @@ function openForm(o) {
         many && h('button', { type: 'button', class: 'ico', 'aria-label': 'إزالة هذا اليوم', onclick: () => { ses.splice(i, 1); touched.date = 1; dirty = true; draw(); info(); } }, ic('x'))),
         !same && times(s, s.date), many && h('details', { open: !!(s.title || s.speaker || s.place) }, h('summary', {}, 'محاضرة خاصة بهذا اليوم'), own('title', 'عنوانها'), own('speaker', 'المتحدث'), own('place', 'المكان إن اختلف')));
     };
-    when.replaceChildren(h('span', { class: 'lab' }, many ? 'التواريخ' : 'التاريخ'), ...ses.map(row),
+    when.replaceChildren(lab(many ? 'التواريخ' : 'التاريخ'), ...ses.map(row),
       h('div', { class: 'row', style: 'flex-wrap:wrap;margin-bottom:14px' }, h('button', { type: 'button', class: 'btn', onclick: () => { const l = ses[ses.length - 1]; ses.push(Object.assign({}, same ? {} : { start: l.start, end: l.end, sp: l.sp, ep: l.ep }, { date: l.date ? addDays_(l.date, 1) : '' })); touched.date = 1; dirty = true; draw(); info(); } }, ic('plus'), 'يوم آخر'),
         many && h('button', { type: 'button', class: 'chip', 'aria-pressed': String(same), onclick: () => { same = !same; if (same) Object.assign(T, { start: ses[0].start || '', end: ses[0].end || '', sp: ses[0].sp || null, ep: ses[0].ep || null }); else ses.forEach(s => Object.assign(s, T)); touched.time = 1; dirty = true; draw(); info(); } }, 'الوقت نفسه لكل الأيام')),
       ...(same ? [h('div', { style: 'margin-bottom:16px' }, times(T, ses[0].date))] : []));
@@ -1688,8 +1777,8 @@ function openForm(o) {
   function drawRep() {
     if (o.single) return repF.replaceChildren(h('p', { class: 'note' }, 'تعدّل هذا الموعد وحده. باقي المواعيد المتكررة تبقى كما هي.'));
     const first = ses.length === 1 && ses[0].date, name = { w1: 'كل أسبوع', w2: 'كل أسبوعين', md: 'التاريخ نفسه من كل شهر', mo: 'اليوم نفسه من كل شهر' }, label = k => first ? repAr_({ kind: k, from: first }) : name[k], end = h('input', { type: 'date', value: F.until, 'aria-label': 'آخر يوم للتكرار', onchange: () => { F.until = end.value; dirty = true; } });
-    repF.replaceChildren(h('span', {}, 'هل يتكرر؟'), h('div', { class: 'pick', role: 'group', 'aria-label': 'هل يتكرر؟' }, ['', ...REPS].map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(F.rep === k), onclick: () => { F.rep = k; touched.rep = 1; dirty = true; drawRep(); info(); } }, k && ic('rep'), k ? label(k) : 'مرة واحدة'))),
-      ...(F.rep ? [h('p', { class: 'soft sm', style: 'margin:6px 0 10px' }, 'تضيفه مرة واحدة، وتجهّز رزنامة مواعيده القادمة وحدها. يصلك التذكير لكل موعد' + (T.sp || ses.some(s => s.sp) ? '، ويتغير وقته مع وقت الصلاة' : '') + '.'), h('label', {}, h('span', { class: 'lab' }, 'يتوقف بعد يوم (اختياري)'), end)] : []));
+    repF.replaceChildren(lab('هل يتكرر؟'), h('div', { class: 'pick', role: 'group', 'aria-label': 'هل يتكرر؟' }, ['', ...REPS].map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(F.rep === k), onclick: () => { F.rep = k; touched.rep = 1; dirty = true; drawRep(); info(); } }, k && ic('rep'), k ? label(k) : 'مرة واحدة'))),
+      ...(F.rep ? [h('p', { class: 'soft sm', style: 'margin:6px 0 10px' }, 'تضيفه مرة واحدة، وتجهّز رزنامة مواعيده القادمة وحدها. يصلك التذكير لكل موعد' + (T.sp || ses.some(s => s.sp) ? '، ويتغير وقته مع وقت الصلاة' : '') + '.'), h('label', {}, lab('يتوقف بعد يوم (اختياري)'), end)] : []));
   }
 
   /* هل أضيف هذا الإعلان من قبل؟ */
@@ -1780,12 +1869,20 @@ function openForm(o) {
   const seenBy = h('div', { class: 'f' }), mineTo = !ed || (ed[0].by ? ed[0].by === D.name : isOwner());
   function drawSeen() {
     const all = [['', '', 'الجميع'], ['1', 'people', isOwner() ? 'من أضفتهم فقط' : 'المشاركون فقط'], ['2', 'lock', 'أنا فقط']].filter(x => x[0] !== '2' || mineTo);
-    seenBy.replaceChildren(h('span', {}, 'من يراه؟'), h('div', { class: 'pick', role: 'group', 'aria-label': 'من يراه؟' }, all.map(([k, i, t]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(F.priv === k), onclick: () => { F.priv = k; dirty = true; drawSeen(); } }, i && ic(i), t))),
+    seenBy.replaceChildren(lab('من يراه؟'), h('div', { class: 'pick', role: 'group', 'aria-label': 'من يراه؟' }, all.map(([k, i, t]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(F.priv === k), onclick: () => { F.priv = k; dirty = true; drawSeen(); } }, i && ic(i), t))),
       h('p', { class: 'soft sm', style: 'margin:6px 0 0' }, F.priv === '2' ? 'لا يراه غيرك في رزنامة، ولا يصل عنه تنبيه إلى أحد غيرك.' + (isOwner() ? '' : ' لكن صاحب الصفحة يستطيع رؤيته في جدول Google.')
         : F.priv ? 'يراه من لديه رابط باسمه. لا يظهر في الصفحة العامة ولا في صورة الأسبوع.' : (F.type === 'دعوة' || /دعوة/.test(F.title)) && mineTo ? 'يراه الجميع. إن كانت دعوة خاصة بك فاختر «أنا فقط».' : 'يراه من لديه رابط باسمه، وزوار الصفحة العامة إن كانت مفتوحة.'));
   }
-  const typeF = h('label', { class: 'f' }, h('span', {}, 'النوع'), I.type = h('select', { onchange: e => { F.type = e.target.value; touched.type = 1; dirty = true; e.target.classList.remove('auto'); drawSeen(); } }, TYPES.map(t => h('option', { value: t }, t))));
-  I.type.value = F.type;
+  /* النوع: الجاهز، وما أضفته من قبل، ونوع جديد */
+  const typeF = h('label', { class: 'f' }, lab('النوع'), I.type = h('select', { onchange: e => { const v = e.target.value; if (v === '+') { e.target.value = F.type; return newType(); } setType(v); } }));
+  function setType(v) { F.type = v; touched.type = 1; dirty = true; I.type.classList.remove('auto'); drawTypes(); drawSeen(); }
+  function drawTypes() { I.type.replaceChildren(...allTypes(F.type).map(t => h('option', { value: t }, t)), h('option', { value: '+' }, '＋ نوع جديد…')); I.type.value = F.type; }
+  function newType() {
+    const d = h('dialog', { class: 'small', 'aria-label': 'نوع جديد' }), i = h('input', { maxlength: 30, placeholder: 'مثلا: حلقة ذكر' }), e = h('p', { class: 'err', role: 'alert' });
+    const go = ev => { ev.preventDefault(); if (!fold_(i.value)) { e.textContent = 'اكتب اسم النوع.'; return; } const t = typeName_(i.value); setType(allTypes().find(x => fold_(x) === fold_(t)) || t); close(d, true); };
+    d.append(head(d, 'نوع جديد'), h('form', { class: 'db', onsubmit: go }, h('label', { class: 'f' }, lab('اسم النوع الجديد'), i), h('p', { class: 'soft sm' }, 'يبقى في القائمة ما دام هناك إعلان من هذا النوع، ويراه كل من يضيف إعلانا.'), e, h('button', { type: 'submit', class: 'btn go wide', style: 'margin-top:14px' }, 'استعماله'))); open(d); i.focus();
+  }
+  drawTypes();
   dlg.append(head(dlg, ed ? 'تعديل الإعلان' : 'إعلان جديد'), h('div', { class: 'db' }, twin, src, embed, input('title', 'العنوان', { maxlength: 200 }), typeF, when, repF, warns, suggest('place', 'المكان'), suggest('speaker', 'المتحدث (اختياري)'), aud, seenBy, form1.el, live1.el, more), h('div', { class: 'df' }, see, err, save));
   if (o.single) dlg.querySelector('.dh h2').textContent = 'تعديل ' + dayAr(olds[0].date) + ' فقط';
   draw(); drawAud(); drawShot(); info();
