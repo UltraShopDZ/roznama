@@ -127,7 +127,7 @@ svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) var(--hs,60%) var(--til))}
 .clash{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:var(--warn);color:var(--warnink)}
 .mk{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:1px 9px;border-radius:7px;background:var(--tint);color:var(--main)}
-.mk.on{background:var(--main);color:var(--on)}.mk.off{background:var(--line);color:var(--ink)}.mk.live{background:none;box-shadow:inset 0 0 0 1px currentColor;color:var(--bad)}
+.mk.on{background:var(--main);color:var(--on)}.mk.off{background:var(--line);color:var(--ink)}.mk.no{background:var(--bad);color:var(--card)}.card.ended h3,tr.ended td button,.cell .ev.ended{text-decoration:line-through}.mk.live{background:none;box-shadow:inset 0 0 0 1px currentColor;color:var(--bad)}
 .clash svg,.mk svg{width:14px;height:14px}
 .chip svg{width:17px;height:17px;vertical-align:-3px;margin-inline-end:5px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:3px}
@@ -661,6 +661,15 @@ function postKey_(u) {
   const q = (m[2].match(/[?&](?:story_fbid|fbid|v|id)=[^&]+/g) || []).join('');
   return m[1].toLowerCase() + m[2].replace(/\?.*$/, '').replace(/\/+$/, '') + q;
 }
+// ───────── حالة الموعد st: يحددها من يعدّل ─────────
+// over انتهى، cancel أُلغي، post تأجّل ولم يُحدد موعده، moved:التاريخ الأول أي انتقل إلى موعد جديد
+
+function st_(v) { v = String(v || ''); return /^(?:over|cancel|post)$/.test(v) || (v.slice(0, 6) === 'moved:' && isDate_(v.slice(6))) ? v : ''; }
+/** لن يُقام في تاريخه المكتوب، فلا تذكير له ولا يُحسب تعارضا. */
+function off_(r) { return r.st === 'cancel' || r.st === 'post'; }
+/** لم ينته بعد؟ المؤجل بلا تاريخ يبقى حتى يُحدد موعده. */
+function up_(r) { return r.st === 'post' || (r.st !== 'over' && span_(r).end > Date.now()); }
+
 /**
  * الإعلانات التي تشبه الجديد n. فيه: title sessions place speaker city link text، و img: درجة شبه صوره بكل صورة محفوظة.
  * hard: يستحق أن يوقف الحفظ. غير ذلك تنبيه فقط، كالعنوان نفسه في يوم آخر.
@@ -836,7 +845,7 @@ const ICON = {
   spark: '<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>', cup: '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.500c0 3 1.500 5 4 5M17 6h3.500c0 3-1.500 5-4 5M12 15v3M8 20.500h8"/>', tool: '<path d="M14.500 6.500a4.200 4.200 0 0 1 5.300-2.800l-2.600 2.600 1 2.500 2.500 1 .1-.1a4.200 4.200 0 0 1-5.600 4L8 21l-4-4 7.300-7.200a4.200 4.200 0 0 1 3.200-3.300z"/>',
   way: '<path d="M4 6.500 9 4l6 2.500L20 4v13.500L15 20l-6-2.500L4 20zM9 4v13.500M15 6.500V20"/>', heart: '<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m3.500 7.500 8.500 6 8.500-6"/>', leaf: '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-13 13M5 19c2-4 5-7 9-9"/>',
   phone: '<path d="M6 3.500h3.500l1.500 4.500-2.200 1.600a11 11 0 0 0 5.600 5.600L16 13l4.500 1.500V18a2.500 2.500 0 0 1-2.700 2.500C10.500 20 4 13.500 3.500 6.200A2.500 2.500 0 0 1 6 3.500z"/>', paint: '<path d="M12 3a9 9 0 1 0 0 18c1.700 0 2.200-1.200 1.500-2.500-.8-1.500 0-3 2-3H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><path d="M8 9h.01M12 7h.01M16 9h.01M7 13h.01" stroke-width="2.800"/>', chart: '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" stroke-width="2.200"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
-  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', hide: '<path d="M4 4l16 16M9.900 5.700A9.600 9.600 0 0 1 12 5.500c5 0 8.300 4 9.500 6.500a13 13 0 0 1-2.700 3.700M6.300 7.500A13.500 13.500 0 0 0 2.500 12c1.200 2.500 4.500 6.500 9.500 6.500a9.600 9.600 0 0 0 4.200-1M10 10a2.800 2.800 0 0 0 4 4"/>', eye: '<path d="M2.500 12C3.700 9.500 7 5.500 12 5.500s8.300 4 9.500 6.500c-1.200 2.500-4.500 6.500-9.500 6.500S3.700 14.500 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>', ban: '<circle cx="12" cy="12" r="8.500"/><path d="m6 6 12 12"/>', notme: '<circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 12-5M16.500 16.500l4.500 4.500M21 16.500 16.500 21"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', hide: '<path d="M4 4l16 16M9.900 5.700A9.600 9.600 0 0 1 12 5.500c5 0 8.300 4 9.500 6.500a13 13 0 0 1-2.700 3.700M6.300 7.500A13.500 13.500 0 0 0 2.500 12c1.200 2.500 4.500 6.500 9.500 6.500a9.600 9.600 0 0 0 4.200-1M10 10a2.800 2.800 0 0 0 4 4"/>', eye: '<path d="M2.500 12C3.700 9.500 7 5.500 12 5.500s8.300 4 9.500 6.500c-1.200 2.500-4.500 6.500-9.500 6.500S3.700 14.500 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>', flag: '<path d="M6 21V4M6 4.500c4-2 7 2 12 0v9c-5 2-8-2-12 0"/>', ban: '<circle cx="12" cy="12" r="8.500"/><path d="m6 6 12 12"/>', notme: '<circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 12-5M16.500 16.500l4.500 4.500M21 16.500 16.500 21"/>',
   copy: '<rect x="8" y="8" width="12" height="13" rx="2.500"/><path d="M16 8V5.500A2.500 2.500 0 0 0 13.500 3h-7A2.500 2.500 0 0 0 4 5.500v9A2.500 2.500 0 0 0 6.500 17H8"/>', save: '<path d="M4 7c0-2 16-2 16 0v10c0 2-16 2-16 0zM4 7c0 2 16 2 16 0M4 12c0 2 16 2 16 0"/>',
   mine: '<path d="M6 3.500h12V21l-6-4-6 4z"/><path d="m9 10 2.200 2.200L15.200 8"/>', star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>', more: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>',
   live: '<circle cx="12" cy="12" r="2.500"/><path d="M7.500 7.500a6.400 6.400 0 0 0 0 9M16.500 7.500a6.400 6.400 0 0 1 0 9M4.600 4.600a10.500 10.500 0 0 0 0 14.800M19.400 4.600a10.500 10.500 0 0 1 0 14.800"/>',
@@ -892,7 +901,7 @@ function take(d) { const same = D.role === d.role; D = d; loadedAt = Date.now();
 const today = () => isoOf_(Date.now());
 const dayAr = iso => DAYS[dow_(iso)] + ' ' + Number(iso.slice(8)) + ' ' + MONTHS[+iso.slice(5, 7) - 1];
 const hours = r => r.start ? (r.end ? r.start + ' إلى ' + r.end : r.start) : 'طوال اليوم';
-const isUp = r => span_(r).end > Date.now();
+const isUp = up_;
 const byTime = (a, b) => (a.date + a.start).localeCompare(b.date + b.start);
 const some = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + many;
 function until(r) {
@@ -914,10 +923,10 @@ const tel = s => String(s || '').replace(/\+?\d(?:[ .-]?\d){7,}/g, m => m.replac
 const isUrl = v => /^https?:\/\//i.test(v || '');
 
 /* ───── المتابعة: علامة كل شخص على مواعيده ───── */
-const begun = r => span_(r).start <= Date.now();
+const begun = r => r.st === 'over' || (r.st !== 'post' && span_(r).start <= Date.now());
 const MY = { interested: ['star', 'مهتم'], going: ['cal', 'سأحضره'], went: ['ok', 'حضرته'], missed: ['x', 'لم أحضره'], no: ['ban', 'غير مهتم'], notme: ['notme', 'غير موجّه إليّ'] };
 /* ما أخفيته لا يظهر، وما لن تحضره لا يُحسب تعارضا ولا يتصدر الشاشة */
-const shown = r => !r.hid, wanted = r => shown(r) && !['missed', 'no', 'notme'].includes(r.my);
+const shown = r => !r.hid, wanted = r => shown(r) && !off_(r) && !['missed', 'no', 'notme'].includes(r.my);
 const myName = (k, r) => k === 'missed' && !begun(r) ? 'لن أحضره' : MY[k][1];
 let markLine = Promise.resolve();
 function mark(ids, patch) {
@@ -927,7 +936,11 @@ function mark(ids, patch) {
   return markLine;
 }
 /* الإعلان المتكرر يظهر في القوائم بموعده الأقرب فقط. القائمة مرتبة بالتاريخ */
-const repK = r => r.group + ' ' + (repOf_(r.rep) || {}).k, nextOnly = l => { const seen = {}; return l.filter(r => !r.rep || !isUp(r) || !seen[repK(r)] && (seen[repK(r)] = 1)); };
+const repK = r => r.group + ' ' + (repOf_(r.rep) || {}).k, nextOnly = l => { const seen = {}, hid = {}; return l.filter(r => { if (!r.rep || !isUp(r)) return true; const k = repK(r); if (r.hid) return !seen[k] && !hid[k] && !!(hid[k] = 1); if (r.st === 'post') return true; if (seen[k]) return false; if (!off_(r)) seen[k] = 1; return true; }); };
+/* الحالة التي حددها من يعدّل: أُلغي، تأجّل، انتقل إلى موعد جديد، انتهى */
+const wasOn = r => String(r.st || '').slice(0, 6) === 'moved:' ? r.st.slice(6) : '';
+function stText(r) { const w = wasOn(r); return w ? (w === r.date ? 'تغيّر وقته' : (w < r.date ? 'تأجّل' : 'قُدّم') + '، كان يوم ' + dayAr(w)) : { cancel: 'أُلغي', post: 'تأجّل، ولم يُحدد موعده', over: 'انتهى' }[r.st] || ''; }
+const stBadge = r => r.st && h('span', { class: { cancel: 'mk no', post: 'clash', over: 'mk off' }[r.st] || 'mk' }, ic({ cancel: 'ban', post: 'clock', over: 'ok' }[r.st] || 'cal'), stText(r));
 const group = r => D.events.filter(x => x.id === r.id || (r.group && x.group === r.group));
 const regLeft = r => r.deadline ? diffDays_(r.deadline, today()) : null, regOver = r => !!r.deadline && regLeft(r) < 0;
 function regText(r) { const d = regLeft(r); return d === null || d > 7 ? 'يحتاج تسجيلا' : d < 0 ? 'انتهى التسجيل' : d === 0 ? 'آخر يوم للتسجيل' : d === 1 ? 'آخر أجل للتسجيل غدا' : 'التسجيل ينتهي بعد ' + some(d, '', 'يومين', 'أيام', 'يوما'); }
@@ -1033,15 +1046,15 @@ function filters() {
 /* ───── القادمة ───── */
 function card(r, pool) {
   const clash = isUp(r) && wanted(r) && pool.some(o => o.id !== r.id && wanted(o) && overlap(o, r));
-  return h('div', { class: 'card' + (isUp(r) ? '' : ' past') + (r.hid ? ' gone' : '') }, h('button', { type: 'button', class: 'hit', onclick: () => openEvent(r.id) }, r.photo && pic(r), h('div', { class: 'grow' },
-    h('div', { class: 'tags' }, typeTag(r), clash && h('span', { class: 'clash' }, ic('warn'), 'تعارض'), badges(r)),
-    h('h3', {}, r.title), h('p', {}, ic('clock'), hours(r)), r.speaker && h('p', {}, ic('mic'), r.speaker), r.place && h('p', {}, ic('pin'), r.place), r.by && r.by !== D.name && h('p', { class: 'sm' }, ic('user'), 'أضافه: ' + r.by), viewsOf(r) > 0 && h('p', { class: 'sm' }, ic('eye'), seenAr(viewsOf(r))))),
+  return h('div', { class: 'card' + (isUp(r) ? '' : ' past') + (r.hid ? ' gone' : '') + (r.st === 'cancel' ? ' ended' : '') }, h('button', { type: 'button', class: 'hit', onclick: () => openEvent(r.id) }, r.photo && pic(r), h('div', { class: 'grow' },
+    h('div', { class: 'tags' }, stBadge(r), typeTag(r), clash && h('span', { class: 'clash' }, ic('warn'), 'تعارض'), badges(r)),
+    h('h3', {}, r.title), r.st === 'post' ? h('p', {}, ic('cal'), 'كان يوم ' + dayAr(r.date)) : h('p', {}, ic('clock'), hours(r)), r.speaker && h('p', {}, ic('mic'), r.speaker), r.place && h('p', {}, ic('pin'), r.place), r.by && r.by !== D.name && h('p', { class: 'sm' }, ic('user'), 'أضافه: ' + r.by), viewsOf(r) > 0 && h('p', { class: 'sm' }, ic('eye'), seenAr(viewsOf(r))))),
     !isOpen() && h('button', { type: 'button', class: 'ico', 'aria-label': 'علّم أو أخفِ: ' + r.title, onclick: () => quick(r) }, ic('more')));
 }
 /* العلامة والإخفاء من القائمة مباشرة */
 function quick(r) {
   const dlg = h('dialog', { class: 'small', 'aria-label': r.title }), sib = group(r).filter(x => x.id !== r.id).sort(byTime);
-  dlg.append(head(dlg, r.title), h('div', { class: 'db' }, h('p', { class: 'soft sm' }, dayAr(r.date) + '، ' + hours(r)), follow(r, sib, dlg, true)));
+  dlg.append(head(dlg, r.title), h('div', { class: 'db' }, h('p', { class: 'soft sm' }, dayAr(r.date) + '، ' + hours(r)), follow(r, sib, dlg, true), canEdit() && stateButton(r, dlg)));
   open(dlg);
 }
 /* زر يظهر فقط عندما يكون هناك ما أخفيته */
@@ -1049,7 +1062,7 @@ function hidButton(n) { return n ? h('button', { type: 'button', class: 'btn', '
 function listView() {
   const pool = D.events.filter(r => isUp(r) && shown(r)), every = nextOnly(D.events.filter(isUp).sort(byTime)), gone = every.filter(r => r.hid).length, out = [];
   if (!gone) S.hid = false;
-  const up = S.hid ? every : every.filter(shown), list = up.filter(match), n = up.find(wanted);
+  const up = S.hid ? every : nextOnly(D.events.filter(r => isUp(r) && shown(r)).sort(byTime)), fit = up.filter(match), list = fit.filter(r => r.st !== 'post'), late = fit.filter(r => r.st === 'post'), n = up.find(wanted);
   if (n && !S.q && !S.type && !S.find) {
     out.push(h('button', { type: 'button', class: 'next', onclick: () => openEvent(n.id) }, n.photo && pic(n), h('div', { class: 'grow' },
       h('div', { class: 'in', id: 'count' }, until(n)), h('h2', {}, n.title), h('p', {}, ic('cal'), dayAr(n.date) + '، ' + hours(n)), n.place && h('p', {}, ic('pin'), n.place))));
@@ -1057,7 +1070,7 @@ function listView() {
   const inst = window.SHELL && SHELL.install;
   if (!S.find && ((up.length && !isOpen()) || inst || (isOwner() && D.stats))) out.push(h('div', { class: 'tools' }, inst && h('button', { type: 'button', class: 'btn go', onclick: () => SHELL.doInstall() }, ic('down'), 'ثبّت التطبيق'), up.length && !isOpen() && h('button', { type: 'button', class: 'btn', onclick: openWeek }, ic('img'), 'ملخص الأسبوع كصورة'), isOwner() && D.stats && h('button', { type: 'button', class: 'btn', onclick: openStats }, ic('chart'), h('span', { 'data-live': '1' }, liveText()))));
   out.push(...filters());
-  if (!list.length) {
+  if (!fit.length) {
     out.push(h('div', { class: 'empty' }, h('p', {}, up.length ? 'لا يوجد نشاط يطابق بحثك.' : 'لا يوجد نشاط قادم.'), !up.length && canEdit() && h('button', { class: 'btn go', onclick: () => openForm() }, ic('plus'), 'أضف إعلانا')), h('div', { class: 'row', style: 'justify-content:center' }, hidButton(gone)));
     return out;
   }
@@ -1067,6 +1080,7 @@ function listView() {
     out.push(h('section', { class: 'day' }, h('h2', { class: 'dayh' + (near <= 0 ? ' now' : '') }, h('b', {}, String(+d.slice(8))), h('span', { class: 'grow' }, DAYS[dow_(d)], h('i', {}, MONTHS[+d.slice(5, 7) - 1])), h('small', {}, near <= 0 ? 'اليوم' : near === 1 ? 'غدا' : 'بعد ' + some(near, '', 'يومين', 'أيام', 'يوما'), of.length > 1 && [h('br'), countAr_(of.length)])),
       h('div', { class: 'cards' }, of.map(r => card(r, pool)))));
   });
+  if (late.length) out.push(h('section', { class: 'day' }, h('h2', { class: 'dayh' }, h('b', {}, ic('clock')), h('span', { class: 'grow' }, 'مؤجلة', h('i', {}, 'لم يُحدد موعدها'))), h('div', { class: 'cards' }, late.map(r => card(r, pool)))));
   out.push(h('div', { class: 'row', style: 'justify-content:center' }, hidButton(gone)));
   return out;
 }
@@ -1081,7 +1095,7 @@ function calView() {
     const d = S.month + '-' + two_(i), ev = D.events.filter(r => r.date === d && shown(r)).sort(byTime);
     cells.push(h('button', { type: 'button', class: 'cell' + (d === today() ? ' now' : ''), 'aria-pressed': String(d === S.day), 'aria-label': dayAr(d) + (ev.length ? '، ' + countAr_(ev.length) : ''), onclick: () => { S.day = d; render(); } },
       h('span', { class: 'n' }, String(i)), h('span', { class: 'dots' }, ev.slice(0, 4).map(r => h('s', { hue: r.type }))),
-      ev.slice(0, ev.length > 3 ? 2 : 3).map(r => h('span', { class: 'ev', hue: r.type }, r.title)), ev.length > 3 && h('span', { class: 'ev', hue: 'أخرى' }, 'و' + some(ev.length - 2, '', 'اثنان آخران', 'أخرى', 'أخرى'))));
+      ev.slice(0, ev.length > 3 ? 2 : 3).map(r => h('span', { class: 'ev' + (off_(r) ? ' ended' : ''), hue: r.type }, r.title)), ev.length > 3 && h('span', { class: 'ev', hue: 'أخرى' }, 'و' + some(ev.length - 2, '', 'اثنان آخران', 'أخرى', 'أخرى'))));
   }
   while (cells.length % 7) cells.push(h('span', { class: 'cell off' }));
   const list = D.events.filter(r => r.date === S.day && shown(r)).sort(byTime);
@@ -1102,7 +1116,7 @@ function tableView() {
     h('div', { class: 'row', style: 'margin-bottom:10px;flex-wrap:wrap' }, chip(false, 'القادمة'), chip(true, 'كل المواعيد'), gone > 0 && h('button', { type: 'button', class: 'chip', 'aria-pressed': String(S.hid), onclick: () => { S.hid = !S.hid; render(); } }, 'مع المخفية (' + gone + ')'), h('span', { class: 'soft sm grow', style: 'white-space:nowrap' }, list.length ? countAr_(list.length) : ''), isOwner() && h('button', { type: 'button', class: 'chip', onclick: openBackup }, ic('save'), 'النسخ الاحتياطية'), D.sheet && h('a', { class: 'sm', href: D.sheet, rel: 'noopener' }, 'فتح جدول Google')),
     ...filters(),
     list.length ? h('div', { class: 'tw', tabindex: 0, role: 'region', 'aria-label': 'جدول النشاطات' }, h('table', {}, h('thead', {}, h('tr', {}, ['اليوم', 'الوقت', 'النشاط', 'النوع', 'المتحدث', 'المكان', 'الفئة', 'المنظّم', !isOpen() && 'أضافه'].filter(Boolean).map(x => h('th', { scope: 'col' }, x)))),
-      h('tbody', {}, list.map(r => h('tr', { class: isUp(r) ? null : 'past' }, h('td', { class: 'nw' }, dayAr(r.date)), h('td', { class: 'nw' }, hours(r)), h('td', {}, h('button', { onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'tags' }, badges(r).slice(1))), h('td', { class: 'nw' }, typeTag(r)), h('td', {}, r.speaker), h('td', {}, r.place), h('td', {}, r.audience), h('td', {}, r.organizer), !isOpen() && h('td', { class: 'nw' }, r.by))))))
+      h('tbody', {}, list.map(r => h('tr', { class: (isUp(r) ? '' : 'past') + (r.st === 'cancel' ? ' ended' : '') }, h('td', { class: 'nw' }, dayAr(r.date)), h('td', { class: 'nw' }, hours(r)), h('td', {}, h('button', { onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'tags' }, stBadge(r), badges(r).slice(1))), h('td', { class: 'nw' }, typeTag(r)), h('td', {}, r.speaker), h('td', {}, r.place), h('td', {}, r.audience), h('td', {}, r.organizer), !isOpen() && h('td', { class: 'nw' }, r.by))))))
       : h('p', { class: 'empty' }, 'لا توجد مواعيد هنا.'),
   ];
 }
@@ -1126,12 +1140,12 @@ function mineView() {
   const all = D.events.filter(shown).sort(byTime), up = all.filter(isUp), past = all.filter(r => !isUp(r)).reverse(), once = l => l.filter((r, i, a) => !r.group || a.findIndex(x => x.group === r.group) === i);
   const sets = {
     going: ['سأحضرها', up.filter(r => r.my === 'going')], interested: ['مهتم بها', up.filter(r => r.my === 'interested')], reg: ['تنتظر تسجيلي', once(up.filter(r => r.form && !r.reg && !regOver(r) && wanted(r))).sort((a, b) => (a.deadline || a.date).localeCompare(b.deadline || b.date))],
-    went: ['حضرتها', all.filter(r => r.my === 'went').reverse()], missed: ['لم أحضرها', all.filter(r => begun(r) && r.my === 'missed').reverse()], open: ['انتهت بلا علامة', past.filter(r => !r.my)],
+    went: ['حضرتها', all.filter(r => r.my === 'went').reverse()], missed: ['لم أحضرها', all.filter(r => begun(r) && r.my === 'missed').reverse()], open: ['انتهت بلا علامة', past.filter(r => !r.my && !off_(r))],
     no: ['غير مهتم بها', all.filter(r => r.my === 'no')], notme: ['غير موجّهة إليّ', all.filter(r => r.my === 'notme')], hid: ['مخفية', D.events.filter(r => r.hid).sort(byTime)],
   };
   const out = [h('div', { class: 'tiles' }, Object.keys(sets).map(k => h('button', { type: 'button', class: 'tile', 'aria-pressed': String(S.mine === k), onclick: () => { S.mine = k; render(); } }, h('b', {}, String(sets[k][1].length)), sets[k][0])))];
   const title = r => h('div', { class: 'grow' }, h('button', { type: 'button', onclick: () => openEvent(r.id) }, r.title), h('div', { class: 'soft sm' }, dayAr(r.date) + '، ' + hours(r) + (r.deadline && !r.reg && !regOver(r) ? '. آخر أجل للتسجيل: ' + dayAr(r.deadline) : '')));
-  const reg = sets.reg[1].filter(r => group(r).some(x => x.my === 'going' || x.my === 'interested')), sure = past.filter(r => r.my === 'going' || r.my === 'interested');
+  const reg = sets.reg[1].filter(r => group(r).some(x => x.my === 'going' || x.my === 'interested')), sure = past.filter(r => !off_(r)).filter(r => r.my === 'going' || r.my === 'interested');
   if (reg.length || sure.length) out.push(h('section', { class: 'box', style: 'margin-top:0' }, h('h2', { style: 'margin-bottom:8px' }, named('ينتظر جوابك')),
     reg.slice(0, 5).map(r => h('div', { class: 'todo' }, title(r), h('div', { class: 'row' }, isUrl(r.form) && h('a', { class: 'btn', rel: 'noopener', href: r.form }, 'فتح الاستمارة'), h('button', { type: 'button', class: 'btn go', onclick: () => mark(group(r).map(x => x.id), { reg: '1' }) }, 'سجّلت فيه')))),
     sure.slice(0, 5).map(r => h('div', { class: 'todo' }, title(r), h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn go', onclick: () => mark([r.id], { my: 'went' }) }, 'حضرته'), h('button', { type: 'button', class: 'btn', onclick: () => mark([r.id], { my: 'missed' }) }, 'لم أحضره'))))));
@@ -1356,7 +1370,7 @@ function openWeek() {
   let off = 0, turn = 0;
   const chip = (v, t) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(off === v), onclick: () => { off = v; draw(); } }, t), chips = h('div', { class: 'chips' });
   const draw = async () => {
-    const me = ++turn, from = addDays_(today(), off), to = addDays_(from, 6), list = D.events.filter(r => r.date >= from && r.date <= to && isUp(r) && !r.priv).sort(byTime);
+    const me = ++turn, from = addDays_(today(), off), to = addDays_(from, 6), list = D.events.filter(r => r.date >= from && r.date <= to && isUp(r) && !off_(r) && !r.priv).sort(byTime);
     chips.replaceChildren(chip(0, 'الأيام السبعة القادمة'), chip(7, 'الأسبوع الذي بعدها'));
     show.replaceChildren(); acts.replaceChildren(); acts.hidden = true;
     if (!list.length) { msg.textContent = 'لا توجد نشاطات في هذه الأيام.'; return; }
@@ -1420,14 +1434,16 @@ function openEvent(id) {
   const ids = photos(r);
   if (ids.length) body.append(gallery(ids));
   body.append(h('div', { class: 'tags' }, typeTag(r)), h('h2', { style: 'font-size:21px;font-weight:600;line-height:1.5' }, r.title));
+  if (r.st) body.append(h('p', { class: 'note', style: 'margin-top:10px' }, { cancel: r.rep ? 'أُلغي هذا الموعد وحده. باقي المواعيد كما هي.' : 'أُلغي هذا النشاط.', post: 'تأجّل هذا النشاط، ولم يُحدد موعده الجديد بعد.', over: 'عُلّم أنه انتهى.' }[r.st] || stText(r) + '.'));
   busy.forEach(x => body.append(h('p', { class: 'note', style: 'margin-top:10px' }, 'يتعارض مع: ' + x.title + ' (' + hours(x) + ')')));
-  body.append(h('div', { class: 'info' }, line('cal', dayAr(r.date) + ' ' + r.date.slice(0, 4) + (up ? '، ' + until(r) : '، انتهى')), line('clock', hours(r)), r.rep && line('rep', 'يتكرر ' + repAr_(repOf_(r.rep))), line('mic', r.speaker), (r.place || r.city) && line('pin', [[r.place, r.city].filter(Boolean).join('، '), r.place && ['، ', h('a', { href: mapUrl(r), rel: 'noopener' }, 'ابحث عنه في الخريطة')]].filter(Boolean)),
+  body.append(h('div', { class: 'info' }, line('cal', dayAr(r.date) + ' ' + r.date.slice(0, 4) + (r.st && !wasOn(r) ? '، ' + { cancel: 'أُلغي', post: 'تأجّل', over: 'انتهى' }[r.st] : up ? '، ' + until(r) : '، انتهى')), line('clock', hours(r)), r.rep && line('rep', 'يتكرر ' + repAr_(repOf_(r.rep))), line('mic', r.speaker), (r.place || r.city) && line('pin', [[r.place, r.city].filter(Boolean).join('، '), r.place && ['، ', h('a', { href: mapUrl(r), rel: 'noopener' }, 'ابحث عنه في الخريطة')]].filter(Boolean)),
     r.priv === '2' && line('lock', 'لا يراه غيرك في رزنامة'), line('book', r.program), line('org', r.organizer), line('people', r.audience), r.form && line('form', ['يحتاج تسجيلا مسبقا', isUrl(r.form) && ['، ', h('a', { href: r.form, rel: 'noopener' }, 'فتح الاستمارة')]].filter(Boolean)), r.deadline && line('clock', 'آخر أجل للتسجيل: ' + dayAr(r.deadline) + (up ? { '-1': '، انتهى', 0: '، اليوم', 1: '، غدا' }[Math.max(-1, regLeft(r))] || '' : '')), line(r.form ? 'info' : 'form', tel(r.registration)), r.live && line('live', ['فيه بث مباشر', isUrl(r.live) && ['، ', h('a', { href: r.live, rel: 'noopener' }, 'فتح البث')]].filter(Boolean)), line('info', tel(r.notes)), line('user', r.by && 'أضافه: ' + r.by), viewsOf(r) > 0 && line('eye', seenAr(viewsOf(r))), r.priv === '1' && line('people', 'مخفي عن الصفحة العامة وصورة الأسبوع'), /^https?:/i.test(r.link) && line('link', h('a', { href: r.link, rel: 'noopener' }, 'فتح الإعلان الأصلي')),
-    up && !isOwner() && line('plus', h('a', { href: gcal(r), rel: 'noopener' }, 'أضفه إلى تقويمي'))));
+    up && !off_(r) && !isOwner() && line('plus', h('a', { href: gcal(r), rel: 'noopener' }, 'أضفه إلى تقويمي'))));
   if (r.caption) body.append(captionBox(r.caption));
   if (!isOpen()) body.append(follow(r, sib, dlg));
+  if (canEdit()) body.append(stateButton(r, dlg));
   const more = r.rep ? sib.filter(x => isUp(x) && x.date > r.date).slice(0, 4) : sib;
-  if (more.length) body.append(h('div', { class: 'sib' }, h('h3', {}, named(r.rep ? 'مواعيده التالية' : 'باقي أيام هذا الإعلان')), more.map(x => h('button', { type: 'button', onclick: () => { close(dlg, true); openEvent(x.id); } }, h('span', { class: 'soft', style: 'flex:none;width:130px' }, dayAr(x.date)), h('span', { class: 'grow' }, x.title)))));
+  if (more.length) body.append(h('div', { class: 'sib' }, h('h3', {}, named(r.rep ? 'مواعيده التالية' : 'باقي أيام هذا الإعلان')), more.map(x => h('button', { type: 'button', onclick: () => { close(dlg, true); openEvent(x.id); } }, h('span', { class: 'soft', style: 'flex:none;width:130px' }, dayAr(x.date)), h('span', { class: 'grow' }, x.title + (off_(x) ? ' (' + (x.st === 'post' ? 'تأجّل' : 'أُلغي') + ')' : ''))))));
   if (canEdit()) body.append(h('button', { type: 'button', class: 'btn wide', style: 'margin-top:18px', onclick: () => { close(dlg, true); openForm({ copy: sib.concat(r).sort(byTime) }); } }, ic('copy'), 'نسخه إلى إعلان جديد'));
   const del = (ids, stop) => async () => { take(await call('remove', r.rep ? { ids, stop: stop || 0 } : { ids })); close(dlg, true); toast(stop ? 'توقف التكرار.' : 'حُذف من الجدول والتقويم.'); };
   const live = sib.concat(r).filter(isUp).sort(byTime);
@@ -1454,12 +1470,54 @@ function follow(r, sib, dlg, fast) {
   const draw = () => {
     const now = begun(r), up = isUp(r), rest = sib.filter(x => begun(x) === now && x.my !== r.my), set = (ids, p) => { mark(ids, p).then(() => { if (box.isConnected) draw(); }); draw(); };
     const sw = r.form && h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!r.reg), style: 'margin-top:14px', onclick: () => set(sib.concat(r).map(x => x.id), { reg: r.reg ? '' : '1' }) }, h('span', { class: 'grow' }, r.reg ? 'تم التسجيل' : 'لم أسجّل بعد'), h('u', {}));
+    const hide = (rows, on, name, msg) => h('button', { type: 'button', class: 'btn wide', style: 'margin-top:10px', onclick: () => { const ids = rows.map(x => x.id); mark(ids, { hid: on ? '1' : '' }); close(dlg, true); toast(msg, on && (() => mark(ids, { hid: '' }))); } }, ic(on ? 'hide' : 'eye'), name);
+    const all = sib.concat(r), left = all.some(x => !x.hid && isUp(x)) || !r.hid, where = ' تجده في «متابعتي» تحت «مخفية».', eachHid = all.filter(x => x.hid).length;
+    const hides = !sib.length ? [hide([r], !r.hid, r.hid ? 'إظهاره من جديد' : 'إخفاؤه عندي', r.hid ? 'عاد الإعلان إلى القائمة.' : 'أُخفي الإعلان.' + where)] : [
+      hide([r], !r.hid, (r.hid ? 'إظهار يوم ' : 'إخفاء يوم ') + dayAr(r.date) + ' فقط', r.hid ? 'عاد يوم ' + dayAr(r.date) + ' إلى القائمة.' : 'أُخفي يوم ' + dayAr(r.date) + ' وحده.' + where),
+      left && hide(all, true, 'إخفاء كل أيامه عندي', 'أُخفي الإعلان بكل أيامه.' + where), r.hid && eachHid > 1 && hide(all, false, 'إظهار كل أيامه', 'عاد الإعلان إلى القائمة.')].filter(Boolean);
+    if (r.st === 'cancel') return box.replaceChildren(...hides);
     box.replaceChildren(h('h3', { style: 'margin-bottom:10px' }, named(now ? 'هل حضرته؟' : 'هل ستحضره؟')),
       h('div', { class: 'pick' }, (now ? ['went', 'missed', 'no', 'notme'] : ['interested', 'going', 'missed', 'no', 'notme']).map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(r.my === k), onclick: () => { const v = r.my === k ? '' : k; set([r.id], { my: v }); if (fast && v && !(r.form && !r.reg && up) && !sib.some(x => begun(x) === now && x.my !== v)) { close(dlg, true); toast('علّمته: ' + myName(v, r) + '.'); } } }, ic(MY[k][0]), myName(k, r)))),
-      ...[r.my && rest.length > 0 && h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => set(rest.map(x => x.id), { my: r.my }) }, 'طبّقه على باقي الأيام (' + rest.length + ')'), sw,
-        h('button', { type: 'button', class: 'btn wide', style: 'margin-top:14px', onclick: () => { const on = !r.hid, ids = sib.concat(r).map(x => x.id); mark(ids, { hid: on ? '1' : '' }); close(dlg, true); toast(on ? 'أُخفي الإعلان. تجده في «متابعتي» تحت «مخفية».' : 'عاد الإعلان إلى القائمة.', on && (() => mark(ids, { hid: '' }))); } }, ic(r.hid ? 'eye' : 'hide'), r.hid ? 'إظهاره من جديد' : sib.length ? 'إخفاؤه عندي بكل أيامه' : 'إخفاؤه عندي')].filter(Boolean));
+      ...[r.my && rest.length > 0 && h('button', { type: 'button', class: 'btn', style: 'margin-top:12px', onclick: () => set(rest.map(x => x.id), { my: r.my }) }, 'طبّقه على باقي الأيام (' + rest.length + ')'), sw, ...hides].filter(Boolean));
   };
   draw(); return box;
+}
+/* الحالة: يحددها من يعدّل، ويراها الجميع */
+function stateButton(r, dlg) { return h('button', { type: 'button', class: 'btn wide', style: 'margin-top:12px', onclick: () => { close(dlg, true); openState(r); } }, ic('flag'), r.st ? 'تغيير حالته' : isUp(r) ? 'تأجّل أو أُلغي أو انتهى' : 'تأجّل أو أُلغي'); }
+function openState(r) {
+  const days = r.rep ? [r] : group(r).filter(x => x.id === r.id || isUp(x) || x.st).sort(byTime), dlg = h('dialog', { class: 'small', 'aria-label': 'حالة النشاط' }), body = h('div', { class: 'db' }), err = h('p', { class: 'err', role: 'alert' });
+  const now = wasOn(r) ? null : r.st || '', ended = r.st !== 'over' && !isUp(r), hide = r.priv === '2';
+  let st = now, all = false, busy = false; const N = { date: '', start: r.start, end: r.end };
+  const rows = () => all ? days : [r], times = () => rows().every(x => x.start === r.start && x.end === r.end);
+  const chip = (on, icon, t, fn) => h('button', { type: 'button', class: 'chip', disabled: busy, 'aria-pressed': String(on), onclick: () => { fn(); err.textContent = ''; draw(); } }, icon && ic(icon), t);
+  const inp = (k, label, type) => h('label', { class: 'f grow' }, lab(label), h('input', { type, value: N[k], min: type === 'date' ? today() : null, oninput: e => { N[k] = e.target.value; tick(); } }));
+  /* الخانات تبقى نفسها أثناء الكتابة، ولا يتغير حولها إلا ما يتبعها */
+  const clocks = h('div', { class: 'row' }, inp('start', 'من', 'time'), inp('end', 'إلى (اختياري)', 'time')), one = inp('date', 'التاريخ الجديد (اختياري)', 'date'), when = h('div', { style: 'margin-top:16px' }, one, clocks), note = h('p', { class: 'soft sm', style: 'margin-top:14px' });
+  const go = h('button', { type: 'button', class: 'btn go grow', onclick: async () => {
+    const was = rows().map(x => x.st || ''), ids = rows().map(x => x.id), a = { ids, st }, moved = st === 'post' && N.date;
+    if (moved) { a.date = N.date; if (times()) { a.start = N.start; a.end = N.end; } }
+    busy = true; err.textContent = ''; draw();
+    try {
+      take(await call('status', a)); close(dlg, true);
+      const back = !moved && was.every(x => x === was[0]) && !/^moved/.test(was[0]);
+      toast(moved ? 'انتقل إلى ' + dayAr(N.date) + '.' : { '': 'عاد إلى موعده.', post: 'عُلّم أنه تأجّل.', cancel: 'عُلّم أنه أُلغي.', over: 'عُلّم أنه انتهى.' }[st], back && (() => call('status', { ids, st: was[0] }).then(take).catch(e => toast(e.message))));
+    } catch (e) { busy = false; err.textContent = e.message; draw(); }
+  } }, 'حفظ');
+  const tick = () => {
+    go.disabled = busy || st === null || (rows().every(x => !wasOn(x) && (x.st || '') === st) && !(st === 'post' && N.date)); go.textContent = busy ? 'لحظة…' : 'حفظ';
+    clocks.hidden = !N.date || !times(); one.firstChild.lastChild.textContent = all ? 'أول يوم في الموعد الجديد (اختياري)' : 'التاريخ الجديد (اختياري)';
+    const say = { '': 'يعود نشاطا عاديا مع تذكيراته.', post: N.date ? 'ينتقل إلى موعده الجديد مع تذكيراته، وتظهر عليه علامة «تأجّل».' : 'دون تاريخ جديد يبقى آخر القائمة تحت «مؤجلة»، ويتوقف تذكيره حتى تحدد موعده.', cancel: 'يبقى ظاهرا بعلامة «أُلغي»، ويتوقف تذكيره.', over: 'يخرج من «القادمة»، ويبقى في «الجدول» ضمن كل المواعيد.' }[st];
+    note.hidden = !say; note.textContent = say + ((st === 'post' || st === 'cancel') && !hide ? ' يصل تنبيه بذلك إلى من فعّل التنبيهات.' : '');
+  };
+  const draw = () => {
+    tick();
+    body.replaceChildren(...[h('p', { class: 'soft sm', style: 'margin-bottom:12px' }, r.title + '، ' + dayAr(r.date)),
+      h('div', { class: 'pick', role: 'group', 'aria-label': 'الحالة' }, chip(st === '', 'cal', 'في موعده', () => { st = ''; }), chip(st === 'post', 'clock', 'تأجّل', () => { st = 'post'; }), chip(st === 'cancel', 'ban', 'أُلغي', () => { st = 'cancel'; }), !ended && chip(st === 'over', 'ok', 'انتهى', () => { st = 'over'; })),
+      days.length > 1 && h('div', { style: 'margin-top:16px' }, lab('أي الأيام؟'), h('div', { class: 'pick' }, chip(!all, '', dayAr(r.date) + ' فقط', () => { all = false; }), chip(all, '', 'كل أيامه (' + days.length + ')', () => { all = true; }))),
+      st === 'post' && when, note,
+      r.rep && h('p', { class: 'soft sm', style: 'margin-top:8px' }, 'يخص موعد ' + dayAr(r.date) + ' وحده. لإيقاف التكرار كله استعمل «حذف».'), err].filter(Boolean));
+  };
+  draw(); dlg.append(head(dlg, 'حالة النشاط'), body, h('div', { class: 'df' }, go)); open(dlg, () => busy);
 }
 /* إرسال الإعلان إلى واتساب مع صوره. رابط wa.me لا يحمل صورا، فنستعمل مشاركة الهاتف، وفي الحاسوب ننسخ الصورة. */
 function waButton(list, ids) {
@@ -1504,9 +1562,9 @@ function pngOf(url) {
 function waText(list) {
   const a = list[0], one = list.length === 1, eq = k => list.every(x => x[k] === a[k]), bold = t => '*' + String(t).replace(/\*/g, '').trim() + '*';
   const time = r => r.start ? (r.end ? 'من ' + r.start + ' إلى ' + r.end : 'على الساعة ' + r.start) : '';
-  const out = [bold(a.program || a.title), a.type !== 'أخرى' && a.type, ''];
-  if (one) out.push(a.program && '📌 ' + a.title, '📅 ' + dayAr(a.date) + ' ' + a.date.slice(0, 4), time(a) && '🕒 ' + time(a), a.rep && '🔁 يتكرر ' + repAr_(repOf_(a.rep)));
-  else out.push(...list.map(r => '📅 ' + [dayAr(r.date), time(r), r.program && r.title, !eq('speaker') && r.speaker, !eq('place') && r.place].filter(Boolean).join('، ')));
+  const st = eq('st') && { cancel: one && a.rep ? '❌ أُلغي موعد هذا اليوم' : '❌ أُلغي هذا النشاط', post: '⏳ تأجّل إلى موعد لاحق', over: '' }[a.st], out = [bold(a.program || a.title), a.type !== 'أخرى' && a.type, '', st, one && wasOn(a) && '🔄 موعد جديد: ' + stText(a)];
+  if (one) out.push(a.program && '📌 ' + a.title, '📅 ' + (a.st === 'post' ? 'كان يوم ' : '') + dayAr(a.date) + ' ' + a.date.slice(0, 4), a.st !== 'post' && time(a) && '🕒 ' + time(a), a.rep && '🔁 يتكرر ' + repAr_(repOf_(a.rep)));
+  else out.push(...list.map(r => '📅 ' + [dayAr(r.date), time(r), r.program && r.title, !eq('speaker') && r.speaker, !eq('place') && r.place, !st && off_(r) && (r.st === 'post' ? 'تأجّل' : 'أُلغي')].filter(Boolean).join('، ')));
   if (eq('speaker') && a.speaker) out.push('🎤 ' + a.speaker);
   if (eq('place') && (a.place || a.city)) out.push('📍 ' + [a.place, a.city].filter(Boolean).join('، '));
   out.push(a.organizer && '🏛️ ' + a.organizer, a.audience && '👥 ' + a.audience, a.form && '📝 يحتاج تسجيلا مسبقا' + (isUrl(a.form) ? ': ' + a.form : ''), a.deadline && '⏳ آخر أجل للتسجيل: ' + dayAr(a.deadline), a.registration && (a.form ? '☎️ ' : '📝 التسجيل: ') + tel(a.registration), a.live && '🔴 بث مباشر' + (isUrl(a.live) ? ': ' + a.live : ''), /^https?:/i.test(a.link) && '🔗 ' + a.link);
@@ -1546,7 +1604,7 @@ function zoom(ids, at) { const d = h('dialog', { class: 'zoom', 'aria-label': '�
 /* ───── التنبيهات ───── */
 function openBell() {
   const dlg = h('dialog', { 'aria-label': 'التنبيهات' }), body = h('div', { class: 'db' }), B = window.SHELL && SHELL.bell, had = B && B.cfg();
-  const o = { leads: had ? had.leads : [4320, 1440, 120], only: had ? had.only : 0 }, more = [['reg', 'آخر أجل للتسجيل'], ['fresh', 'إعلان جديد يضيفه غيرك'], ['week', 'ملخص الأسبوع']], msg = h('p', { class: 'err', role: 'alert' });
+  const o = { leads: had ? had.leads : [4320, 1440, 120], only: had ? had.only : 0 }, more = [['reg', 'آخر أجل للتسجيل'], ['fresh', 'إعلان جديد، أو تأجيل وإلغاء'], ['week', 'ملخص الأسبوع']], msg = h('p', { class: 'err', role: 'alert' });
   more.forEach(([k]) => { o[k] = had && had[k] === 0 ? 0 : 1; });
   let busy = false;
   const act = async (fn, done) => { if (busy) return; busy = true; msg.textContent = ''; draw(); try { await fn(); if (done) toast(done); } catch (e) { msg.textContent = e.message; } busy = false; if (dlg.isConnected) draw(); };
@@ -1784,7 +1842,7 @@ function openForm(o) {
   /* هل أضيف هذا الإعلان من قبل؟ */
   const skip = [], twin = h('div', { role: 'status' }), from = cp ? cp[0].group : '';
   let looking = Promise.resolve();
-  const rest = () => D.events.filter(r => isUp(r) && !olds.some(x => x.id === r.id) && !(from && r.group === from));
+  const rest = () => D.events.filter(r => isUp(r) && r.st !== 'cancel' && !olds.some(x => x.id === r.id) && !(from && r.group === from));
   function look() {
     return looking = looking.then(async () => {
       const mine = pics.filter(p => p.thumb), ids = [...new Set(rest().flatMap(photos))];
@@ -1825,7 +1883,7 @@ function openForm(o) {
   const save = h('button', { type: 'button', class: 'btn go grow', onclick: submit });
   function info() {
     err.textContent = ''; drawSeen();
-    const list = solved().filter(s => s.date), out = notes.slice(), found = twins(), others = D.events.filter(r => isUp(r) && !olds.some(x => x.id === r.id) && !found.some(x => x.group === (r.group || r.id)));
+    const list = solved().filter(s => s.date), out = notes.slice(), found = twins(), others = D.events.filter(r => isUp(r) && !off_(r) && !olds.some(x => x.id === r.id) && !found.some(x => x.group === (r.group || r.id)));
     drawTwin(found);
     const past = list.filter(s => span_(s).end <= Date.now());
     if (past.length) out.push(past.length === list.length ? 'هذا الموعد انتهى وقته، فتأكد من التاريخ.' : 'بعض الأيام انتهى وقتها.');
